@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from obd_reader.logger import CsvLogger
+from obd_reader.logger import CsvLogger, format_elapsed
 from obd_reader.variables import Variable, load_variables, save_variables
 
 
@@ -123,3 +123,8 @@ def test_logger_rotates_to_numbered_part_files_at_size_cap(tmp_path: Path):
         rows.extend(lines[1:])
     assert [row[1] for row in rows] == ["0.0", "1.0", "2.0", "3.0", "4.0", "5.0"]
     assert all(len(p.read_bytes()) < 120 + 80 for p in parts)
+
+
+@pytest.mark.parametrize("seconds, expected", [(0, "0:00:00"), (59.9, "0:00:59"), (61, "0:01:01"), (3725.4, "1:02:05")])
+def test_format_elapsed_shows_hours_minutes_seconds(seconds: float, expected: str):
+    assert format_elapsed(seconds) == expected

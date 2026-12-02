@@ -11,6 +11,12 @@ TIME_HEADERS = ["Time", "Elapsed [s]"]
 MAX_FILE_BYTES = 10 * 1024 * 1024
 
 
+def format_elapsed(seconds: float) -> str:
+    hours, rest = divmod(int(seconds), 3600)
+    minutes, secs = divmod(rest, 60)
+    return f"{hours}:{minutes:02d}:{secs:02d}"
+
+
 class CsvLogger:
     def __init__(self, directory: Path, variables: Sequence[Variable], max_bytes: int = MAX_FILE_BYTES) -> None:
         self.directory = directory
@@ -49,11 +55,15 @@ class CsvLogger:
         self._part += 1
         self.path = self._open_segment()
 
+    def elapsed_seconds(self, now: datetime) -> float | None:
+        if self._started_at is None:
+            return None
+        return (now - self._started_at).total_seconds()
+
     def write_cycle(self, latest: dict[int, bytes], when: datetime) -> None:
         if self._writer is None or self._started_at is None:
             raise RuntimeError("logger not started")
-        elapsed = (when - self._started_at).total_seconds()
-        row = [when.isoformat(timespec="milliseconds"), f"{elapsed:.1f}"]
+        row = [when.isoformat(timespec="milliseconds"), f"{self.elapsed_seconds(when):.1f}"]
         for var in self.variables:
             raw = latest.get(var.address)
             row.append("" if raw is None else var.format_value(raw))

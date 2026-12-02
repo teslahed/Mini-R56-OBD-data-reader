@@ -11,16 +11,20 @@ from tkinter import filedialog, messagebox, ttk
 from serial.tools import list_ports
 
 from .dialogs import IdentifyDialog, RenameDialog
-from .gauges import Gauge
-from .logger import MAX_FILE_BYTES, CsvLogger
+from .gauges import Gauge, fill_grid
+from .graphs import GraphPanel, GraphSpec
+from .logger import CsvLogger, format_elapsed
 from .playback import Playback, load_recording
 from .reader import Poller, ReadEvent
+from .series import Series
+from .settings import SETTINGS_PATH, load_settings, save_settings, Settings
 from .variables import DEFAULT_PATH, Variable, load_variables, save_variables
 
 LOG_DIR = Path(__file__).resolve().parent.parent / "logs"
 POLL_INTERVAL_MS = 100
 ANIM_INTERVAL_MS = 33
 PLAYBACK_TICK_MS = 50
+GRAPH_INTERVAL_MS = 250
 SPEED_MIN = 0.25
 SPEED_MAX = 4.0
 SPEED_STEP = 0.25
@@ -55,7 +59,8 @@ class ReaderApp(tk.Tk):
     def __init__(self) -> None:
         super().__init__()
         self.title("MINI R56 DDE live reader (read-only)")
-        self.geometry("1100x640")
+        self._settings = load_settings(SETTINGS_PATH)
+        self.geometry(self._settings.geometry)
         self._variables: dict[int, Variable] = {v.address: v for v in load_variables(DEFAULT_PATH)}
         self._latest: dict[int, bytes] = {}
         self._refused: dict[int, str] = {}
@@ -71,7 +76,9 @@ class ReaderApp(tk.Tk):
         self._shown_row = -1
         self._last_tick = time.monotonic()
         self._speed = tk.DoubleVar(value=1.0)
-        self._port = tk.StringVar()
+        self._port = tk.StringVar(value=self._settings.port)
+        self._history: dict[int, Series] = {}
+        self._session_start = time.monotonic()
         self._status = tk.StringVar(value="Disconnected")
         self._build_toolbar()
         self._build_playback_bar()
@@ -84,6 +91,7 @@ class ReaderApp(tk.Tk):
         self.after(POLL_INTERVAL_MS, self._drain_events)
         self.after(ANIM_INTERVAL_MS, self._animate)
         self.after(PLAYBACK_TICK_MS, self._playback_tick)
+        self.after(GRAPH_INTERVAL_MS, self._refresh_graphs)
 
     def _build_toolbar(self) -> None:
         bar = ttk.Frame(self, padding=(8, 8, 8, 4))
@@ -94,17 +102,20 @@ class ReaderApp(tk.Tk):
         ttk.Button(bar, text="Refresh", command=self._refresh_ports).pack(side="left")
         self._connect_btn = ttk.Button(bar, text="Connect", command=self._toggle_connection)
         self._connect_btn.pack(side="left", padx=(12, 0))
-        self._log_btn = ttk.Button(bar, text="Start logging", command=self._toggle_logging)
-        self._log_btn.pack(side="left", padx=(8, 0))
-        ttk.Label(bar, text="Max file (MB):").pack(side="left", padx=(12, 0))
-        self._max_mb = tk.StringVar(value=f"{MAX_FILE_BYTES / (1024 * 1024):g}")
-        self._max_mb_entry = ttk.Entry(bar, textvariable=self._max_mb, width=6)
-        self._max_mb_entry.pack(side="left", padx=(4, 0))
         ttk.Label(bar, textvariable=self._status).pack(side="left", padx=(16, 0))
 
     def _build_playback_bar(self) -> None:
         bar = ttk.Frame(self, padding=(8, 0, 8, 8))
         bar.pack(fill="x")
+        self._log_btn = ttk.Button(bar, text="Start logging", command=self._toggle_logging)
+        self._log_btn.pack(side="left")
+        ttk.Label(bar, text="Max file (MB):").pack(side="left", padx=(8, 0))
+        self._max_mb = tk.StringVar(value=f"{self._settings.max_log_mb:g}")
+        self._max_mb_entry = ttk.Entry(bar, textvariable=self._max_mb, width=6)
+        self._max_mb_entry.pack(side="left", padx=(4, 0))
+        self._log_elapsed = tk.StringVar(value="")
+        ttk.Label(bar, textvariable=self._log_elapsed, width=8).pack(side="left", padx=(8, 0))
+        ttk.Separator(bar, orient="vertical").pack(side="left", fill="y", padx=12)
         ttk.Button(bar, text="Open log...", command=self._open_log).pack(side="left")
         self._play_btn = ttk.Button(bar, text="Play", command=self._toggle_play, state="disabled")
         self._play_btn.pack(side="left", padx=(8, 0))
@@ -184,7 +195,13 @@ class ReaderApp(tk.Tk):
         self._banner = ttk.Label(gauge_tab, font=("TkDefaultFont", 11, "bold"), foreground="#b35c00")
         self._banner.pack(anchor="w", pady=(0, 6))
         self._gauge_frame = ttk.Frame(gauge_tab)
-        self._gauge_frame.pack(anchor="nw")
+        self._gauge_frame.pack(fill="both", expand=True)
+
+        graph_tab = ttk.Frame(notebook, padding=6)
+        notebook.add(graph_tab, text="Graphs")
+        self._graphs = GraphPanel(graph_tab, self._save_settings, self._settings.graph_groups,
+                                  self._settings.graph_window_s)
+        self._graphs.pack(fill="both", expand=True)
 
     def _build_search(self, frame: ttk.Frame) -> None:
         bar = ttk.Frame(frame)
@@ -231,17 +248,24 @@ class ReaderApp(tk.Tk):
         self._count_label.configure(text=f"Showing {shown} of {len(self._variables)}")
 
     def _refresh_gauges(self) -> None:
+        addresses = self._gauge_addresses()
+        fill_grid(self._gauge_frame, rows=-(-len(addresses) // GAUGE_COLUMNS), columns=min(GAUGE_COLUMNS, len(addresses)))
         for child in self._gauge_frame.winfo_children():
             child.destroy()
         self._gauges.clear()
-        for index, address in enumerate(self._gauge_addresses()):
+        for index, address in enumerate(addresses):
             var = self._variables[address]
             lo = DEFAULT_GAUGE_RANGE[0] if var.gauge_min is None else var.gauge_min
             hi = DEFAULT_GAUGE_RANGE[1] if var.gauge_max is None else var.gauge_max
             gauge = Gauge(self._gauge_frame, var.display_name or var.address_label, var.unit, lo, hi, var.decimals)
-            gauge.grid(row=index // GAUGE_COLUMNS, column=index % GAUGE_COLUMNS, padx=6, pady=6)
+            gauge.grid(row=index // GAUGE_COLUMNS, column=index % GAUGE_COLUMNS, padx=6, pady=6, sticky="nsew")
             self._gauges[address] = gauge
             gauge.set_target(self._gauge_value(address))
+        self._graphs.set_variables([self._graph_spec(a) for a in addresses])
+
+    def _graph_spec(self, address: int) -> GraphSpec:
+        var = self._variables[address]
+        return GraphSpec(address, var.display_name or var.address_label, var.unit, var.decimals)
 
     def _gauge_addresses(self) -> list[int]:
         if self._playback is not None:
@@ -261,7 +285,15 @@ class ReaderApp(tk.Tk):
     def _animate(self) -> None:
         for gauge in self._gauges.values():
             gauge.step()
+        self._show_log_elapsed()
         self.after(ANIM_INTERVAL_MS, self._animate)
+
+    def _show_log_elapsed(self) -> None:
+        if self._logger is None:
+            return
+        seconds = self._logger.elapsed_seconds(datetime.now())
+        if seconds is not None:
+            self._log_elapsed.set(format_elapsed(seconds))
 
     @staticmethod
     def _make_tree(parent: ttk.Frame, columns: tuple[tuple[str, str, int], ...]) -> ttk.Treeview:
@@ -395,6 +427,8 @@ class ReaderApp(tk.Tk):
         if not port:
             messagebox.showerror("Connect", "No serial port selected.", parent=self)
             return
+        self._history.clear()
+        self._session_start = time.monotonic()
         self._poller = Poller(port, self._events)
         self._apply_watch()
         self._poller.start()
@@ -421,6 +455,7 @@ class ReaderApp(tk.Tk):
         path = self._logger.start()
         self._log_btn.configure(text="Stop logging")
         self._max_mb_entry.configure(state="disabled")
+        self._log_elapsed.set(format_elapsed(0))
         self._status.set(f"Logging {len(columns)} variables to {path.name}")
 
     def _stop_logging(self) -> None:
@@ -429,6 +464,7 @@ class ReaderApp(tk.Tk):
             self._logger = None
         self._log_btn.configure(text="Start logging")
         self._max_mb_entry.configure(state="normal")
+        self._log_elapsed.set("")
 
     def _open_log(self) -> None:
         if self._poller is not None:
@@ -589,6 +625,7 @@ class ReaderApp(tk.Tk):
             self._render(event.address)
         elif event.kind == "cycle":
             self._status.set(f"Polling, last cycle {event.text} s")
+            self._record_samples()
             if self._logger is not None:
                 self._logger.write_cycle(self._latest, datetime.now())
         elif event.kind == "status":
@@ -613,6 +650,33 @@ class ReaderApp(tk.Tk):
             self._save()
         self._render(address)
 
+    def _record_samples(self) -> None:
+        elapsed = time.monotonic() - self._session_start
+        for address, raw in self._latest.items():
+            self._history.setdefault(address, Series()).append(elapsed, self._variables[address].decode(raw))
+
+    def _refresh_graphs(self) -> None:
+        if self._playback is not None:
+            self._graphs.draw(self._playback.series, self._playback.position)
+        else:
+            end = max((s.times[-1] for s in self._history.values() if s.times), default=0.0)
+            self._graphs.draw(self._history.get, end)
+        self.after(GRAPH_INTERVAL_MS, self._refresh_graphs)
+
+    def _save_settings(self) -> None:
+        try:
+            max_log_mb = float(self._max_mb.get())
+        except ValueError:
+            max_log_mb = self._settings.max_log_mb
+        self._settings = Settings(
+            port=self._port.get(),
+            max_log_mb=max_log_mb,
+            graph_groups=self._graphs.groups,
+            graph_window_s=self._graphs.window_s,
+            geometry=self.geometry(),
+        )
+        save_settings(self._settings, SETTINGS_PATH)
+
     def _on_closed(self) -> None:
         self._poller = None
         self._stop_logging()
@@ -623,4 +687,5 @@ class ReaderApp(tk.Tk):
         if self._poller is not None:
             self._poller.stop()
         self._stop_logging()
+        self._save_settings()
         self.destroy()

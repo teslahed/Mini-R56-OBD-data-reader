@@ -6,6 +6,8 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
+from .series import Series
+
 ELAPSED_HEADER = "Elapsed [s]"
 ADDRESS_PATTERN = re.compile(r"0x([0-9A-Fa-f]{4})")
 FIRST_VALUE_COLUMN = 2
@@ -57,6 +59,7 @@ class Playback:
         self.playing = False
         self.range_start: float | None = None
         self.range_end: float | None = None
+        self._series: dict[int, Series] = {}
 
     def loop_bounds(self) -> tuple[float, float]:
         start = 0.0 if self.range_start is None else self.range_start
@@ -140,3 +143,17 @@ class Playback:
             return float(self.text(address))
         except (TypeError, ValueError):
             return None
+
+    def series(self, address: int) -> Series | None:
+        if address not in self._series:
+            column = self.recording.columns.get(address)
+            if column is None:
+                return None
+            samples = Series(max_samples=len(self.recording.rows))
+            for time, row in zip(self.recording.times, self.recording.rows):
+                try:
+                    samples.append(time, float(row[column]))
+                except ValueError:
+                    continue
+            self._series[address] = samples
+        return self._series[address]

@@ -30,30 +30,68 @@ def ease_towards(current: float, target: float, lo: float, hi: float) -> float:
     return current + (target - current) * EASE
 
 
+def fill_grid(frame: tk.Misc, rows: int, columns: int) -> None:
+    old_rows, old_columns = frame.grid_size()
+    for row in range(max(rows, old_rows)):
+        frame.rowconfigure(row, weight=1 if row < rows else 0, uniform="cell")
+    for column in range(max(columns, old_columns)):
+        frame.columnconfigure(column, weight=1 if column < columns else 0, uniform="cell")
+
+
 class Gauge(tk.Canvas):
     def __init__(self, parent: tk.Misc, title: str, unit: str, lo: float, hi: float, decimals: int) -> None:
         super().__init__(parent, width=SIZE, height=SIZE, bg="white", highlightthickness=0)
+        self._title, self._unit = title, unit
         self._lo, self._hi, self._decimals = lo, hi, decimals
         self._target: float | None = None
         self._shown: float | None = None
-        cx = cy = SIZE / 2
-        self._cx, self._cy = cx, cy
-        box = (cx - RADIUS, cy - RADIUS, cx + RADIUS, cy + RADIUS)
-        self.create_arc(box, start=START_ANGLE, extent=-SWEEP, style="arc", outline=TRACK_COLOR, width=8)
+        self._needle = 0
+        self._value_text = 0
+        self._set_layout(SIZE, SIZE)
+        self._build_face()
+        self._draw()
+        self.bind("<Configure>", self._on_configure)
+
+    def _set_layout(self, width: float, height: float) -> None:
+        self._cx, self._cy = width / 2, height / 2
+        self._scale = min(width, height) / SIZE
+
+    def _s(self, value: float) -> float:
+        return value * self._scale
+
+    def _polar(self, radius: float, angle: float) -> tuple[float, float]:
+        return (self._cx + self._s(radius) * math.cos(angle), self._cy - self._s(radius) * math.sin(angle))
+
+    def _on_configure(self, event: tk.Event) -> None:
+        if event.width < 2 or event.height < 2:
+            return
+        self._set_layout(event.width, event.height)
+        self._build_face()
+        self._draw()
+
+    def _build_face(self) -> None:
+        self.delete("all")
+        cx, cy = self._cx, self._cy
+        radius = self._s(RADIUS)
+        box = (cx - radius, cy - radius, cx + radius, cy + radius)
+        self.create_arc(box, start=START_ANGLE, extent=-SWEEP, style="arc", outline=TRACK_COLOR,
+                        width=max(1, round(self._s(8))))
+        small = ("TkDefaultFont", max(6, round(self._s(7))))
         for i in range(TICKS + 1):
             angle = math.radians(START_ANGLE - SWEEP * i / TICKS)
-            outer = (cx + (RADIUS + 4) * math.cos(angle), cy - (RADIUS + 4) * math.sin(angle))
-            inner = (cx + (RADIUS - 10) * math.cos(angle), cy - (RADIUS - 10) * math.sin(angle))
-            self.create_line(*outer, *inner, fill=TRACK_COLOR, width=2)
-            label_value = lo + (hi - lo) * i / TICKS
-            label_at = (cx + (RADIUS - 24) * math.cos(angle), cy - (RADIUS - 24) * math.sin(angle))
-            self.create_text(*label_at, text=f"{label_value:g}", font=("TkDefaultFont", 7), fill="#555")
-        self._needle = self.create_line(cx, cy, cx, cy, fill=NEEDLE_COLOR, width=3)
-        self.create_oval(cx - 5, cy - 5, cx + 5, cy + 5, fill=NEEDLE_COLOR, outline="")
-        self._value_text = self.create_text(cx, cy + 38, text="--", font=("TkDefaultFont", 14, "bold"))
-        self.create_text(cx, cy + 58, text=unit, font=("TkDefaultFont", 9), fill="#555")
-        self.create_text(cx, 14, text=title, font=("TkDefaultFont", 9, "bold"), width=SIZE - 16)
-        self._draw()
+            self.create_line(*self._polar(RADIUS + 4, angle), *self._polar(RADIUS - 10, angle),
+                             fill=TRACK_COLOR, width=max(1, round(self._s(2))))
+            label_value = self._lo + (self._hi - self._lo) * i / TICKS
+            self.create_text(*self._polar(RADIUS - 24, angle), text=f"{label_value:g}", font=small, fill="#555")
+        self._needle = self.create_line(cx, cy, cx, cy, fill=NEEDLE_COLOR, width=max(1, round(self._s(3))))
+        hub = self._s(5)
+        self.create_oval(cx - hub, cy - hub, cx + hub, cy + hub, fill=NEEDLE_COLOR, outline="")
+        self._value_text = self.create_text(cx, cy + self._s(38), text="--",
+                                           font=("TkDefaultFont", max(8, round(self._s(14))), "bold"))
+        self.create_text(cx, cy + self._s(58), text=self._unit, font=("TkDefaultFont", max(7, round(self._s(9)))),
+                         fill="#555")
+        self.create_text(cx, self._s(14), text=self._title,
+                         font=("TkDefaultFont", max(7, round(self._s(9))), "bold"), width=self._s(SIZE - 16))
 
     def set_target(self, value: float | None) -> None:
         self._target = value
@@ -76,7 +114,5 @@ class Gauge(tk.Canvas):
             self.coords(self._needle, self._cx, self._cy, self._cx, self._cy)
             return
         angle = math.radians(needle_angle(self._shown, self._lo, self._hi))
-        tip_x = self._cx + (RADIUS - 12) * math.cos(angle)
-        tip_y = self._cy - (RADIUS - 12) * math.sin(angle)
-        self.coords(self._needle, self._cx, self._cy, tip_x, tip_y)
+        self.coords(self._needle, self._cx, self._cy, *self._polar(RADIUS - 12, angle))
         self.itemconfigure(self._value_text, text=f"{self._shown:.{self._decimals}f}")

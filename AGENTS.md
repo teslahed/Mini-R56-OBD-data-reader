@@ -52,6 +52,7 @@
 - `obd_reader/variables.py`: `Variable` model and `variables.csv` load/save. Empty `name` = unidentified.
 - `obd_reader/logger.py`: one CSV per session in `logs/`, one row per poll cycle, labelled headers.
 - `obd_reader/gui.py`, `dialogs.py`: Identified / Unidentified tabs, rename and identify dialogs.
+- `obd_reader/graphs.py`: Graphs tab. One graph per variable; Combine/Separate (same unit only); time-axis zoom; `split_mixed_units()` splits saved mixed-unit groups on load.
 - `variables.csv`: 330 ISTA BETRIEBSWTAB entries, all read-verified on the car. `poll=yes` for the 51 that changed during the repeat scan.
 
 ## Verified facts
@@ -82,6 +83,8 @@
 - Live ECU data: polling works on the car (330 variables defined, 51 polled)
 - Log playback and variable search: done, confirmed working by user. Search also has a "Polled only" filter, Escape to clear, and Enter/Down to move focus into the table.
 - Cable: /dev/ttyUSB0, verified with ECU
+- Graphs: Combine/Separate (same unit only), time-axis zoom via +/- buttons and mouse wheel (5 s to All, decimal-minute labels from 1 min). Mouse-wheel zoom confirmed by user. Saved mixed-unit groups split on load.
+- GUI (Tkinter), scope (read-only) and connection (BMW-FAST over K+DCAN, /dev/ttyUSB0) are settled.
 
 ## Live RPM (verified on hardware, engine idling)
 - Define: `2C 10 00 9E` to 0x12 (dynamic list 0x10 = Eng_nAvrg, RAM 0x009E, 2 bytes, from BETRIEBSWTAB `ADR`). Reply `6C 10 ...`.

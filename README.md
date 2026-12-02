@@ -1,0 +1,108 @@
+# MINI R56 DDE live reader
+
+A read-only Tkinter app that reads live engine variables from the DDE (EDC16C35) of a 2007–2011 MINI R56 Cooper D through a BMW K+DCAN cable. It shows the values as gauges and graphs and logs them to human-readable CSV files.
+
+The app never writes to the ECU. It only sends read and identification services, plus one dynamic-list define (service 0x2C 0x10) that changes the ECU's RAM read list and nothing else.
+
+## Requirements
+
+- Linux with Python 3.12 or newer
+- Tkinter: `sudo apt install python3-tk` (Debian/Ubuntu)
+- BMW K+DCAN cable (FTDI, appears as `/dev/ttyUSB0`)
+
+## Starting the app
+
+```bash
+./run.sh
+```
+
+The first run creates `.venv` and installs `requirements.txt`. After that it just starts the GUI.
+
+If the serial port cannot be opened, check that your user has access to it. On Debian/Ubuntu, adding your user to the `dialout` group is the usual fix (log out and back in afterwards).
+
+## Connecting
+
+1. Plug in the cable and choose the port in **Port:**. Use **Refresh** if it is missing.
+2. Click **Connect**. The app starts the diagnostic session and polls the variables marked `poll = yes`.
+3. Click **Disconnect** to stop.
+
+Connecting is blocked while a log is open in playback, and playback cannot be opened while connected.
+
+## Tabs
+
+### Variables
+
+Every known variable, with its name, unit, address and poll setting.
+
+- Double-click a row, or use **Toggle poll**, to change whether it is read and logged.
+- **Rename selected...** and **Identify selected...** let you name variables you have worked out. Unidentified variables have an empty name.
+- **Search** filters the list. **Polled only** hides variables that are not polled. **Clear** or Escape resets the search.
+
+### Gauges
+
+One animated gauge per polled variable. The scale comes from `gauge_min` and `gauge_max` in `variables.csv`. The default is 0–100 when no range is set, and some ranges are estimates.
+
+### Graphs
+
+Each selected variable gets its own graph by default. The variable list on the left is the selection.
+
+- **Combine selected** draws the selected variables on one shared graph.
+- **Separate** moves the selected variables back onto their own graphs.
+- **Combine rule:** only variables with the same unit can share a graph. If the selection mixes units (for example RPM and %), the app shows a message and leaves the graphs unchanged.
+- Saved groups that mix units, from earlier sessions, are split into one graph per unit when the app loads.
+
+**Time axis** sets how much history each graph shows. Zoom with:
+
+- the **Time axis** dropdown,
+- the **Zoom in (+)** and **Zoom out (−)** buttons beside it,
+- the mouse wheel over any graph.
+
+The windows are:
+
+| Span | Step |
+|---|---|
+| 5 s to 60 s | 5 s |
+| 90 s to 15 min | 30 s |
+| All | — |
+
+Spans under a minute show seconds (for example `55 s`). Spans of a minute or more show decimal minutes (for example `1 min`, `1.5 min`). Zoom stops at 5 s at the short end and at All at the long end. The chosen window is remembered between sessions.
+
+## Logging
+
+Click **Start logging** while connected. Each session writes one CSV file to `logs/`, named `obd_session_YYYYMMDD_HHMMSS.csv`, with one row per poll cycle.
+
+- The first two columns are `Time` and `Elapsed [s]`.
+- Identified variables have headers like `Name [unit] (0xADDR)`. Unidentified ones have headers like `Unidentified 0xADDR (raw)`.
+- When a file reaches the **Max file (MB)** limit (default 10 MB), logging continues in a new file with `_part2`, `_part3` and so on.
+- Click **Stop logging** to end the session.
+
+## Playback
+
+**Open log...** loads a session CSV from `logs/`. While a log is open:
+
+- **Play** and **Pause** control it, and **Speed** sets the rate from x0.25 to x4.
+- Gauges, the variables table and graphs show the values at the playback position.
+- **Threshold crossings** finds where a chosen variable crosses a value. **< Previous** and **Next >** jump between crossings.
+- **Set A**, **Set B**, **Clear A-B** and **Loop** repeat a section of the log.
+- **Close log** returns to live mode.
+
+## Files
+
+| Path | Purpose |
+|---|---|
+| `main.py` | Entry point |
+| `run.sh` | Sets up `.venv` and starts the app |
+| `variables.csv` | Variable definitions: name, unit, address, scale, bias, poll flag, gauge range, notes |
+| `settings.json` | Saved window layout, graph groups and time axis (not in version control) |
+| `logs/` | Session CSV files (not in version control) |
+| `tools/` | Developer tools, including the probe |
+
+## Tests
+
+```bash
+.venv/bin/python -m pytest
+```
+
+## Notes for developers
+
+Protocol details, verified ECU values and the rules on which services may be sent are in `AGENTS.md`. Read it before changing anything that sends data to the ECU.
