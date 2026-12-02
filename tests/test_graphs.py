@@ -4,10 +4,23 @@ from obd_reader import graphs
 from obd_reader.graphs import GraphPanel, GraphSpec, combine_groups, same_unit, separate_groups, sync_groups
 from obd_reader.series import Series
 
-RPM = GraphSpec(0x000C, "Engine RPM", "rpm", 0)
-TORQUE = GraphSpec(0x0004, "Engine torque", "%", 1)
-TEMP = GraphSpec(0x0005, "Coolant", "deg C", 0)
-RPM_2 = GraphSpec(0x000D, "Idle RPM", "rpm", 0)
+RPM = GraphSpec(0x000C, "Engine RPM", "rpm", 0, 0.0, 6000.0)
+TORQUE = GraphSpec(0x0004, "Engine torque", "%", 1, 0.0, 100.0)
+TEMP = GraphSpec(0x0005, "Coolant", "deg C", 0, -40.0, 120.0)
+RPM_2 = GraphSpec(0x000D, "Idle RPM", "rpm", 0, 0.0, 1000.0)
+
+
+def test_fixed_axis_uses_variable_range_regardless_of_data():
+    assert graphs.fixed_axis([RPM]) == (0.0, 6000.0)
+
+
+def test_fixed_axis_of_combined_graph_spans_all_variables():
+    assert graphs.fixed_axis([RPM, RPM_2]) == (0.0, 6000.0)
+
+
+def test_fixed_axis_widens_a_degenerate_range():
+    flat = GraphSpec(0x0001, "Flat", "x", 0, 5.0, 5.0)
+    assert graphs.fixed_axis([flat]) == (5.0, 6.0)
 
 
 def test_zoom_uses_5s_steps_up_to_1_min_then_30s_steps():

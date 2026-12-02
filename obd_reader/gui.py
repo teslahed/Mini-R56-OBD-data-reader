@@ -30,6 +30,15 @@ SPEED_MAX = 4.0
 SPEED_STEP = 0.25
 GAUGE_COLUMNS = 4
 DEFAULT_GAUGE_RANGE = (0.0, 100.0)
+
+
+def scale_range(var: Variable) -> tuple[float, float]:
+    """Fixed display range for a variable's gauge and graph axis, from variables.csv."""
+    lo = DEFAULT_GAUGE_RANGE[0] if var.gauge_min is None else var.gauge_min
+    hi = DEFAULT_GAUGE_RANGE[1] if var.gauge_max is None else var.gauge_max
+    return lo, hi
+
+
 MIN_LOG_MB = 0.1
 MAX_LOG_MB = 1024.0
 NO_DATA = "no data"
@@ -255,8 +264,7 @@ class ReaderApp(tk.Tk):
         self._gauges.clear()
         for index, address in enumerate(addresses):
             var = self._variables[address]
-            lo = DEFAULT_GAUGE_RANGE[0] if var.gauge_min is None else var.gauge_min
-            hi = DEFAULT_GAUGE_RANGE[1] if var.gauge_max is None else var.gauge_max
+            lo, hi = scale_range(var)
             gauge = Gauge(self._gauge_frame, var.display_name or var.address_label, var.unit, lo, hi, var.decimals)
             gauge.grid(row=index // GAUGE_COLUMNS, column=index % GAUGE_COLUMNS, padx=6, pady=6, sticky="nsew")
             self._gauges[address] = gauge
@@ -265,7 +273,8 @@ class ReaderApp(tk.Tk):
 
     def _graph_spec(self, address: int) -> GraphSpec:
         var = self._variables[address]
-        return GraphSpec(address, var.display_name or var.address_label, var.unit, var.decimals)
+        lo, hi = scale_range(var)
+        return GraphSpec(address, var.display_name or var.address_label, var.unit, var.decimals, lo, hi)
 
     def _gauge_addresses(self) -> list[int]:
         if self._playback is not None:

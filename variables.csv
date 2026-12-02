@@ -35,15 +35,15 @@ address,length,name,label,unit,scale,bias,decimals,gauge_min,gauge_max,poll,veri
 0x008c,2,APSCD_uRaw,,mV,0.610958,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x008d,2,AirCtl_mDesVal,Desired air mass,mg/Hub,0.048829,-1599.971484,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x008e,2,AltCD_rAltLoad,,%,0.097659,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
-0x008f,2,BPACD_rOut,Boost actuator output,%,0.010000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x008f,2,BPACD_rOut,Boost actuator output,%,0.010000,0.000000,1,,,yes,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x0090,2,CoDT_trqGbx,Torque to gearbox,Nm,0.114445,-2500.059225,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x0091,2,BPSCD_pOutVal,Intake boost pressure (absolute),hPa,0.125002,0.000000,1,0,3000,yes,yes,ISTA BETRIEBSWTAB; define and read verified on car
-0x0092,2,BPSCD_uRawVal,Boost pressure sensor voltage,mV,0.610958,0.000000,1,,,yes,yes,ISTA BETRIEBSWTAB; define and read verified on car
-0x0093,2,BattCD_u,Battery voltage,V,0.002456,0.000000,1,8,16,yes,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x0092,2,BPSCD_uRawVal,Boost pressure sensor voltage,mV,0.610958,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x0093,2,BattCD_u,Battery voltage,V,0.002456,0.000000,1,8,16,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x0095,2,CTSCD_tClnt,,deg C,0.016787,-50.138440,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x0096,2,CTSCD_uRaw,,mV,0.610958,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x0097,2,CoEng_trq,Engine torque,Nm,0.114445,-2500.059225,1,0,250,yes,yes,ISTA BETRIEBSWTAB; define and read verified on car
-0x0099,2,EGRCD_rOut,EGR valve position,%,0.010000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x0099,2,EGRCD_rOut,EGR valve position,%,0.010000,0.000000,1,,,yes,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x009b,2,EGT_st,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x009d,2,EngM_stSync,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x009e,2,Eng_nAvrg,Engine speed,rpm,0.125002,0.000000,1,0,6000,yes,yes,ISTA BETRIEBSWTAB; define and read verified on car
@@ -63,7 +63,7 @@ address,length,name,label,unit,scale,bias,decimals,gauge_min,gauge_max,poll,veri
 0x00b2,2,Tn_abstell,,,240.941155,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x00b3,2,U_gen,,V,0.100000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x00b4,2,HWEMon_numEEPBlockfailed,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
-0x00b5,2,InjCtl_qCurr,Injected fuel quantity (actual),mg/cyc,0.003052,-99.998993,1,0,60,yes,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x00b5,2,InjCtl_qCurr,Injected fuel quantity (actual),mg/cyc,0.003052,-99.998993,1,0,60,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x00b6,2,InjCtl_qSetUnBal,,mg/cyc,0.003052,-99.998993,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x00b7,2,LIGov_nSetpoint,,rpm,0.125002,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x00b8,2,LIGov_trq,,Nm,0.114445,-2500.059225,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
@@ -85,7 +85,7 @@ address,length,name,label,unit,scale,bias,decimals,gauge_min,gauge_max,poll,veri
 0x00da,2,TVASCD_uRaw,,mV,0.610958,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x00dd,2,CABSCD_uRaw,,mV,0.610958,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x00de,2,CABSCD_rRelPos,,%,0.391962,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
-0x00df,2,RailCD_pPeak,Rail pressure (peak),hPa,30.518202,0.000000,1,0,1.6e+06,yes,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x00df,2,RailCD_pPeak,Rail pressure (peak),hPa,30.518202,0.000000,1,0,1.6e+06,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x00e0,2,RailCD_uPeakRaw,Rail pressure sensor voltage (peak),mV,0.610958,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x00e1,2,Rail_pSetPoint,Rail pressure target,hPa,30.518202,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x00e2,2,TVACD_rOut,,%,0.010000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car

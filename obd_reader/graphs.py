@@ -33,6 +33,8 @@ class GraphSpec:
     title: str
     unit: str
     decimals: int
+    y_min: float
+    y_max: float
 
     @property
     def label(self) -> str:
@@ -79,6 +81,13 @@ def separate_groups(groups: Groups, addresses: Sequence[int]) -> Groups:
 
 def same_unit(specs: Sequence[GraphSpec]) -> bool:
     return len({spec.unit for spec in specs}) <= 1
+
+
+def fixed_axis(specs: Sequence[GraphSpec]) -> tuple[float, float]:
+    """Y range shared by every trace on a graph: the widest range of its variables."""
+    low = min(spec.y_min for spec in specs)
+    high = max(spec.y_max for spec in specs)
+    return low, (high if high > low else low + 1.0)
 
 
 def split_mixed_units(groups: Groups, units: dict[int, str]) -> Groups:
@@ -149,15 +158,14 @@ class TimeGraph(tk.Canvas):
         _, end, span = self._data
         x_low = 0.0 if span is None else end - span
         x_high = end if end > x_low else x_low + 1.0
-        y_low, y_high = min(values), max(values)
-        if y_high == y_low:
-            y_low, y_high = y_low - 1.0, y_high + 1.0
+        y_low, y_high = fixed_axis(self._specs)
 
         def to_x(time: float) -> float:
             return left + (time - x_low) / (x_high - x_low) * (right - left)
 
         def to_y(value: float) -> float:
-            return bottom - (value - y_low) / (y_high - y_low) * (bottom - top)
+            clamped = min(max(value, y_low), y_high)
+            return bottom - (clamped - y_low) / (y_high - y_low) * (bottom - top)
 
         for _, color, times, trace_values in traces:
             if not trace_values:

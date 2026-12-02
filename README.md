@@ -40,7 +40,7 @@ Every known variable, with its name, unit, address and poll setting.
 
 ### Gauges
 
-One animated gauge per polled variable. The scale comes from `gauge_min` and `gauge_max` in `variables.csv`. The default is 0–100 when no range is set, and some ranges are estimates.
+One animated gauge per polled variable. The scale comes from `gauge_min` and `gauge_max` in `variables.csv`. The default is 0–100 when no range is set, and some ranges are estimates. Graphs use the same range on their Y axis, so it stays fixed during playback; values outside the range are drawn at the edge.
 
 ### Graphs
 
