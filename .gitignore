@@ -1,0 +1,7 @@
+.venv/
+logs/
+__pycache__/
+.pytest_cache/
+node_modules/
+*.ols
+versions/

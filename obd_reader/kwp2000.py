@@ -1,0 +1,79 @@
+"""ISO 14230 (KWP2000) frame encoding/decoding with a read-only service allowlist."""
+
+from dataclasses import dataclass
+
+TESTER_ADDRESS = 0xF1
+DDE_ADDRESS = 0x12
+
+START_COMMUNICATION = 0x81
+READ_DATA_BY_LOCAL_ID = 0x21
+DYNAMIC_DEFINE = 0x2C
+DYNAMIC_LIST_ID = 0x10
+
+READ_ONLY_SERVICES = frozenset(
+    {
+        START_COMMUNICATION,
+        0x10,  # StartDiagnosticSession (default session only)
+        0x18,  # ReadDTCByStatus
+        0x1A,  # ReadECUIdentification
+        READ_DATA_BY_LOCAL_ID,
+        0x3E,  # TesterPresent
+    }
+)
+
+
+class ReadOnlyViolation(Exception):
+    """Raised when a request uses a service that could change ECU state."""
+
+
+def is_allowed(data: bytes) -> bool:
+    if not data:
+        return False
+    if data[0] in READ_ONLY_SERVICES:
+        return True
+    return len(data) == 4 and data[0] == DYNAMIC_DEFINE and data[1] == DYNAMIC_LIST_ID
+
+
+def dynamic_define_request(address: int) -> bytes:
+    if not 0 <= address <= 0xFFFF:
+        raise ValueError(f"address out of 16-bit range: 0x{address:X}")
+    return bytes([DYNAMIC_DEFINE, DYNAMIC_LIST_ID, address >> 8, address & 0xFF])
+
+
+@dataclass(frozen=True)
+class Frame:
+    target: int
+    source: int
+    data: bytes
+
+
+def checksum(payload: bytes) -> int:
+    return sum(payload) & 0xFF
+
+
+def encode_request(target: int, source: int, data: bytes) -> bytes:
+    if not data:
+        raise ValueError("request data must not be empty")
+    if not is_allowed(data):
+        raise ReadOnlyViolation(f"request {data.hex(' ')} is not on the read-only allowlist")
+    if len(data) > 0x3F:
+        raise ValueError("payload too long for short-form KWP2000 header")
+    body = bytes([0x80 | len(data), target, source]) + data
+    return body + bytes([checksum(body)])
+
+
+def decode_response(raw: bytes) -> Frame:
+    if len(raw) < 4:
+        raise ValueError("frame too short")
+    length = raw[0] & 0x3F
+    if length == 0:
+        raise ValueError("long-form length not supported")
+    if len(raw) != 3 + length + 1:
+        raise ValueError(f"frame length mismatch: header says {length}, got {len(raw) - 4}")
+    if checksum(raw[:-1]) != raw[-1]:
+        raise ValueError("checksum mismatch")
+    return Frame(target=raw[1], source=raw[2], data=raw[3:3 + length])
+
+
+def is_negative_response(frame: Frame) -> bool:
+    return frame.data[:1] == b"\x7F"

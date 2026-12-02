@@ -1,0 +1,331 @@
+address,length,name,label,unit,scale,bias,decimals,gauge_min,gauge_max,poll,verified,notes
+0x0004,2,CoEng_rTrq,Engine torque (relative),%,0.393701,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x0005,2,CTSCD_tClntLin,,deg C,1.000244,-41.083355,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x000b,2,BPSCD_pLin,Barometric pressure,hPa,10.002442,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x000c,2,Eng_nAvrg_Carb,Engine RPM,rpm,0.250000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x000d,2,VSSCD_vSensVal,,km/h,0.999024,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x000f,2,IATSCD_tAir_Carb,,deg C,1.000244,-41.083355,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x0010,2,AFSCD_dmAirRawPerTime,Air mass flow (raw),Kg/h,0.036001,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x0021,2,DSMDur_ctDfctDur1_Carb,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x0024,2,AFSCD_rAirNormHiEOBD,,,0.000061,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x0025,2,AFSCD_rAirNormLoEOBD,,,0.000061,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x0026,2,AFSCD_rAirThrHiEOBD,,,0.000061,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x0027,2,AFSCD_rAirThrLoEOBD,,,0.000061,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x0037,2,IATSCD_uRawCats_Carb,,mV,0.610958,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x0051,2,AFSCD_uRaw,,mV,0.610958,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x006c,2,PFlt_lLstRgnAvrg,,km,8192.000839,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x006d,2,PFlt_lLstRgn,,km,8192.000839,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x006e,2,PFltCD_stPresDiffOfsLrn,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x006f,2,St_ngang,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x0079,2,FMTC_trqInrLimSmk,,Nm,0.114445,-2500.059225,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x007b,2,AirCtl_rEGR,,%,0.003052,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x007c,2,AirCtl_rTVA,,%,0.003052,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x0080,2,AFSCD_dmAirPerTime,Air mass flow,Kg/h,0.048829,-1599.971484,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x0081,2,AFSCD_mAirPerCyl,Air mass per cylinder stroke,mg/Hub,0.048829,-1599.971484,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x0082,2,CoEng_stEng,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x0083,2,AFSCD_rAir,,%,0.010000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x0084,2,CoDT_trqDTInDes,Desired drivetrain torque,Nm,0.114445,-2500.059225,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x0085,2,AOHtCD_rOut_mp,,%,0.010000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x0086,2,APPCD_rFlt,,%,0.003052,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x0087,2,GlwCtl_stLogic,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x0088,2,GlwCtl_stActrOut,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x0089,2,APPCD_uRawAPP1,,V,0.000611,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x008a,2,APPCD_uRawAPP2,,V,0.000611,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x008b,2,APSCD_pVal,,hPa,0.125002,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x008c,2,APSCD_uRaw,,mV,0.610958,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x008d,2,AirCtl_mDesVal,Desired air mass,mg/Hub,0.048829,-1599.971484,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x008e,2,AltCD_rAltLoad,,%,0.097659,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x008f,2,BPACD_rOut,Boost actuator output,%,0.010000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x0090,2,CoDT_trqGbx,Torque to gearbox,Nm,0.114445,-2500.059225,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x0091,2,BPSCD_pOutVal,Intake boost pressure (absolute),hPa,0.125002,0.000000,1,0,3000,yes,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x0092,2,BPSCD_uRawVal,Boost pressure sensor voltage,mV,0.610958,0.000000,1,,,yes,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x0093,2,BattCD_u,Battery voltage,V,0.002456,0.000000,1,8,16,yes,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x0095,2,CTSCD_tClnt,,deg C,0.016787,-50.138440,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x0096,2,CTSCD_uRaw,,mV,0.610958,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x0097,2,CoEng_trq,Engine torque,Nm,0.114445,-2500.059225,1,0,250,yes,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x0099,2,EGRCD_rOut,EGR valve position,%,0.010000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x009b,2,EGT_st,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x009d,2,EngM_stSync,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x009e,2,Eng_nAvrg,Engine speed,rpm,0.125002,0.000000,1,0,6000,yes,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x009f,2,FMTC_trqInr,,Nm,0.114445,-2500.059225,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x00a0,2,FTSCD_tFuel,,deg C,0.016787,-50.138440,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x00a1,2,FTSCD_uRaw,,mV,0.610958,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x00a7,2,GlwCtl_stLampOut,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x00a8,2,HWEMon_numRecovery,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x00a9,2,HWEMon_numRecovery1,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x00aa,2,HWEMon_recLocLow_mp,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x00ab,2,HWEMon_recLocLow_mp1,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x00ac,2,HWEMon_recLocHigh_mp,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x00ad,2,IATSCD_tAir,,deg C,0.016787,-50.138440,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x00ae,2,IATSCD_tAirCats,,deg C,0.016787,-50.138440,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x00af,2,AFSCD_tAir,,deg C,3.531035,-1.250321,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x00b0,2,IATSCD_uRawCats,,mV,0.610958,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x00b2,2,Tn_abstell,,,240.941155,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x00b3,2,U_gen,,V,0.100000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x00b4,2,HWEMon_numEEPBlockfailed,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x00b5,2,InjCtl_qCurr,Injected fuel quantity (actual),mg/cyc,0.003052,-99.998993,1,0,60,yes,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x00b6,2,InjCtl_qSetUnBal,,mg/cyc,0.003052,-99.998993,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x00b7,2,LIGov_nSetpoint,,rpm,0.125002,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x00b8,2,LIGov_trq,,Nm,0.114445,-2500.059225,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x00bd,2,PFltCD_uPresDiff,,mV,0.610958,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x00be,2,MeUnCD_dcycOut_mp,Fuel metering unit duty cycle,%,0.010000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x00bf,2,PFlt_rSotChrg_mp,,%,0.478469,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x00c2,2,OxiCCD_tPre,,deg C,1.000244,-51.085797,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x00c4,2,OxiCCD_uRawTempPre,Exhaust temp sensor voltage (pre-cat),mV,0.610958,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x00c5,2,PFltCD_pDiff,,hPa,3.921493,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x00c6,2,PCR_pDesVal,Boost Pressure Desired,hPa,0.125002,0.000000,1,0,3000,yes,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x00ca,2,PFltCD_tPre,,deg C,1.000244,-51.085797,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x00ce,2,PFltCD_uRawTempPre,,mV,0.610958,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x00d0,2,PFlt_dvol,,l/h,400.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x00d3,2,PFlt_volOilAsh,,l,0.010000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x00d4,2,PFlt_mSot_mp,,g,0.000100,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x00d7,2,CABCD_rOut,,%,0.391962,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x00d8,2,ArHtCD_rOut,,%,0.391962,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x00d9,2,AirCtl_rCAB,,%,0.003052,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x00da,2,TVASCD_uRaw,,mV,0.610958,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x00dd,2,CABSCD_uRaw,,mV,0.610958,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x00de,2,CABSCD_rRelPos,,%,0.391962,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x00df,2,RailCD_pPeak,Rail pressure (peak),hPa,30.518202,0.000000,1,0,1.6e+06,yes,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x00e0,2,RailCD_uPeakRaw,Rail pressure sensor voltage (peak),mV,0.610958,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x00e1,2,Rail_pSetPoint,Rail pressure target,hPa,30.518202,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x00e2,2,TVACD_rOut,,%,0.010000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x00e3,2,TVASCD_rRelPos,,%,0.391962,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x00e4,2,VSACD_rOut,,%,0.010000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x00e5,2,VSSCD_v,,km/h,0.003815,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x00e6,2,VehDa_tiEngOn,,s,99.902395,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x00e7,2,EGRSCD_uRaw,,mV,0.610958,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x00e8,2,EGRSCD_rRelPos,,%,0.391962,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x00e9,2,BPACD_rOut1,,%,0.391962,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x00ec,2,OvRMon_tiTDCAvrg,,us,0.152594,-5000.041963,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x00ed,2,OvRMon_tiOvRMonActive_mp,,ms,10.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x00ee,2,CoEng_trqInrSet,Torque setpoint,Nm,0.114445,-2500.059225,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x00ef,2,InjCtl_qSet,Injected fuel quantity (target),mg/cyc,0.003052,-99.998993,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x00f0,2,Absch_korr,,,0.004579,-100.022880,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x00f1,2,D_soc,,,0.004578,-100.004574,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x00f2,2,I_batt,,A,0.015259,-200.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x00f3,2,Oz_oelkm,,km,10.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x00f7,2,Pm_klemmstat,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x00f8,2,Stat_sv_reg1,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x00f9,2,Stat_sv_reg2,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x00fa,2,T2histshort,,min,14.933333,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x00fb,2,T3histshort,,min,14.933333,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x00fc,2,T4histshort,,min,14.933333,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x00fe,2,T_batt,,°C,0.100000,-60.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x00ff,2,U_batt,,V,0.000250,6.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1392,2,ACCD_stACPresent,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x139c,2,AddPmp_stFrstAdd,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x13a6,2,AFSCD_dmAirNorm,Air mass flow (normalised),Kg/h,0.048829,-1599.971484,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x13a7,2,AFSCD_tiRaw,,us,0.035714,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x13a9,2,AFSCD_dmAirSens,Air mass flow (sensor),Kg/h,0.048829,-1599.971484,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x13b0,2,AOHt_stShutOff_mp,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x13ba,2,APPCD_stKickDown,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x13c4,2,ASDdc_trq,,Nm,0.114445,-2500.059225,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x13c9,2,ASMod_dmIndAirRef,,Kg/h,0.048829,-1599.971484,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x13ce,2,AccPed_trqDes,,Nm,0.114445,-2500.058653,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x13e2,2,AirCtl_mGvnrDvt,,mg/Hub,0.048829,-1599.971484,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x13e4,2,AirCtl_stMonitor,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x13e7,2,AirCtl_mMaxDvt_mp,,mg/Hub,0.048829,-1599.971484,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x13e8,2,AirCtl_mMinDvt_mp,,mg/Hub,0.048829,-1599.971484,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x13e9,2,AirCtl_stAirCtl,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x13ea,2,AirSys_stLrn,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x13eb,2,AirSys_stLrn1,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x13ec,2,BrkCD_stMnSwtRawVal,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x13ed,2,BrkCD_stRedSwtRawVal,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x13ee,2,BrkCD_ctUnPlaus_mp,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x13f1,2,Layer_b_fapmmess,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x13fc,2,Clg_tiDynTst,,s,0.999024,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x13fd,2,Clg_dtDynTst,,K,0.012500,-50.000763,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x13ff,2,Clg_tEndDynTst,,deg C,0.016787,-50.138440,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1450,2,CoEng_stShutOff,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1451,2,CoEng_trqInrLtd,,Nm,0.114445,-2500.059225,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1453,2,CoEng_trqLimMin_mp,,Nm,0.114445,-2500.059225,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1454,2,CoEng_stTrqLimErr,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1455,2,CoEng_stRevShutOff,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1456,2,CoEng_stRevShutOff1,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1457,2,CoEng_stRevShutOff2,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1458,2,CoEng_stRevShutOff3,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1459,2,CoEng_volFlConsum,,ul/20ms,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x145a,2,CoEng_stIRevShutOff,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x145b,2,CoEng_stIRevShutOff1,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x145c,2,CoEng_stIRevShutOff2,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x145d,2,CoEng_stIRevShutOff3,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1464,2,CoVM_trqPrpDes,,Nm,0.114445,-2500.058653,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x146e,2,ConvCD_stRawVal,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1482,2,CrCCD_stKey,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x148c,2,CrCtl_numGear,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x148d,2,CrCtl_stLampOut,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x148e,2,CrCtl_stShutOffCode1_mp,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x148f,2,CrCtl_stShutOffCode2_mp,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1490,2,CrCtl_stShutOffFrz1_mp,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1491,2,CrCtl_stShutOffFrz2_mp,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1492,2,CrCtl_trqDes,,Nm,0.114445,-2500.058653,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1493,2,CrCtl_vDes,,km/h,0.003815,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x14a0,2,CrSCD_stIncErr_mp,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x14a1,2,CrSCD_stIncSyncInc_mp,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x14aa,2,PCR_stDfpPCRGvnrDvtMax,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x14ab,2,PCR_stDfpPCRGvnrDvtMin,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x14b4,2,DSMDur_ctDfctDur1,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x14b5,2,DSMDur_ctDfctDur2,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x14b6,2,DSMDur_stGlobalDefCnt_mp,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x14b7,2,DSM_ctOBDPath,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x14b8,2,DSM_ctRdyActCyc_mp,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x14b9,2,DSM_ctRdyTstCompr_mp,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x14ba,2,DSM_ctRdyTstEGR_mp,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x14bb,2,DSM_ctRdyTstFuel_mp,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x14bc,2,DSM_ctRdyTstMisf_mp,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x14bd,2,DSM_ctTstPath,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x14be,2,DSM_stCycles,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x14bf,2,DSM_stMIL,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x14c0,2,DSM_stRdyAB,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x14c1,2,DSM_stRdyCD,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x14c2,2,DSM_stSysLamp,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x14c3,2,DSM_tiDCDelay_mp,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x14e6,2,EBTSCD_tECU,,deg C,0.016787,-50.138440,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1504,2,Eep_cntDefBlk,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1505,2,Eep_cntReInitBlk,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1554,2,EngM_trqFrc,,Nm,0.114445,-2500.059225,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x155e,2,ErLpCD_stMil,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1568,2,FlMng_qLimSmk,,mg/hub,0.003052,-99.998993,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x157c,2,FBC_DXSl_mp[0],,%,0.000036,-1.170332,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x157d,2,FBC_DXSl_mp[1],,%,0.000036,-1.170332,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x157e,2,FBC_DXSl_mp[2],,%,0.000036,-1.170332,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x157f,2,FBC_DXSl_mp[3],,%,0.000036,-1.170332,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1580,2,FBC_DXSl_mp[4],,%,0.000036,-1.170332,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1581,2,FBC_DXSl_mp[5],,%,0.000036,-1.170332,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1582,2,FBC_DXSl_mp[6],,%,0.000036,-1.170332,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1583,2,FBC_DXSl_mp[7],,%,0.000036,-1.170332,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1584,2,FBC_DXSl_mp[8],,%,0.000036,-1.170332,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1585,2,FBC_DXSl_mp[9],,%,0.000036,-1.170332,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1586,2,FBC_DXSl_mp[10],,%,0.000036,-1.170332,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1587,2,FBC_DXSl_mp[11],,%,0.000036,-1.170332,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1588,2,FBC_q,,mg/hub,0.047053,-6.022838,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1589,2,FBC_qDvtCyl[3],,mg/hub,0.047053,-6.022838,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x158a,2,FBC_qDvtCyl[2],,mg/hub,0.047053,-6.022838,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x158b,2,FBC_qDvtCyl[1],,mg/hub,0.047053,-6.022838,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x158c,2,FBC_qDvtCyl[0],,mg/hub,0.047053,-6.022838,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1592,2,EGRSCD_stOfsLrnStMch_mp,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1593,2,TVASCD_stOfsLrnStMch_mp,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1594,2,CABSCD_stOfsLrnStMch_mp,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x159a,2,TVASCD_rOfsLrnFrst,,%,0.003052,-99.998993,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x159b,2,TVASCD_rOfsLrnLst,,%,0.003052,-99.998993,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x159c,2,TVASCD_rOfsLrnNew,,%,0.003052,-99.998993,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x159d,2,TVASCD_rOfsLrnVlv,,%,0.003052,-99.998993,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x15a4,2,EGRSCD_rOfsLrnFrst,,%,0.003052,-99.998993,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x15a5,2,EGRSCD_rOfsLrnLst,,%,0.003052,-99.998993,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x15a6,2,EGRSCD_rOfsLrnNew,,%,0.003052,-99.998993,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x15a7,2,EGRSCD_rOfsLrnVlv,,%,0.003052,-99.998993,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x15ae,2,CABSCD_rOfsLrnFrst,,%,0.003052,-99.998993,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x15af,2,CABSCD_rOfsLrnLst,,%,0.003052,-99.998993,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x15b0,2,CABSCD_rOfsLrnNew,,%,0.003052,-99.998993,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x15b1,2,CABSCD_rOfsLrnVlv,,%,0.003052,-99.998993,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x15d6,2,FMTC_qStrt,,mg/hub,0.003052,-99.998993,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x15e0,2,FrmMng_lSum,,km,8.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x15e4,2,FrmMng_swtAC_mp,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x15e5,2,FrmMng_tEnv,,deg C,0.016787,-50.138440,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1611,2,FanCD_stOut1,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1612,2,FanCD_stOut2,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1613,2,FanCtl_rOutVal,,%,0.391962,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1614,2,FanCtl_stOut,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1644,2,Gearbx_stGear,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1645,2,Gearbx_swtType,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x16a8,2,IATSCD_tAirLin,,deg C,3.531035,-1.250321,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x16a9,2,IATSCD_tAirLinCats,,deg C,0.016787,-50.138440,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x16b2,2,IndSys_rVSA,,%,0.010000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x16bc,2,InjCrv_phiMI1Des,,deg CrS,0.002930,-90.351389,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x16bd,2,InjCrv_phiPiI1Des,,deg CrS,0.002930,-90.351389,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x16be,2,InjCrv_phiPiI2Des,,deg CrS,0.002930,-90.351389,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x16bf,2,InjCrv_phiPiI3Des,,deg CrS,0.002930,-90.351389,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x16c0,2,InjCrv_phiPoI1Des,,deg CrS,0.002930,-90.351389,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x16c1,2,InjCrv_phiPoI2Des,,deg CrS,0.002930,-90.351389,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x16c2,2,InjCrv_qMI1Des,,mg/inj,0.001526,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x16c3,2,InjCrv_qPiI1Bas_mp,,mg/inj,0.001526,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x16c4,2,InjCrv_qPiI1Des,,mg/inj,0.001526,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x16c5,2,InjCrv_qPiI2Bas_mp,,mg/inj,0.001526,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x16c6,2,InjCrv_qPiI2Des,,mg/inj,0.001526,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x16c7,2,InjCrv_qPiI3Des,,mg/inj,0.001526,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x16c8,2,InjCrv_qPoI1Des,,mg/inj,0.001526,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x16c9,2,InjCrv_qPoI2Des,,mg/inj,0.001526,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x16ca,2,InjCrv_stPiI1_mp,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x16cb,2,InjCrv_stPiI2_mp,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x16cc,2,InjCrv_tiMI1ET,,us,0.152594,-5000.041963,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x16cd,2,InjCrv_tiPiI1Bas_mp,,us,0.152594,-5000.041963,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x16ce,2,InjCrv_tiPiI1Des,,us,0.152594,-5000.041963,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x16cf,2,InjCrv_tiPiI2Des,,us,0.152594,-5000.041963,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x16d0,2,InjCrv_tiPoI2Des,,us,0.152594,-5000.041963,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x16d1,2,InjCrv_stPoI1_mp,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x16d2,2,InjCrv_phiPiI1Conv_mp,,deg CrS,1.411765,-180.705910,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x16d3,2,InjCrv_phiPoI2Conv_mp,,deg CrS,1.411765,-180.705910,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x16f8,2,InjCtl_qLim,,mg/cyc,0.003052,-99.998993,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1720,2,InjVCD_tiMI1ET_mp,,us,0.152594,-5000.041963,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1721,2,InjVCD_tiPiI1ET_mp,,us,0.152594,-5000.041963,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1732,2,InjVCD_tiPiI2ET_mp,,us,0.152594,-5000.041963,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1748,2,InjVCD_tiPoI1ET_mp,,us,0.152594,-5000.041963,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1749,2,InjVCD_tiPoI2ET_mp,,us,0.152594,-5000.041963,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1770,2,InjVlv_nCyl4,,rpm,0.125002,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1771,2,InjVlv_nCyl3,,rpm,0.125002,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1772,2,InjVlv_nCyl2,,rpm,0.125002,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1773,2,InjVlv_nCyl1,,rpm,0.125002,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x177a,2,InjVlv_qFBCCyl4,,mg/hub,0.047053,-6.022838,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x177b,2,InjVlv_qFBCCyl3,,mg/hub,0.047053,-6.022838,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x177c,2,InjVlv_qFBCCyl2,,mg/hub,0.047053,-6.022838,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x177d,2,InjVlv_qFBCCyl1,,mg/hub,0.047053,-6.022838,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x177e,2,InjVlv_stErrBnk1,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x177f,2,InjVlv_stErrBnk2,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x17d4,2,LIGov_st,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x182e,2,GearCD_ctNeutrGearUnPlausTot,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1838,2,MeUnCD_iActFlt_mp,,mA,0.228891,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1839,2,MeUnCD_uRawVal_mp,,mV,0.610958,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1842,2,MeUn_iSet_mp,,mA,0.228891,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x186a,2,MRlyCD_stMon,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x187e,2,OPSCD_stSigOut,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x187f,2,OPSCD_stpOEL,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x189c,2,PCR_rBPA,,%,0.003052,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x189d,2,PCR_stMonitor,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x189e,2,PCR_rGvnr,,%,0.003052,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1906,2,PFlt_lBefCln,,km,8192.000839,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1907,2,PFlt_stSecAir,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1908,2,PFlt_stExhGsChrg,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1909,2,PFlt_stCritDrv,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x190a,2,PFlt_lFailLstRgn_mp,,km,8192.000839,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x190b,2,PFlt_tiRgnStrt_mp,,ms,10.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x190c,2,PFlt_stRgnDurStM,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1964,2,Rail_dvolMeUnSet,Metering unit volume setpoint,mm3/s,10.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1965,2,Rail_pSetPointZFC_mp,,hPa,30.518202,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1966,2,Rail_stCtlLoop,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x19c8,2,StSys_trqStrt,,Nm,0.114445,-2500.059225,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x19ca,2,StSys_stActrOut,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x19fa,2,St_msaaa,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x19fb,2,St_msaaad,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x19fc,2,St_msaanz,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x19fd,2,St_msaav,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x19ff,2,St_msaavd11,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1a00,2,St_msaavd2,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1a01,2,St_msaea,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1a02,2,St_msaev,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1a04,2,St_msabsd,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1a05,2,St_msabsd1,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1a06,2,St_msaavd,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1a07,2,St_msaavd1,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1a2c,2,T15CD_stWakeUpRawVal_mp,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1a90,2,VSSCD_a,,m/s^2,0.000305,-9.999899,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1af4,2,VehDa_lSum,,km,8192.000839,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1af5,2,VehDa_rVn,,(km/h)/rpm,0.000002,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1b6c,2,CoEng_stAftRun,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1b6d,2,CoEng_stCurrLimActive,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1f3f,2,Oz_kvbmw,,,0.000122,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1f40,2,I_gen,Alternator current,A,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1f41,2,Oz_kvbog,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1f42,2,Oz_kvbsm_ul,,,0.000122,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1f43,2,Oz_oelzeit,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1f48,2,Oz_rwkvb,,km,10.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1f4c,2,Tw,,%,0.001526,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1f4d,2,Twhydr,,%,0.001526,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1f4e,2,Twluft,,%,0.001526,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1f4f,2,Twhydrcntg,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1f50,2,Twluftcntg,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1f51,2,Twhydrmax,,%,0.001526,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1f52,2,Twluftmax,,%,0.001526,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1f54,2,BrkCD_pLinsubpress,,hPa,0.125002,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1f55,2,BrkCD_uRawsubpress,,mV,0.610958,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1f56,2,BrkCD_psubpress,,hPa,0.125002,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x1f57,2,Pbremsu,,hPa,0.125002,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car

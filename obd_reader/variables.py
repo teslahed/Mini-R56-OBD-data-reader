@@ -1,0 +1,105 @@
+"""DDE RAM variables: identified (named and scaled) or unidentified (raw address only).
+
+variables.csv columns: address, length, name, label, unit, scale, bias, decimals, gauge_min, gauge_max, poll, verified, notes
+An empty name marks the variable as unidentified. A non-empty label overrides the displayed name.
+"""
+
+import csv
+from dataclasses import dataclass
+from pathlib import Path
+
+DEFAULT_PATH = Path(__file__).resolve().parent.parent / "variables.csv"
+COLUMNS = ["address", "length", "name", "label", "unit", "scale", "bias", "decimals", "gauge_min", "gauge_max",
+           "poll", "verified", "notes"]
+
+
+@dataclass(frozen=True)
+class Variable:
+    address: int
+    length: int = 2
+    name: str = ""
+    label: str = ""
+    unit: str = ""
+    scale: float = 1.0
+    bias: float = 0.0
+    decimals: int = 1
+    gauge_min: float | None = None
+    gauge_max: float | None = None
+    poll: bool = False
+    verified: bool = False
+    notes: str = ""
+
+    @property
+    def identified(self) -> bool:
+        return bool(self.name)
+
+    @property
+    def display_name(self) -> str:
+        return self.label or self.name
+
+    @property
+    def address_label(self) -> str:
+        return f"0x{self.address:04X}"
+
+    def matches(self, query: str) -> bool:
+        haystack = " ".join((self.display_name, self.name, self.address_label, self.unit)).casefold()
+        return all(term in haystack for term in query.casefold().split())
+
+    def decode(self, raw: bytes) -> float:
+        return int.from_bytes(raw, "big") * self.scale + self.bias
+
+    def format_value(self, raw: bytes) -> str:
+        if not self.identified:
+            return str(int.from_bytes(raw, "big"))
+        return f"{self.decode(raw):.{self.decimals}f}"
+
+    def column_label(self) -> str:
+        if not self.identified:
+            return f"Unidentified {self.address_label} (raw)"
+        unit = f" [{self.unit}]" if self.unit else ""
+        return f"{self.display_name}{unit} ({self.address_label})"
+
+
+def _optional_float(text: str | None) -> float | None:
+    text = (text or "").strip()
+    return float(text) if text else None
+
+
+def _format_optional(value: float | None) -> str:
+    return "" if value is None else f"{value:g}"
+
+
+def load_variables(path: Path = DEFAULT_PATH) -> list[Variable]:
+    if not path.exists():
+        return []
+    with path.open(newline="", encoding="utf-8") as fh:
+        return [
+            Variable(
+                address=int(row["address"], 16),
+                length=int(row["length"]),
+                name=row["name"].strip(),
+                label=row["label"].strip(),
+                unit=row["unit"].strip(),
+                scale=float(row["scale"]),
+                bias=float(row["bias"]),
+                decimals=int(row["decimals"]),
+                gauge_min=_optional_float(row.get("gauge_min")),
+                gauge_max=_optional_float(row.get("gauge_max")),
+                poll=row["poll"].strip().lower() == "yes",
+                verified=row["verified"].strip().lower() == "yes",
+                notes=row["notes"].strip(),
+            )
+            for row in csv.DictReader(fh)
+        ]
+
+
+def save_variables(variables: list[Variable], path: Path = DEFAULT_PATH) -> None:
+    with path.open("w", newline="", encoding="utf-8") as fh:
+        writer = csv.writer(fh)
+        writer.writerow(COLUMNS)
+        for v in sorted(variables, key=lambda var: var.address):
+            writer.writerow([
+                v.address_label.lower(), v.length, v.name, v.label, v.unit, f"{v.scale:.6f}", f"{v.bias:.6f}",
+                v.decimals, _format_optional(v.gauge_min), _format_optional(v.gauge_max),
+                "yes" if v.poll else "no", "yes" if v.verified else "no", v.notes,
+            ])

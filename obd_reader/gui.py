@@ -1,0 +1,485 @@
+"""Tkinter front end: variable table, animated gauges for polled variables, live values, CSV logging."""
+
+import dataclasses
+import queue
+import time
+import tkinter as tk
+from datetime import datetime
+from pathlib import Path
+from tkinter import filedialog, messagebox, ttk
+
+from serial.tools import list_ports
+
+from .dialogs import IdentifyDialog, RenameDialog
+from .gauges import Gauge
+from .logger import CsvLogger
+from .playback import Playback, load_recording
+from .reader import Poller, ReadEvent
+from .variables import DEFAULT_PATH, Variable, load_variables, save_variables
+
+LOG_DIR = Path(__file__).resolve().parent.parent / "logs"
+POLL_INTERVAL_MS = 100
+ANIM_INTERVAL_MS = 33
+PLAYBACK_TICK_MS = 50
+SPEED_MIN = 0.25
+SPEED_MAX = 4.0
+SPEED_STEP = 0.25
+GAUGE_COLUMNS = 4
+DEFAULT_GAUGE_RANGE = (0.0, 100.0)
+NO_DATA = "no data"
+COLUMNS = (
+    ("poll", "Poll", 60),
+    ("name", "Name", 230),
+    ("ista", "ISTA name", 170),
+    ("value", "Value", 120),
+    ("unit", "Unit", 80),
+    ("address", "Address", 90),
+    ("length", "Bytes", 60),
+    ("verified", "Verified", 80),
+)
+
+
+class ReaderApp(tk.Tk):
+    def __init__(self) -> None:
+        super().__init__()
+        self.title("MINI R56 DDE live reader (read-only)")
+        self.geometry("1100x640")
+        self._variables: dict[int, Variable] = {v.address: v for v in load_variables(DEFAULT_PATH)}
+        self._latest: dict[int, bytes] = {}
+        self._refused: dict[int, str] = {}
+        self._events: "queue.Queue[ReadEvent]" = queue.Queue()
+        self._poller: Poller | None = None
+        self._logger: CsvLogger | None = None
+        self._gauges: dict[int, Gauge] = {}
+        self._search = tk.StringVar()
+        self._polled_only = tk.BooleanVar(value=False)
+        self._hidden: set[int] = set()
+        self._playback: Playback | None = None
+        self._shown_row = -1
+        self._last_tick = time.monotonic()
+        self._speed = tk.DoubleVar(value=1.0)
+        self._port = tk.StringVar()
+        self._status = tk.StringVar(value="Disconnected")
+        self._build_toolbar()
+        self._build_playback_bar()
+        self._build_tables()
+        self._refresh_ports()
+        self._populate()
+        self._refresh_gauges()
+        self.protocol("WM_DELETE_WINDOW", self._on_close)
+        self.after(POLL_INTERVAL_MS, self._drain_events)
+        self.after(ANIM_INTERVAL_MS, self._animate)
+        self.after(PLAYBACK_TICK_MS, self._playback_tick)
+
+    def _build_toolbar(self) -> None:
+        bar = ttk.Frame(self, padding=(8, 8, 8, 4))
+        bar.pack(fill="x")
+        ttk.Label(bar, text="Port:").pack(side="left")
+        self._port_box = ttk.Combobox(bar, textvariable=self._port, width=18, state="readonly")
+        self._port_box.pack(side="left", padx=(4, 4))
+        ttk.Button(bar, text="Refresh", command=self._refresh_ports).pack(side="left")
+        self._connect_btn = ttk.Button(bar, text="Connect", command=self._toggle_connection)
+        self._connect_btn.pack(side="left", padx=(12, 0))
+        self._log_btn = ttk.Button(bar, text="Start logging", command=self._toggle_logging)
+        self._log_btn.pack(side="left", padx=(8, 0))
+        ttk.Label(bar, textvariable=self._status).pack(side="left", padx=(16, 0))
+
+    def _build_playback_bar(self) -> None:
+        bar = ttk.Frame(self, padding=(8, 0, 8, 8))
+        bar.pack(fill="x")
+        ttk.Button(bar, text="Open log...", command=self._open_log).pack(side="left")
+        self._play_btn = ttk.Button(bar, text="Play", command=self._toggle_play, state="disabled")
+        self._play_btn.pack(side="left", padx=(8, 0))
+        self._close_log_btn = ttk.Button(bar, text="Close log", command=self._close_playback, state="disabled")
+        self._close_log_btn.pack(side="left", padx=(8, 0))
+        ttk.Label(bar, text="Speed:").pack(side="left", padx=(16, 0))
+        tk.Scale(bar, from_=SPEED_MIN, to=SPEED_MAX, resolution=SPEED_STEP, orient="horizontal", length=180,
+                 showvalue=False, variable=self._speed, command=self._on_speed).pack(side="left", padx=(4, 0))
+        self._speed_label = ttk.Label(bar, width=5)
+        self._speed_label.pack(side="left")
+        self._time_label = ttk.Label(bar)
+        self._time_label.pack(side="left", padx=(16, 0))
+        self._on_speed()
+        self._update_playback_controls()
+
+    def _build_tables(self) -> None:
+        notebook = ttk.Notebook(self)
+        notebook.pack(fill="both", expand=True, padx=8, pady=(0, 8))
+        frame = ttk.Frame(notebook, padding=6)
+        notebook.add(frame, text="Variables")
+        self._build_search(frame)
+        self._tree = self._make_tree(frame, COLUMNS)
+        ttk.Label(
+            frame,
+            text="Double-click a row to toggle polling. Poll = yes means it is read and logged.",
+        ).pack(anchor="w", pady=(6, 0))
+        buttons = ttk.Frame(frame)
+        buttons.pack(anchor="w", pady=(4, 0))
+        ttk.Button(buttons, text="Toggle poll", command=lambda: self._toggle_poll(self._tree)).pack(side="left")
+        ttk.Button(buttons, text="Rename selected...", command=self._rename_selected).pack(side="left", padx=6)
+        ttk.Button(buttons, text="Identify selected...", command=self._identify_selected).pack(side="left")
+        self._tree.bind("<Double-1>", lambda _e: self._toggle_poll(self._tree))
+
+        gauge_tab = ttk.Frame(notebook, padding=6)
+        notebook.add(gauge_tab, text="Gauges")
+        self._gauge_frame = ttk.Frame(gauge_tab)
+        self._gauge_frame.pack(anchor="nw")
+
+    def _build_search(self, frame: ttk.Frame) -> None:
+        bar = ttk.Frame(frame)
+        bar.pack(fill="x", pady=(0, 6))
+        ttk.Label(bar, text="Search:").pack(side="left")
+        self._search_entry = ttk.Entry(bar, textvariable=self._search, width=40)
+        self._search_entry.pack(side="left", padx=(6, 0))
+        ttk.Button(bar, text="Clear", command=self._clear_search).pack(side="left", padx=6)
+        ttk.Checkbutton(bar, text="Polled only", variable=self._polled_only,
+                        command=self._apply_filter).pack(side="left", padx=(6, 0))
+        self._count_label = ttk.Label(bar)
+        self._count_label.pack(side="left", padx=(8, 0))
+        self._search.trace_add("write", lambda *_: self._apply_filter())
+        self._search_entry.bind("<Escape>", lambda _e: self._clear_search())
+        self._search_entry.bind("<Return>", lambda _e: self._focus_table())
+        self._search_entry.bind("<Down>", lambda _e: self._focus_table())
+        self.bind("<Control-f>", lambda _e: self._search_entry.focus_set())
+
+    def _clear_search(self) -> None:
+        self._search.set("")
+        self._search_entry.focus_set()
+
+    def _focus_table(self) -> None:
+        children = self._tree.get_children()
+        if not children:
+            return
+        self._tree.focus_set()
+        self._tree.selection_set(children[0])
+        self._tree.focus(children[0])
+        self._tree.see(children[0])
+
+    def _is_visible(self, var: Variable) -> bool:
+        if self._polled_only.get() and not var.poll:
+            return False
+        return var.matches(self._search.get())
+
+    def _apply_filter(self) -> None:
+        for address in self._variables:
+            self._render(address)
+        self._sort(self._tree)
+
+    def _update_count(self) -> None:
+        shown = len(self._variables) - len(self._hidden)
+        self._count_label.configure(text=f"Showing {shown} of {len(self._variables)}")
+
+    def _refresh_gauges(self) -> None:
+        for child in self._gauge_frame.winfo_children():
+            child.destroy()
+        self._gauges.clear()
+        for index, address in enumerate(self._gauge_addresses()):
+            var = self._variables[address]
+            lo = DEFAULT_GAUGE_RANGE[0] if var.gauge_min is None else var.gauge_min
+            hi = DEFAULT_GAUGE_RANGE[1] if var.gauge_max is None else var.gauge_max
+            gauge = Gauge(self._gauge_frame, var.display_name or var.address_label, var.unit, lo, hi, var.decimals)
+            gauge.grid(row=index // GAUGE_COLUMNS, column=index % GAUGE_COLUMNS, padx=6, pady=6)
+            self._gauges[address] = gauge
+            gauge.set_target(self._gauge_value(address))
+
+    def _gauge_addresses(self) -> list[int]:
+        if self._playback is not None:
+            candidates = list(self._playback.recording.columns)
+        else:
+            candidates = [a for a, v in self._variables.items() if v.poll]
+        known = [a for a in candidates if a in self._variables]
+        return sorted(known, key=lambda a: self._sort_key(str(a)))
+
+    def _gauge_value(self, address: int) -> float | None:
+        if self._playback is not None:
+            return self._playback.numeric(address)
+        if address in self._refused or address not in self._latest:
+            return None
+        return self._variables[address].decode(self._latest[address])
+
+    def _animate(self) -> None:
+        for gauge in self._gauges.values():
+            gauge.step()
+        self.after(ANIM_INTERVAL_MS, self._animate)
+
+    @staticmethod
+    def _make_tree(parent: ttk.Frame, columns: tuple[tuple[str, str, int], ...]) -> ttk.Treeview:
+        tree = ttk.Treeview(parent, columns=[c[0] for c in columns], show="headings", selectmode="extended")
+        for key, heading, width in columns:
+            tree.heading(key, text=heading)
+            tree.column(key, width=width, anchor="w")
+        scroll = ttk.Scrollbar(parent, orient="vertical", command=tree.yview)
+        tree.configure(yscrollcommand=scroll.set)
+        tree.pack(side="left", fill="both", expand=True)
+        scroll.pack(side="right", fill="y")
+        return tree
+
+    def _populate(self) -> None:
+        self._tree.delete(*self._tree.get_children())
+        for address in sorted(self._variables):
+            self._render(address)
+        self._update_count()
+
+    def _render(self, address: int, resort: bool = False) -> None:
+        var = self._variables[address]
+        iid = str(address)
+        values = self._row(var)
+        if self._tree.exists(iid):
+            self._tree.item(iid, values=values)
+        else:
+            self._tree.insert("", "end", iid=iid, values=values)
+            resort = True
+        visible = self._is_visible(var)
+        if visible and address in self._hidden:
+            self._hidden.discard(address)
+            self._tree.reattach(iid, "", "end")
+            resort = True
+            self._update_count()
+        elif not visible and address not in self._hidden:
+            self._hidden.add(address)
+            self._tree.selection_remove(iid)
+            self._tree.detach(iid)
+            self._update_count()
+        if resort:
+            self._sort(self._tree)
+        if address in self._gauges:
+            self._gauges[address].set_target(self._gauge_value(address))
+
+    def _sort(self, tree: ttk.Treeview) -> None:
+        for index, iid in enumerate(sorted(tree.get_children(), key=self._sort_key)):
+            tree.move(iid, "", index)
+
+    def _sort_key(self, iid: str) -> tuple:
+        var = self._variables[int(iid)]
+        return (not var.poll, not var.unit, var.unit.casefold(), var.address)
+
+    def _row(self, var: Variable) -> tuple[str, ...]:
+        if self._playback is not None:
+            value = self._playback.text(var.address) or "-"
+        elif var.address in self._refused:
+            value = NO_DATA if self._refused[var.address] == NO_DATA else "refused"
+        elif var.address in self._latest:
+            value = var.format_value(self._latest[var.address])
+        else:
+            value = "-"
+        length = str(var.length) if var.length else "?"
+        return ("yes" if var.poll else "no", var.display_name or "(unidentified)", var.name, value, var.unit,
+                var.address_label, length,
+                "yes" if var.verified else "no")
+
+    def _save(self) -> None:
+        save_variables(list(self._variables.values()))
+
+    def _selected_addresses(self, tree: ttk.Treeview) -> list[int]:
+        return [int(iid) for iid in tree.selection()]
+
+    def _toggle_poll(self, tree: ttk.Treeview) -> None:
+        for address in self._selected_addresses(tree):
+            var = self._variables[address]
+            self._variables[address] = dataclasses.replace(var, poll=not var.poll)
+            self._render(address, resort=True)
+        self._save()
+        self._apply_watch()
+
+    def _rename_selected(self) -> None:
+        selected = self._selected_addresses(self._tree)
+        if not selected:
+            messagebox.showinfo("Rename", "Select a variable first.", parent=self)
+            return
+        address = selected[0]
+        dialog = RenameDialog(self, self._variables[address])
+        self.wait_window(dialog)
+        if dialog.result is None:
+            return
+        self._variables[address] = dialog.result
+        self._save()
+        self._render(address)
+        self._refresh_gauges()
+
+    def _identify_selected(self) -> None:
+        selected = self._selected_addresses(self._tree)
+        if not selected:
+            messagebox.showinfo("Identify", "Select a variable first.", parent=self)
+            return
+        address = selected[0]
+        dialog = IdentifyDialog(self, self._variables[address])
+        self.wait_window(dialog)
+        if dialog.result is None:
+            return
+        self._variables[address] = dialog.result
+        self._save()
+        self._render(address, resort=True)
+        self._refresh_gauges()
+
+    def _apply_watch(self) -> None:
+        self._refresh_gauges()
+        if self._poller is not None:
+            self._poller.set_watch([a for a, v in sorted(self._variables.items()) if v.poll])
+
+    def _refresh_ports(self) -> None:
+        ports = [p.device for p in list_ports.comports()]
+        self._port_box["values"] = ports
+        if ports and self._port.get() not in ports:
+            self._port.set(next((p for p in ports if "ttyUSB" in p), ports[0]))
+
+    def _toggle_connection(self) -> None:
+        if self._poller is not None:
+            self._poller.stop()
+            self._status.set("Disconnecting...")
+            return
+        if self._playback is not None:
+            messagebox.showinfo("Connect", "Close the log playback before connecting.", parent=self)
+            return
+        port = self._port.get()
+        if not port:
+            messagebox.showerror("Connect", "No serial port selected.", parent=self)
+            return
+        self._poller = Poller(port, self._events)
+        self._apply_watch()
+        self._poller.start()
+        self._connect_btn.configure(text="Disconnect")
+        self._status.set(f"Connecting to {port}...")
+
+    def _toggle_logging(self) -> None:
+        if self._logger is not None:
+            self._stop_logging()
+            return
+        if self._poller is None:
+            messagebox.showinfo("Logging", "Connect to the DDE before starting a log.", parent=self)
+            return
+        columns = [v for _a, v in sorted(self._variables.items()) if v.poll]
+        if not columns:
+            messagebox.showinfo("Logging", "No variables are set to poll.", parent=self)
+            return
+        self._logger = CsvLogger(LOG_DIR, columns)
+        path = self._logger.start()
+        self._log_btn.configure(text="Stop logging")
+        self._status.set(f"Logging {len(columns)} variables to {path.name}")
+
+    def _stop_logging(self) -> None:
+        if self._logger is not None:
+            self._logger.stop()
+            self._logger = None
+        self._log_btn.configure(text="Start logging")
+
+    def _open_log(self) -> None:
+        if self._poller is not None:
+            messagebox.showinfo("Open log", "Disconnect from the DDE before opening a log.", parent=self)
+            return
+        path = filedialog.askopenfilename(
+            parent=self, title="Open session log", initialdir=LOG_DIR,
+            filetypes=[("CSV logs", "*.csv"), ("All files", "*.*")],
+        )
+        if path:
+            self._load_playback(Path(path))
+
+    def _load_playback(self, path: Path) -> None:
+        try:
+            recording = load_recording(path)
+        except (OSError, ValueError) as exc:
+            messagebox.showerror("Open log", f"Could not open {path.name}: {exc}", parent=self)
+            return
+        self._playback = Playback(recording, speed=self._speed.get())
+        self._status.set(f"Playing back {path.name} (paused)")
+        self._refresh_gauges()
+        self._show_playback_row()
+        self._update_playback_controls()
+
+    def _close_playback(self) -> None:
+        self._playback = None
+        self._status.set("Disconnected")
+        self._populate()
+        self._refresh_gauges()
+        self._update_playback_controls()
+
+    def _toggle_play(self) -> None:
+        if self._playback is None:
+            return
+        self._playback.toggle()
+        self._update_playback_controls()
+
+    def _on_speed(self, _value: str = "") -> None:
+        speed = self._speed.get()
+        self._speed_label.configure(text=f"x{speed:g}")
+        if self._playback is not None:
+            self._playback.speed = speed
+
+    def _show_playback_row(self) -> None:
+        if self._playback is None:
+            return
+        self._shown_row = self._playback.row_index()
+        for address in self._variables:
+            self._render(address)
+
+    def _playback_tick(self) -> None:
+        now = time.monotonic()
+        if self._playback is not None:
+            self._playback.advance(now - self._last_tick)
+            if self._playback.row_index() != self._shown_row:
+                self._show_playback_row()
+            self._update_playback_controls()
+        self._last_tick = now
+        self.after(PLAYBACK_TICK_MS, self._playback_tick)
+
+    def _update_playback_controls(self) -> None:
+        playback = self._playback
+        if playback is None:
+            self._play_btn.configure(state="disabled", text="Play")
+            self._close_log_btn.configure(state="disabled")
+            self._time_label.configure(text="")
+            return
+        self._play_btn.configure(state="normal", text="Pause" if playback.playing else "Play")
+        self._close_log_btn.configure(state="normal")
+        self._time_label.configure(text=f"{playback.position:.1f} / {playback.recording.duration:.1f} s")
+
+    def _drain_events(self) -> None:
+        try:
+            while True:
+                self._handle(self._events.get_nowait())
+        except queue.Empty:
+            pass
+        self.after(POLL_INTERVAL_MS, self._drain_events)
+
+    def _handle(self, event: ReadEvent) -> None:
+        if event.kind == "value" and event.address in self._variables:
+            self._on_value(event.address, event.raw)
+        elif event.kind == "refused" and event.address in self._variables:
+            self._refused[event.address] = event.text
+            self._render(event.address)
+        elif event.kind == "cycle":
+            self._status.set(f"Polling, last cycle {event.text} s")
+            if self._logger is not None:
+                self._logger.write_cycle(self._latest, datetime.now())
+        elif event.kind == "status":
+            self._status.set(event.text)
+        elif event.kind == "fatal":
+            self._status.set(f"Error: {event.text}")
+            messagebox.showerror("DDE link", event.text, parent=self)
+        elif event.kind == "closed":
+            self._on_closed()
+
+    def _on_value(self, address: int, raw: bytes) -> None:
+        if not raw:
+            self._latest.pop(address, None)
+            self._refused[address] = NO_DATA
+            self._render(address)
+            return
+        self._latest[address] = raw
+        self._refused.pop(address, None)
+        var = self._variables[address]
+        if var.length != len(raw):
+            self._variables[address] = dataclasses.replace(var, length=len(raw))
+            self._save()
+        self._render(address)
+
+    def _on_closed(self) -> None:
+        self._poller = None
+        self._stop_logging()
+        self._connect_btn.configure(text="Connect")
+        self._status.set("Disconnected")
+
+    def _on_close(self) -> None:
+        if self._poller is not None:
+            self._poller.stop()
+        self._stop_logging()
+        self.destroy()
