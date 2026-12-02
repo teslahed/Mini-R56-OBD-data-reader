@@ -12,7 +12,7 @@ from serial.tools import list_ports
 
 from .dialogs import IdentifyDialog, RenameDialog
 from .gauges import Gauge
-from .logger import CsvLogger
+from .logger import MAX_FILE_BYTES, CsvLogger
 from .playback import Playback, load_recording
 from .reader import Poller, ReadEvent
 from .variables import DEFAULT_PATH, Variable, load_variables, save_variables
@@ -26,6 +26,8 @@ SPEED_MAX = 4.0
 SPEED_STEP = 0.25
 GAUGE_COLUMNS = 4
 DEFAULT_GAUGE_RANGE = (0.0, 100.0)
+MIN_LOG_MB = 0.1
+MAX_LOG_MB = 1024.0
 NO_DATA = "no data"
 COLUMNS = (
     ("poll", "Poll", 60),
@@ -37,6 +39,16 @@ COLUMNS = (
     ("length", "Bytes", 60),
     ("verified", "Verified", 80),
 )
+
+
+def parse_log_size_mb(text: str) -> int:
+    try:
+        mb = float(text)
+    except ValueError:
+        mb = float("nan")
+    if not MIN_LOG_MB <= mb <= MAX_LOG_MB:
+        raise ValueError(f"Max file size must be a number from {MIN_LOG_MB:g} to {MAX_LOG_MB:g} MB.")
+    return int(mb * 1024 * 1024)
 
 
 class ReaderApp(tk.Tk):
@@ -55,6 +67,7 @@ class ReaderApp(tk.Tk):
         self._polled_only = tk.BooleanVar(value=False)
         self._hidden: set[int] = set()
         self._playback: Playback | None = None
+        self._playback_name = ""
         self._shown_row = -1
         self._last_tick = time.monotonic()
         self._speed = tk.DoubleVar(value=1.0)
@@ -63,6 +76,7 @@ class ReaderApp(tk.Tk):
         self._build_toolbar()
         self._build_playback_bar()
         self._build_tables()
+        self._update_playback_controls()
         self._refresh_ports()
         self._populate()
         self._refresh_gauges()
@@ -82,6 +96,10 @@ class ReaderApp(tk.Tk):
         self._connect_btn.pack(side="left", padx=(12, 0))
         self._log_btn = ttk.Button(bar, text="Start logging", command=self._toggle_logging)
         self._log_btn.pack(side="left", padx=(8, 0))
+        ttk.Label(bar, text="Max file (MB):").pack(side="left", padx=(12, 0))
+        self._max_mb = tk.StringVar(value=f"{MAX_FILE_BYTES / (1024 * 1024):g}")
+        self._max_mb_entry = ttk.Entry(bar, textvariable=self._max_mb, width=6)
+        self._max_mb_entry.pack(side="left", padx=(4, 0))
         ttk.Label(bar, textvariable=self._status).pack(side="left", padx=(16, 0))
 
     def _build_playback_bar(self) -> None:
@@ -100,7 +118,48 @@ class ReaderApp(tk.Tk):
         self._time_label = ttk.Label(bar)
         self._time_label.pack(side="left", padx=(16, 0))
         self._on_speed()
-        self._update_playback_controls()
+        self._build_seek_bar()
+        self._build_crossing_bar()
+        self._build_range_bar()
+
+    def _build_seek_bar(self) -> None:
+        bar = ttk.Frame(self, padding=(8, 0, 8, 8))
+        bar.pack(fill="x")
+        self._seek_var = tk.DoubleVar(value=0.0)
+        self._seek = tk.Scale(bar, from_=0, to=1, resolution=0.1, orient="horizontal", showvalue=False,
+                              variable=self._seek_var, command=self._on_seek)
+        self._seek.pack(fill="x", expand=True)
+
+    def _build_crossing_bar(self) -> None:
+        bar = ttk.Frame(self, padding=(8, 0, 8, 8))
+        bar.pack(fill="x")
+        ttk.Label(bar, text="Threshold crossings of:").pack(side="left")
+        self._cross_var = tk.StringVar()
+        self._cross_choices: dict[str, int] = {}
+        self._cross_box = ttk.Combobox(bar, textvariable=self._cross_var, state="readonly", width=40)
+        self._cross_box.pack(side="left", padx=(6, 0))
+        ttk.Label(bar, text="at").pack(side="left", padx=(8, 0))
+        self._threshold = tk.StringVar()
+        ttk.Entry(bar, textvariable=self._threshold, width=10).pack(side="left", padx=(6, 0))
+        ttk.Button(bar, text="< Previous", command=lambda: self._jump_crossing(False)).pack(side="left", padx=(12, 0))
+        ttk.Button(bar, text="Next >", command=lambda: self._jump_crossing(True)).pack(side="left", padx=(6, 0))
+        self._crossing_msg = tk.StringVar()
+        ttk.Label(bar, textvariable=self._crossing_msg).pack(side="left", padx=(12, 0))
+
+    def _build_range_bar(self) -> None:
+        bar = ttk.Frame(self, padding=(8, 0, 8, 8))
+        bar.pack(fill="x")
+        self._loop_var = tk.BooleanVar(value=False)
+        self._range_var = tk.StringVar()
+        self._range_widgets: list[ttk.Widget] = [
+            ttk.Button(bar, text="Set A", command=self._set_a, state="disabled"),
+            ttk.Button(bar, text="Set B", command=self._set_b, state="disabled"),
+            ttk.Button(bar, text="Clear A-B", command=self._clear_range, state="disabled"),
+            ttk.Checkbutton(bar, text="Loop", variable=self._loop_var, command=self._on_loop, state="disabled"),
+        ]
+        for widget in self._range_widgets:
+            widget.pack(side="left", padx=(0, 6))
+        ttk.Label(bar, textvariable=self._range_var).pack(side="left", padx=(12, 0))
 
     def _build_tables(self) -> None:
         notebook = ttk.Notebook(self)
@@ -122,6 +181,8 @@ class ReaderApp(tk.Tk):
 
         gauge_tab = ttk.Frame(notebook, padding=6)
         notebook.add(gauge_tab, text="Gauges")
+        self._banner = ttk.Label(gauge_tab, font=("TkDefaultFont", 11, "bold"), foreground="#b35c00")
+        self._banner.pack(anchor="w", pady=(0, 6))
         self._gauge_frame = ttk.Frame(gauge_tab)
         self._gauge_frame.pack(anchor="nw")
 
@@ -351,9 +412,15 @@ class ReaderApp(tk.Tk):
         if not columns:
             messagebox.showinfo("Logging", "No variables are set to poll.", parent=self)
             return
-        self._logger = CsvLogger(LOG_DIR, columns)
+        try:
+            max_bytes = parse_log_size_mb(self._max_mb.get())
+        except ValueError as exc:
+            messagebox.showerror("Logging", str(exc), parent=self)
+            return
+        self._logger = CsvLogger(LOG_DIR, columns, max_bytes=max_bytes)
         path = self._logger.start()
         self._log_btn.configure(text="Stop logging")
+        self._max_mb_entry.configure(state="disabled")
         self._status.set(f"Logging {len(columns)} variables to {path.name}")
 
     def _stop_logging(self) -> None:
@@ -361,6 +428,7 @@ class ReaderApp(tk.Tk):
             self._logger.stop()
             self._logger = None
         self._log_btn.configure(text="Start logging")
+        self._max_mb_entry.configure(state="normal")
 
     def _open_log(self) -> None:
         if self._poller is not None:
@@ -379,7 +447,15 @@ class ReaderApp(tk.Tk):
         except (OSError, ValueError) as exc:
             messagebox.showerror("Open log", f"Could not open {path.name}: {exc}", parent=self)
             return
-        self._playback = Playback(recording, speed=self._speed.get())
+        self._playback = Playback(recording, speed=self._speed.get(), loop=self._loop_var.get())
+        self._playback_name = path.name
+        self._seek.configure(to=recording.duration)
+        self._cross_choices = dict(sorted(
+            (self._variables[a].column_label(), a) for a in recording.columns if a in self._variables
+        ))
+        self._cross_box.configure(values=list(self._cross_choices))
+        self._cross_var.set("")
+        self._crossing_msg.set("")
         self._status.set(f"Playing back {path.name} (paused)")
         self._refresh_gauges()
         self._show_playback_row()
@@ -387,9 +463,35 @@ class ReaderApp(tk.Tk):
 
     def _close_playback(self) -> None:
         self._playback = None
+        self._crossing_msg.set("")
         self._status.set("Disconnected")
         self._populate()
         self._refresh_gauges()
+        self._update_playback_controls()
+
+    def _on_seek(self, value: str) -> None:
+        if self._playback is None:
+            return
+        self._playback.seek(float(value))
+        self._show_playback_row()
+        self._update_playback_controls()
+
+    def _jump_crossing(self, forward: bool) -> None:
+        if self._playback is None:
+            self._crossing_msg.set("Open a log first.")
+            return
+        address = self._cross_choices.get(self._cross_var.get())
+        if address is None:
+            self._crossing_msg.set("Choose a variable.")
+            return
+        try:
+            threshold = float(self._threshold.get())
+        except ValueError:
+            self._crossing_msg.set("Enter a numeric threshold.")
+            return
+        found = self._playback.jump_to_crossing(address, threshold, forward)
+        self._crossing_msg.set("" if found else "No further crossings.")
+        self._show_playback_row()
         self._update_playback_controls()
 
     def _toggle_play(self) -> None:
@@ -397,6 +499,28 @@ class ReaderApp(tk.Tk):
             return
         self._playback.toggle()
         self._update_playback_controls()
+
+    def _set_a(self) -> None:
+        if self._playback is None:
+            return
+        self._playback.set_a()
+        self._update_playback_controls()
+
+    def _set_b(self) -> None:
+        if self._playback is None:
+            return
+        self._playback.set_b()
+        self._update_playback_controls()
+
+    def _clear_range(self) -> None:
+        if self._playback is None:
+            return
+        self._playback.clear_range()
+        self._update_playback_controls()
+
+    def _on_loop(self) -> None:
+        if self._playback is not None:
+            self._playback.loop = self._loop_var.get()
 
     def _on_speed(self, _value: str = "") -> None:
         speed = self._speed.get()
@@ -423,14 +547,31 @@ class ReaderApp(tk.Tk):
 
     def _update_playback_controls(self) -> None:
         playback = self._playback
+        for widget in self._range_widgets:
+            widget.configure(state="disabled" if playback is None else "normal")
+        self._range_var.set(self._range_text())
         if playback is None:
             self._play_btn.configure(state="disabled", text="Play")
             self._close_log_btn.configure(state="disabled")
             self._time_label.configure(text="")
+            self._banner.configure(text="")
             return
+        position = f"{playback.position:.1f} / {playback.recording.duration:.1f} s"
+        state = "playing" if playback.playing else "paused"
         self._play_btn.configure(state="normal", text="Pause" if playback.playing else "Play")
         self._close_log_btn.configure(state="normal")
-        self._time_label.configure(text=f"{playback.position:.1f} / {playback.recording.duration:.1f} s")
+        self._time_label.configure(text=position)
+        self._banner.configure(text=f"PLAYBACK ({state}): {self._playback_name}   {position}")
+        self._seek_var.set(playback.position)
+
+    def _range_text(self) -> str:
+        playback = self._playback
+        if playback is None:
+            return ""
+        if playback.range_start is None and playback.range_end is None:
+            return "A-B: not set"
+        start, end = playback.loop_bounds()
+        return f"A-B: {start:.1f} s to {end:.1f} s"
 
     def _drain_events(self) -> None:
         try:

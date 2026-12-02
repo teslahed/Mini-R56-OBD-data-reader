@@ -100,3 +100,26 @@ def test_shipped_variables_file_is_loadable_and_polls_changing_signals():
     polled = [v for v in variables if v.poll]
     assert any(v.name == "Eng_nAvrg" and v.poll for v in variables)
     assert 0 < len(polled) < len(variables)
+
+
+def test_logger_rotates_to_numbered_part_files_at_size_cap(tmp_path: Path):
+    variables = [Variable(address=0x009E, name="Eng_nAvrg", unit="rpm", scale=0.25, decimals=1)]
+    logger = CsvLogger(tmp_path, variables, max_bytes=120)
+    start = datetime(2026, 1, 1, 12, 0, 0)
+    first = logger.start(start)
+    for second in range(6):
+        logger.write_cycle({0x009E: bytes([0x0D, 0x40])}, datetime(2026, 1, 1, 12, 0, second))
+    logger.stop()
+
+    parts = sorted(tmp_path.glob("obd_session_*.csv"))
+    assert len(parts) > 1
+    assert first.name == "obd_session_20260101_120000.csv"
+    assert parts[0] == first
+    rows = []
+    for part in parts:
+        with part.open(newline="", encoding="utf-8") as fh:
+            lines = list(csv.reader(fh))
+        assert lines[0] == ["Time", "Elapsed [s]", "Eng_nAvrg [rpm] (0x009E)"]
+        rows.extend(lines[1:])
+    assert [row[1] for row in rows] == ["0.0", "1.0", "2.0", "3.0", "4.0", "5.0"]
+    assert all(len(p.read_bytes()) < 120 + 80 for p in parts)

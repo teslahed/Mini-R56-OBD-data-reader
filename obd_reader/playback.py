@@ -49,26 +49,82 @@ def load_recording(path: Path) -> Recording:
 
 
 class Playback:
-    def __init__(self, recording: Recording, speed: float = 1.0) -> None:
+    def __init__(self, recording: Recording, speed: float = 1.0, loop: bool = False) -> None:
         self.recording = recording
         self.speed = speed
+        self.loop = loop
         self.position = 0.0
         self.playing = False
+        self.range_start: float | None = None
+        self.range_end: float | None = None
+
+    def loop_bounds(self) -> tuple[float, float]:
+        start = 0.0 if self.range_start is None else self.range_start
+        end = self.recording.duration if self.range_end is None else self.range_end
+        return (start, end) if start <= end else (end, start)
+
+    def set_a(self) -> None:
+        self.range_start = self.position
+
+    def set_b(self) -> None:
+        self.range_end = self.position
+
+    def clear_range(self) -> None:
+        self.range_start = None
+        self.range_end = None
 
     def advance(self, wall_seconds: float) -> None:
         if not self.playing:
             return
-        self.position = min(self.recording.duration, self.position + wall_seconds * self.speed)
-        if self.position >= self.recording.duration:
+        start, end = self.loop_bounds()
+        position = self.position + wall_seconds * self.speed
+        if position < end:
+            self.position = position
+        elif self.loop and end > start:
+            self.position = start + (position - start) % (end - start)
+        else:
+            self.position = max(self.position, end)
             self.playing = False
 
     def toggle(self) -> None:
         if self.playing:
             self.playing = False
             return
-        if self.position >= self.recording.duration:
-            self.position = 0.0
+        start, end = self.loop_bounds()
+        if self.position >= end:
+            self.position = start
         self.playing = True
+
+    def seek(self, position: float) -> None:
+        self.position = min(self.recording.duration, max(0.0, position))
+
+    def crossings(self, address: int, threshold: float) -> list[float]:
+        column = self.recording.columns.get(address)
+        if column is None:
+            return []
+        times: list[float] = []
+        above: bool | None = None
+        for time, row in zip(self.recording.times, self.recording.rows):
+            try:
+                value = float(row[column])
+            except ValueError:
+                continue
+            is_above = value > threshold
+            if above is not None and is_above != above:
+                times.append(time)
+            above = is_above
+        return times
+
+    def jump_to_crossing(self, address: int, threshold: float, forward: bool) -> bool:
+        times = self.crossings(address, threshold)
+        if forward:
+            target = next((t for t in times if t > self.position), None)
+        else:
+            target = next((t for t in reversed(times) if t < self.position), None)
+        if target is None:
+            return False
+        self.seek(target)
+        return True
 
     def row_index(self) -> int:
         return max(0, bisect.bisect_right(self.recording.times, self.position) - 1)

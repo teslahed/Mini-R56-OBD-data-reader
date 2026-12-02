@@ -1,0 +1,199 @@
+import time
+import tkinter as tk
+from pathlib import Path
+from tkinter import ttk
+
+import pytest
+
+from obd_reader import gui
+from obd_reader.variables import Variable, save_variables
+
+VARIABLES = [
+    Variable(address=0x0004, name="CoEng_rTrq", label="Engine torque", unit="%", scale=1.0, poll=False),
+    Variable(address=0x000B, name="BPSCD_pLin", label="Barometric pressure", unit="hPa", scale=1.0, poll=True),
+    Variable(address=0x000C, name="Eng_nAvrg", label="Engine RPM", unit="rpm", scale=1.0, poll=True),
+    Variable(address=0x0005, name="CTSCD_tClntLin", unit="deg C", scale=1.0, poll=False),
+]
+RPM = VARIABLES[2]
+LOG_TEXT = (
+    f"Time,Elapsed [s],{RPM.column_label()}\n"
+    "12:00:00,0.0,10\n12:00:01,1.0,30\n12:00:03,3.0,70\n12:00:04,4.0,20\n"
+)
+
+
+@pytest.fixture
+def app(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    variables_path = tmp_path / "variables.csv"
+    save_variables(VARIABLES, variables_path)
+    monkeypatch.setattr(gui, "DEFAULT_PATH", variables_path)
+    try:
+        window = gui.ReaderApp()
+    except tk.TclError as exc:
+        pytest.skip(f"no display available: {exc}")
+    window.withdraw()
+    yield window
+    window.destroy()
+
+
+@pytest.fixture
+def session_log(tmp_path: Path) -> Path:
+    path = tmp_path / "session.csv"
+    path.write_text(LOG_TEXT, encoding="utf-8")
+    return path
+
+
+def find_widget(root: tk.Misc, cls: type, text: str):
+    for child in root.winfo_children():
+        if isinstance(child, cls) and _text_of(child) == text:
+            return child
+        try:
+            return find_widget(child, cls, text)
+        except LookupError:
+            continue
+    raise LookupError(f"no {cls.__name__} with text {text!r}")
+
+
+def _text_of(widget: tk.Misc) -> str:
+    try:
+        return str(widget.cget("text"))
+    except tk.TclError:
+        return ""
+
+
+def visible_addresses(app: gui.ReaderApp) -> set[int]:
+    return {int(iid) for iid in app._tree.get_children()}
+
+
+def test_search_typing_filters_rows_and_count(app: gui.ReaderApp):
+    assert visible_addresses(app) == {v.address for v in VARIABLES}
+    app._search_entry.focus_force()
+    app._search_entry.insert(0, "rpm")
+    assert visible_addresses(app) == {RPM.address}
+    assert app._count_label.cget("text") == "Showing 1 of 4"
+
+
+def test_escape_in_search_box_clears_filter(app: gui.ReaderApp):
+    app.deiconify()
+    app.update()
+    app._search_entry.focus_force()
+    app.update()
+    app._search_entry.insert(0, "rpm")
+    app._search_entry.event_generate("<Escape>")
+    app.update()
+    assert app._search.get() == ""
+    assert visible_addresses(app) == {v.address for v in VARIABLES}
+
+
+def test_polled_only_checkbox_hides_unpolled_rows_and_combines_with_search(app: gui.ReaderApp):
+    checkbox = find_widget(app, ttk.Checkbutton, "Polled only")
+    checkbox.invoke()
+    assert visible_addresses(app) == {0x000B, 0x000C}
+    app._search_entry.insert(0, "pressure")
+    assert visible_addresses(app) == {0x000B}
+    checkbox.invoke()
+    assert visible_addresses(app) == {0x000B}
+    app._clear_search()
+    assert visible_addresses(app) == {v.address for v in VARIABLES}
+
+
+def test_opening_log_shows_banner_and_playback_values(app: gui.ReaderApp, session_log: Path):
+    app._load_playback(session_log)
+    assert app._banner.cget("text") == "PLAYBACK (paused): session.csv   0.0 / 4.0 s"
+    assert app._play_btn.cget("text") == "Play"
+    assert str(app._play_btn.cget("state")) == "normal"
+    assert app._tree.item(str(RPM.address), "values")[3] == "10"
+
+
+def test_play_button_starts_and_pauses_playback(app: gui.ReaderApp, session_log: Path):
+    app._load_playback(session_log)
+    find_widget(app, ttk.Button, "Play").invoke()
+    assert app._playback.playing
+    assert app._play_btn.cget("text") == "Pause"
+    assert "PLAYBACK (playing)" in app._banner.cget("text")
+    app._last_tick = time.monotonic() - 1.0
+    app._playback_tick()
+    assert app._playback.position == pytest.approx(1.0, abs=0.05)
+    assert app._tree.item(str(RPM.address), "values")[3] == "30"
+    find_widget(app, ttk.Button, "Pause").invoke()
+    assert not app._playback.playing
+
+
+def test_threshold_next_and_previous_buttons_jump_between_crossings(app: gui.ReaderApp, session_log: Path):
+    app._load_playback(session_log)
+    app._cross_var.set(RPM.column_label())
+    app._threshold.set("50")
+    find_widget(app, ttk.Button, "Next >").invoke()
+    assert app._playback.position == pytest.approx(3.0)
+    find_widget(app, ttk.Button, "Next >").invoke()
+    assert app._playback.position == pytest.approx(4.0)
+    find_widget(app, ttk.Button, "Next >").invoke()
+    assert app._crossing_msg.get() == "No further crossings."
+    assert app._playback.position == pytest.approx(4.0)
+    find_widget(app, ttk.Button, "< Previous").invoke()
+    assert app._playback.position == pytest.approx(3.0)
+
+
+def test_crossing_controls_report_missing_inputs(app: gui.ReaderApp, session_log: Path):
+    find_widget(app, ttk.Button, "Next >").invoke()
+    assert app._crossing_msg.get() == "Open a log first."
+    app._load_playback(session_log)
+    find_widget(app, ttk.Button, "Next >").invoke()
+    assert app._crossing_msg.get() == "Choose a variable."
+    app._cross_var.set(RPM.column_label())
+    app._threshold.set("fifty")
+    find_widget(app, ttk.Button, "Next >").invoke()
+    assert app._crossing_msg.get() == "Enter a numeric threshold."
+
+
+def test_set_a_b_and_loop_buttons_repeat_the_range(app: gui.ReaderApp, session_log: Path):
+    assert str(find_widget(app, ttk.Button, "Set A").cget("state")) == "disabled"
+    app._load_playback(session_log)
+    assert str(find_widget(app, ttk.Button, "Set A").cget("state")) == "normal"
+    app._on_seek("1.0")
+    find_widget(app, ttk.Button, "Set A").invoke()
+    app._on_seek("3.0")
+    find_widget(app, ttk.Button, "Set B").invoke()
+    assert app._range_var.get() == "A-B: 1.0 s to 3.0 s"
+    find_widget(app, ttk.Checkbutton, "Loop").invoke()
+    assert app._playback.loop
+    find_widget(app, ttk.Button, "Play").invoke()
+    assert app._playback.position == pytest.approx(1.0)
+    app._last_tick = time.monotonic() - 2.5
+    app._playback_tick()
+    assert app._playback.playing
+    assert app._playback.position == pytest.approx(1.5, abs=0.05)
+    find_widget(app, ttk.Button, "Clear A-B").invoke()
+    assert app._range_var.get() == "A-B: not set"
+
+
+def test_seek_handler_moves_playback_and_banner(app: gui.ReaderApp, session_log: Path):
+    app._load_playback(session_log)
+    app._on_seek("2.5")
+    assert app._playback.position == pytest.approx(2.5)
+    assert app._banner.cget("text").endswith("2.5 / 4.0 s")
+    assert app._tree.item(str(RPM.address), "values")[3] == "30"
+
+
+def test_close_log_resets_playback_controls(app: gui.ReaderApp, session_log: Path):
+    app._load_playback(session_log)
+    find_widget(app, ttk.Button, "Close log").invoke()
+    assert app._playback is None
+    assert app._banner.cget("text") == ""
+    assert str(app._play_btn.cget("state")) == "disabled"
+    assert app._tree.item(str(RPM.address), "values")[3] == "-"
+
+
+def test_parse_log_size_mb_converts_valid_values():
+    assert gui.parse_log_size_mb("10") == 10 * 1024 * 1024
+    assert gui.parse_log_size_mb(" 0.5 ") == 512 * 1024
+
+
+@pytest.mark.parametrize("text", ["", "ten", "0", "0.05", "2048", "nan", "inf"])
+def test_parse_log_size_mb_rejects_invalid_values(text: str):
+    with pytest.raises(ValueError, match="Max file size"):
+        gui.parse_log_size_mb(text)
+
+
+def test_max_file_size_entry_defaults_to_ten_mb_and_is_editable(app: gui.ReaderApp):
+    assert app._max_mb.get() == "10"
+    assert str(app._max_mb_entry.cget("state")) == "normal"
