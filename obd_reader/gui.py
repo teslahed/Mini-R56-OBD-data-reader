@@ -9,6 +9,7 @@ from datetime import datetime
 from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 
+from PIL import Image, ImageTk
 from serial.tools import list_ports
 
 from .dde_link import find_cable_port
@@ -33,6 +34,9 @@ SPEED_MAX = 4.0
 SPEED_STEP = 0.25
 ICON_PATH = Path(__file__).resolve().parent.parent / "assets" / "icon.png"
 DTC_NOTES_PATH = Path(__file__).resolve().parent.parent / "dtc_notes.csv"
+ABOUT_PATH = Path(__file__).resolve().parent.parent / "about.txt"
+ABOUT_IMAGE_PATH = Path(__file__).resolve().parent.parent / "s-l1600.webp"
+ABOUT_IMAGE_SIZE = (300, 300)
 DTC_LOOKUP_URL = "https://bmwfault.codes/"
 DEFAULT_GAUGE_RANGE = (0.0, 100.0)
 
@@ -248,6 +252,30 @@ class ReaderApp(tk.Tk):
         dtc_tab = ttk.Frame(notebook, padding=6)
         notebook.add(dtc_tab, text="DTCs")
         self._build_dtc_tab(dtc_tab)
+
+        about_tab = ttk.Frame(notebook, padding=6)
+        notebook.add(about_tab, text="About")
+        self._build_about_tab(about_tab)
+
+    def _build_about_tab(self, frame: ttk.Frame) -> None:
+        try:
+            text = ABOUT_PATH.read_text(encoding="utf-8-sig")
+        except OSError:
+            text = f"{ABOUT_PATH.name} not found."
+        try:
+            image = Image.open(ABOUT_IMAGE_PATH)
+            image.thumbnail(ABOUT_IMAGE_SIZE)
+            self._about_photo = ImageTk.PhotoImage(image)
+            ttk.Label(frame, image=self._about_photo).pack(side="bottom", pady=(6, 0))
+        except OSError:
+            pass
+        box = tk.Text(frame, wrap="word", relief="flat", padx=6, pady=6)
+        scroll = ttk.Scrollbar(frame, orient="vertical", command=box.yview)
+        box.configure(yscrollcommand=scroll.set)
+        scroll.pack(side="right", fill="y")
+        box.pack(side="top", fill="both", expand=True)
+        box.insert("1.0", text)
+        box.configure(state="disabled")
 
     def _build_dtc_tab(self, frame: ttk.Frame) -> None:
         bar = ttk.Frame(frame)
