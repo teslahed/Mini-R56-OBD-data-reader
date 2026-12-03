@@ -1,5 +1,7 @@
 # OBD data reader - project notes
 
+> **READ FIRST - `file_editor` and `terminal` calls:** every call must include the `security_risk` field (`"LOW"` for reads and normal project edits, `"MEDIUM"` for running tests or project scripts). This has been missed repeatedly and each miss rejects the call. Before sending any `file_editor` or `terminal` call, check that `security_risk` is present. After a rejected edit, re-send it with the field and confirm the change with grep or `cat`. Do not assume it applied.
+
 ## Target vehicle
 - MINI R56 Cooper D (2007-2011), engine W16D16 (PSA DV6 1.6 HDi family, 1.6 L common-rail turbo diesel)
 - Connection: BMW K+DCAN OBD cable (FTDI 0403:6001, /dev/ttyUSB0). Verified working on hardware.
