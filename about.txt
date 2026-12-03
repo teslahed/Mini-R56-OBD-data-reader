@@ -21,3 +21,5 @@ Mini icon taken from https://thenounproject.com/icon/mini-cooper-465120/ under C
 
 
 Email christophertelford@yahoo.com
+
+WARNING - do not use this software while driving. People have crashed their cars paying attention to laptops instead of driving. The safer way to use it for live logging while driving is to pull over and set it to record, drive, then pull over again to stop recording. Or better yet take a passenger with you who can press the buttons on your behalf. I accept no responsibility if this goes wrong for you. 
