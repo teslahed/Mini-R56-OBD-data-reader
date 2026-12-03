@@ -4,6 +4,7 @@ import bisect
 import csv
 import re
 from dataclasses import dataclass
+from functools import cached_property
 from pathlib import Path
 
 from .series import Series
@@ -143,6 +144,13 @@ class Playback:
             return float(self.text(address))
         except (TypeError, ValueError):
             return None
+
+    @cached_property
+    def varying(self) -> frozenset[int]:
+        return frozenset(
+            address for address, column in self.recording.columns.items()
+            if len({row[column] for row in self.recording.rows if row[column]}) > 1
+        )
 
     def series(self, address: int) -> Series | None:
         if address not in self._series:

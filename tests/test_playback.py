@@ -24,6 +24,16 @@ def test_load_recording_maps_addresses_to_columns(tmp_path):
     assert rec.duration == 3.0
 
 
+def test_varying_lists_only_columns_with_changing_values(tmp_path):
+    text = (
+        "Time,Elapsed [s],Engine speed (0x1234),Gear (0x0042)\n"
+        "12:00:00,0.0,800,3\n"
+        "12:00:01,1.0,1500,3\n"
+    )
+    playback = Playback(load_recording(write_log(tmp_path, text)))
+    assert playback.varying == {0x1234}
+
+
 def test_load_recording_rejects_non_session_file(tmp_path):
     with pytest.raises(ValueError, match="Not an OBD session log"):
         load_recording(write_log(tmp_path, "a,b,c\n1,2,3\n"))

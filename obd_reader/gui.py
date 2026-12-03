@@ -114,7 +114,6 @@ class ReaderApp(tk.Tk):
         self._history: dict[int, Series] = {}
         self._session_start = time.monotonic()
         self._status = tk.StringVar(master=self, value="Disconnected")
-        self._light_theme = ttk.Style(self).theme_use()
         self._dark_mode = tk.BooleanVar(master=self, value=self._settings.dark_mode)
         self._palette: Palette = DARK if self._settings.dark_mode else LIGHT
         self._build_toolbar()
@@ -223,17 +222,17 @@ class ReaderApp(tk.Tk):
         notebook.pack(fill="both", expand=True, padx=8, pady=(0, 8))
         frame = ttk.Frame(notebook, padding=6)
         notebook.add(frame, text="Variables")
-        self._build_search(frame)
+        bar = self._build_search(frame)
         self._tree = self._make_tree(frame, COLUMNS)
-        ttk.Label(
-            frame,
-            text="Double-click a row to toggle polling. Poll = yes means it is read and logged.",
-        ).pack(anchor="w", pady=(6, 0))
-        buttons = ttk.Frame(frame)
-        buttons.pack(anchor="w", pady=(4, 0))
+        buttons = ttk.Frame(bar)
+        buttons.pack(side="right")
         ttk.Button(buttons, text="Toggle poll", command=lambda: self._toggle_poll(self._tree)).pack(side="left")
         ttk.Button(buttons, text="Rename selected...", command=self._rename_selected).pack(side="left", padx=6)
         ttk.Button(buttons, text="Identify selected...", command=self._identify_selected).pack(side="left")
+        ttk.Label(
+            bar,
+            text="Double-click a row to toggle polling. Poll = yes means it is read and logged.",
+        ).pack(side="right", padx=(0, 12))
         self._tree.bind("<Double-1>", lambda _e: self._toggle_poll(self._tree))
 
         gauge_tab = ttk.Frame(notebook, padding=6)
@@ -302,7 +301,7 @@ class ReaderApp(tk.Tk):
     def _apply_theme(self) -> None:
         palette = self._palette
         style = ttk.Style(self)
-        apply_ttk_theme(style, self._dark_mode.get(), self._light_theme)
+        apply_ttk_theme(style, self._dark_mode.get())
         surface = style.lookup("TFrame", "background")
         for scale in (self._speed_scale, self._seek):
             scale.configure(background=surface, highlightbackground=surface)
@@ -325,7 +324,7 @@ class ReaderApp(tk.Tk):
         ttk.Label(bar, textvariable=self._dtc_msg).pack(side="left", padx=(12, 0))
         self._dtc_tree = self._make_tree(frame, DTC_COLUMNS)
 
-    def _build_search(self, frame: ttk.Frame) -> None:
+    def _build_search(self, frame: ttk.Frame) -> ttk.Frame:
         bar = ttk.Frame(frame)
         bar.pack(fill="x", pady=(0, 6))
         ttk.Label(bar, text="Search:").pack(side="left")
@@ -341,6 +340,7 @@ class ReaderApp(tk.Tk):
         self._search_entry.bind("<Return>", lambda _e: self._focus_table())
         self._search_entry.bind("<Down>", lambda _e: self._focus_table())
         self.bind("<Control-f>", lambda _e: self._search_entry.focus_set())
+        return bar
 
     def _clear_search(self) -> None:
         self._search.set("")
@@ -485,8 +485,15 @@ class ReaderApp(tk.Tk):
             self._gauges[address].set_target(self._gauge_value(address))
 
     def _sort(self, tree: ttk.Treeview) -> None:
-        for index, iid in enumerate(sorted(tree.get_children(), key=self._sort_key)):
+        for index, iid in enumerate(sorted(tree.get_children(), key=self._tree_sort_key)):
             tree.move(iid, "", index)
+
+    def _tree_sort_key(self, iid: str) -> tuple:
+        if self._playback is None:
+            return self._sort_key(iid)
+        address = int(iid)
+        var = self._variables[address]
+        return (address not in self._playback.varying, not var.unit, var.unit.casefold(), address)
 
     def _sort_key(self, iid: str) -> tuple:
         var = self._variables[int(iid)]
@@ -646,6 +653,7 @@ class ReaderApp(tk.Tk):
         self._status.set(f"Playing back {path.name} (paused)")
         self._refresh_gauges()
         self._show_playback_row()
+        self._sort(self._tree)
         self._update_playback_controls()
 
     def _close_playback(self) -> None:

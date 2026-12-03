@@ -105,6 +105,15 @@ def test_opening_log_shows_banner_and_playback_values(app: gui.ReaderApp, sessio
     assert app._tree.item(str(RPM.address), "values")[3] == "10"
 
 
+def test_playback_lists_changing_variables_first_ignoring_polling(app: gui.ReaderApp, session_log: Path):
+    live_first = app._tree.get_children()[0]
+    assert live_first == str(VARIABLES[1].address)
+    app._load_playback(session_log)
+    assert app._tree.get_children()[0] == str(RPM.address)
+    app._close_playback()
+    assert app._tree.get_children()[0] == live_first
+
+
 def test_play_button_starts_and_pauses_playback(app: gui.ReaderApp, session_log: Path):
     app._load_playback(session_log)
     find_widget(app, ttk.Button, "Play").invoke()

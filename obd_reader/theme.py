@@ -51,13 +51,33 @@ _LISTBOX_OPTIONS = {
 }
 
 
-def apply_ttk_theme(style: ttk.Style, dark: bool, light_theme: str) -> None:
+_DARK_THEME = "obd_dark"
+
+
+_SIZED_STYLES = ("TButton", "TCheckbutton", "TCombobox", "TEntry", "TLabel", "TNotebook.Tab", "TScrollbar")
+_SIZE_OPTIONS = ("font", "padding", "borderwidth", "width", "anchor", "indicatormargin")
+
+
+def _dark_theme_settings(style: ttk.Style) -> dict[str, dict]:
+    style.theme_use("clam")
+    settings: dict[str, dict] = {}
+    for name in set(_SIZED_STYLES) | _DARK_STYLE.keys() | _DARK_MAPS.keys():
+        entry: dict = {}
+        configure = {option: style.lookup(name, option) for option in _SIZE_OPTIONS}
+        configure = {option: value for option, value in configure.items() if value}
+        configure.update(_DARK_STYLE.get(name, {}))
+        if configure:
+            entry["configure"] = configure
+        if name in _DARK_MAPS:
+            entry["map"] = _DARK_MAPS[name]
+        settings[name] = entry
+    return settings
+
+
+def apply_ttk_theme(style: ttk.Style, dark: bool) -> None:
     root: tk.Misc = style.master
-    style.theme_use("clam" if dark else light_theme)
-    if dark:
-        for name, options in _DARK_STYLE.items():
-            style.configure(name, **options)
-        for name, maps in _DARK_MAPS.items():
-            style.map(name, **maps)
+    if _DARK_THEME not in style.theme_names():
+        style.theme_create(_DARK_THEME, parent="clam", settings=_dark_theme_settings(style))
+    style.theme_use(_DARK_THEME if dark else "clam")
     for pattern, color in _LISTBOX_OPTIONS[dark].items():
         root.option_add(pattern, color)
