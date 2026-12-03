@@ -6,6 +6,7 @@ from tkinter import ttk
 import pytest
 
 from obd_reader import gui
+from obd_reader.dtc import DtcRecord
 from obd_reader.variables import Variable, save_variables
 
 VARIABLES = [
@@ -197,3 +198,19 @@ def test_parse_log_size_mb_rejects_invalid_values(text: str):
 def test_max_file_size_entry_defaults_to_ten_mb_and_is_editable(app: gui.ReaderApp):
     assert app._max_mb.get() == "10"
     assert str(app._max_mb_entry.cget("state")) == "normal"
+
+
+def test_dtc_tab_lists_codes_and_reports_empty_and_error(app):
+    app._dtc_notes = {}
+    app._show_dtcs((DtcRecord(code="43DF", status=0x68), DtcRecord(code="012A", status=0x10)))
+    rows = [app._dtc_tree.item(iid, "values") for iid in app._dtc_tree.get_children()]
+    assert rows[0] == ("43DF", "", "implausible signal, test conditions met, present now and stored, no warning lamp (68)")
+    assert rows[1] == ("012A", "", "no matching symptom, test conditions not yet met, never occurred, no warning lamp (10)")
+    assert app._dtc_msg.get() == "2 stored DTC(s)."
+
+    app._show_dtcs(())
+    assert app._dtc_tree.get_children() == ()
+    assert app._dtc_msg.get() == "No stored DTCs."
+
+    app._show_dtcs(None, "negative response to service 0x18: NRC 0x12")
+    assert app._dtc_msg.get() == "Read failed: negative response to service 0x18: NRC 0x12"

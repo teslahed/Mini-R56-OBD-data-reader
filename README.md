@@ -6,19 +6,35 @@ The app never writes to the ECU. It only sends read and identification services,
 
 ## Requirements
 
-- Linux with Python 3.12 or newer
+- Python 3.12 or newer, with Tkinter
+- BMW K+DCAN cable (FTDI, appears as `/dev/ttyUSB0` on Linux or `COMx` on Windows)
+
+### Windows
+
+- Install Python 3.12+ from python.org and tick the tcl/tk option (it is on by default).
+- Windows usually installs the FTDI driver automatically. The cable shows up under **Ports (COM & LPT)** in Device Manager.
+
+### Linux
+
 - Tkinter: `sudo apt install python3-tk` (Debian/Ubuntu)
-- BMW K+DCAN cable (FTDI, appears as `/dev/ttyUSB0`)
 
 ## Starting the app
+
+Linux:
 
 ```bash
 ./run.sh
 ```
 
+Windows:
+
+```bat
+run.bat
+```
+
 The first run creates `.venv` and installs `requirements.txt`. After that it just starts the GUI.
 
-If the serial port cannot be opened, check that your user has access to it. On Debian/Ubuntu, adding your user to the `dialout` group is the usual fix (log out and back in afterwards).
+If the serial port cannot be opened on Linux, check that your user has access to it. On Debian/Ubuntu, adding your user to the `dialout` group is the usual fix (log out and back in afterwards). On Windows, check that no other program (such as a previous session of this app) has the COM port open.
 
 ## Connecting
 
@@ -91,7 +107,8 @@ Click **Start logging** while connected. Each session writes one CSV file to `lo
 | Path | Purpose |
 |---|---|
 | `main.py` | Entry point |
-| `run.sh` | Sets up `.venv` and starts the app |
+| `run.sh` | Linux: sets up `.venv` and starts the app |
+| `run.bat` | Windows: sets up `.venv` and starts the app |
 | `variables.csv` | Variable definitions: name, unit, address, scale, bias, poll flag, gauge range, notes |
 | `settings.json` | Saved window layout, graph groups and time axis (not in version control) |
 | `logs/` | Session CSV files (not in version control) |
@@ -99,9 +116,9 @@ Click **Start logging** while connected. Each session writes one CSV file to `lo
 
 ## Tests
 
-```bash
-.venv/bin/python -m pytest
-```
+Linux: `.venv/bin/python -m pytest`
+
+Windows: `.venv\Scripts\python.exe -m pytest`
 
 ## Notes for developers
 

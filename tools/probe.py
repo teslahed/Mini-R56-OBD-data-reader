@@ -4,7 +4,7 @@ Performs a fast init, starts a standard diagnostic session, reads ECU
 identification and DTC status, then exits. Only allowlisted read services
 are sent. Raw traffic is printed and saved to logs/probe_<timestamp>.txt.
 
-Usage: .venv/bin/python -m tools.probe [--port /dev/ttyUSB0] [--target 0x12] [--init fast|5baud] [--no-echo]
+Usage: python -m tools.probe [--port PORT] [--target 0x12] [--init fast|5baud] [--no-echo]
 """
 
 import argparse
@@ -15,6 +15,7 @@ from pathlib import Path
 
 import serial
 
+from obd_reader.dde_link import find_cable_port
 from obd_reader.kwp2000 import checksum, decode_response, encode_request, is_negative_response
 
 LOG_DIR = Path(__file__).resolve().parent.parent / "logs"
@@ -168,12 +169,15 @@ def run(port: str, target: int, echo: bool, init: str) -> int:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Read-only K-line probe")
-    parser.add_argument("--port", default="/dev/ttyUSB0")
+    parser.add_argument("--port", help="serial port (default: the FTDI cable found automatically)")
     parser.add_argument("--target", type=lambda v: int(v, 0), default=0x12)
     parser.add_argument("--no-echo", action="store_true", help="adapter does not echo transmitted bytes")
     parser.add_argument("--init", choices=("fast", "5baud"), default="fast")
     args = parser.parse_args()
-    sys.exit(run(args.port, args.target, echo=not args.no_echo, init=args.init))
+    port = args.port or find_cable_port()
+    if port is None:
+        sys.exit("No FTDI cable found. Pass --port explicitly.")
+    sys.exit(run(port, args.target, echo=not args.no_echo, init=args.init))
 
 
 if __name__ == "__main__":

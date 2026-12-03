@@ -31,11 +31,26 @@ def ease_towards(current: float, target: float, lo: float, hi: float) -> float:
 
 
 def fill_grid(frame: tk.Misc, rows: int, columns: int) -> None:
-    old_rows, old_columns = frame.grid_size()
+    old_rows, old_columns = getattr(frame, "_filled_grid", (0, 0))
     for row in range(max(rows, old_rows)):
-        frame.rowconfigure(row, weight=1 if row < rows else 0, uniform="cell")
+        used = row < rows
+        frame.rowconfigure(row, weight=1 if used else 0, uniform="cell" if used else "")
     for column in range(max(columns, old_columns)):
-        frame.columnconfigure(column, weight=1 if column < columns else 0, uniform="cell")
+        used = column < columns
+        frame.columnconfigure(column, weight=1 if used else 0, uniform="cell" if used else "")
+    frame._filled_grid = (rows, columns)
+
+
+def best_columns(count: int, width: float, height: float, min_cell: float = SIZE + 12) -> int:
+    if count <= 1 or width <= 0 or height <= 0:
+        return 1
+    candidates = []
+    for columns in range(1, count + 1):
+        rows = -(-count // columns)
+        cell_w, cell_h = width / columns, height / rows
+        fits = cell_w >= min_cell and cell_h >= min_cell
+        candidates.append((not fits, abs(math.log(cell_w / cell_h)), columns))
+    return min(candidates)[2]
 
 
 class Gauge(tk.Canvas):

@@ -58,6 +58,16 @@ class RenameDialog(_FormDialog):
         return dataclasses.replace(self._variable, label=values["label"])
 
 
+class DtcDescriptionDialog(_FormDialog):
+    fields = (("description", "Description (blank clears it)"),)
+
+    def __init__(self, parent: tk.Misc, code: str, initial: str) -> None:
+        super().__init__(parent, f"Describe DTC {code}", {"description": initial})
+
+    def _build(self, values: dict[str, str]) -> str:
+        return values["description"]
+
+
 class IdentifyDialog(_FormDialog):
     fields = (
         ("name", "Name (no spaces)"),

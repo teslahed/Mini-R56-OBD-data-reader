@@ -14,6 +14,7 @@
 - Programming date: 15/02/2010
 
 ## Tooling
+- Every `file_editor` call (view, str_replace, insert, create) must include the `security_risk` field (e.g. `"LOW"`). Calls without it fail with "Failed to provide security_risk field". Check this before each call.
 - Node.js 22 (NodeSource apt). Node 18 cannot load ediabasx (ESM chalk).
 - ediabasx CLI installed locally: `tools/ediabasx/node_modules/.bin/ediabasx` (not global).
 - ediabasx needs BMW .prg description files (e.g. D_MOTOR.prg). Not in repo; supply your own legally obtained copy. Do not download ECU bundles from third-party sites.
@@ -49,6 +50,9 @@
 - `obd_reader/dde_link.py`: BMW-FAST serial transport (115200 8N1), echo check, response-pending handling.
 - `obd_reader/kwp2000.py`: framing + read-only allowlist. Allowed: 0x81, 0x10, 0x18, 0x1A, 0x21, 0x3E, plus 0x2C 0x10 <addr16> (dynamic define only, user-approved exception). `encode_request` enforces it.
 - `obd_reader/reader.py`: `Poller` thread; per address: define via 0x2C 0x10, then read 0x21 0x10.
+- `obd_reader/dtc.py`: stored DTC read (`18 02 FF FF`) and raw parse (code hex + status). Runs in the Poller thread via `Poller.request_dtcs()`. Raw codes only, no text lookup yet. Status is decoded with the UDS bit meanings (`describe_status`, `STATUS_FLAGS`); the bit meanings are not yet checked against the DDE's ISTA tables. The DTCs tab (after Graphs) has the "Read DTCs" button, enabled while connected, and a list of raw codes with decoded status.
+- `assets/icon.png`: user-supplied app icon (copy of `MiniIcon.png`, 200x120, unmodified). Used as the window icon and toolbar logo in `gui.py` (`ICON_PATH`).
+- `assets/icon.ico`: built from `assets/MiniR56.png` by `tools/make_ico.py` (standard library only). Crops to the non-white car pixels, scales with nearest-neighbour sampling (hard edges, no blending), and writes uncompressed 16/32/48/256 px entries. Use for the Windows shortcut icon. Rerun the script after changing the source PNG.
 - `obd_reader/variables.py`: `Variable` model and `variables.csv` load/save. Empty `name` = unidentified.
 - `obd_reader/logger.py`: one CSV per session in `logs/`, one row per poll cycle, labelled headers.
 - `obd_reader/gui.py`, `dialogs.py`: Identified / Unidentified tabs, rename and identify dialogs.
@@ -101,8 +105,13 @@
 - Scale range comes from `gauge_min`/`gauge_max` in `variables.csv` (default 0-100 when empty). Ranges are estimates; rail pressure assumes unit hPa (1600 bar = 1,600,000 hPa).
 - `pytest.ini` limits test collection to `tests/` (the `versions/` snapshot would otherwise be collected).
 
+## Tool usage
+- Every `file_editor` call (`str_replace`, `insert`, `create`, `view`, `undo_edit`) MUST include the `security_risk` field, e.g. `"security_risk": "LOW"` for a normal project-file edit. Omitting it makes the call fail. Check this before sending each edit.
+- When an edit fails, check the error and re-send it with the field. Do not assume the edit was applied: after a failed edit, grep for the names it should have added.
+
 ## Running
-- `./run.sh` creates `.venv` if missing, installs requirements, and starts the GUI (`main.py`).
+- `./run.sh` (Linux) and `run.bat` (Windows) create `.venv` if missing, install requirements, and start the GUI (`main.py`).
+- Cross-platform: the cable port is found by `dde_link.find_cable_port()` (FTDI VID 0x0403, else a `ttyUSB` device). Keep Linux working when changing platform code. Do not hardcode `/dev/...` paths.
 
 ## Log playback
 - `obd_reader/playback.py`: pure module. `load_recording(path)` reads a session CSV from `logs/` (needs "Elapsed [s]" as column 2; every value column header must contain its `0x....` address). `Playback` holds position, speed, play state; `advance(wall_seconds)` moves time; `text`/`numeric` return the row at the current position.

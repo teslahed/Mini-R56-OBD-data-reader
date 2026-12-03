@@ -1,7 +1,18 @@
 from pathlib import Path
 
-from obd_reader.gauges import START_ANGLE, SWEEP, ease_towards, fraction, needle_angle
+from obd_reader.gauges import START_ANGLE, SWEEP, best_columns, ease_towards, fraction, needle_angle
 from obd_reader.variables import Variable, load_variables, save_variables
+
+
+def test_best_columns_uses_more_columns_for_wide_windows_and_fewer_for_tall_ones():
+    assert best_columns(8, 1051, 550) == 4
+    assert best_columns(8, 1051, 1000) == 3
+    assert best_columns(8, 600, 1400) == 2
+
+
+def test_best_columns_handles_single_gauge_and_zero_size():
+    assert best_columns(1, 800, 600) == 1
+    assert best_columns(5, 0, 0) == 1
 
 
 def test_needle_sweeps_from_start_to_end_of_scale():

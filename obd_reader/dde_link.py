@@ -3,6 +3,7 @@
 from types import TracebackType
 
 import serial
+from serial.tools import list_ports
 
 from .kwp2000 import DDE_ADDRESS, TESTER_ADDRESS, decode_response, encode_request, is_negative_response
 
@@ -10,10 +11,19 @@ BAUD_RATE = 115200
 RESPONSE_PENDING_NRC = 0x78
 MAX_PENDING_RESPONSES = 20
 LONG_FORM_MARKER = 0x00
+FTDI_VENDOR_ID = 0x0403
 
 
 class CableError(Exception):
     pass
+
+
+def find_cable_port() -> str | None:
+    ports = list_ports.comports()
+    for port in ports:
+        if port.vid == FTDI_VENDOR_ID:
+            return port.device
+    return next((port.device for port in ports if "ttyUSB" in port.device), None)
 
 
 class NegativeResponse(CableError):

@@ -225,7 +225,7 @@ class GraphPanel(ttk.Frame):
         bar = ttk.Frame(main)
         bar.pack(fill="x", pady=(0, 6))
         ttk.Label(bar, text="Time axis:").pack(side="left")
-        self._window_var = tk.StringVar(value=window_label(self._window_s))
+        self._window_var = tk.StringVar(master=self, value=window_label(self._window_s))
         self._window_box = ttk.Combobox(bar, textvariable=self._window_var, values=[window_label(s) for s in WINDOW_SPANS],
                                         state="readonly", width=8)
         self._window_box.pack(side="left", padx=(6, 0))

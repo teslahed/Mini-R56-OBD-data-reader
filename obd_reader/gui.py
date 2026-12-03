@@ -4,14 +4,17 @@ import dataclasses
 import queue
 import time
 import tkinter as tk
+import webbrowser
 from datetime import datetime
 from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 
 from serial.tools import list_ports
 
-from .dialogs import IdentifyDialog, RenameDialog
-from .gauges import Gauge, fill_grid
+from .dde_link import find_cable_port
+from .dialogs import DtcDescriptionDialog, IdentifyDialog, RenameDialog
+from .dtc import DtcRecord, describe_code, describe_status, load_notes, save_notes
+from .gauges import Gauge, best_columns, fill_grid
 from .graphs import GraphPanel, GraphSpec
 from .logger import CsvLogger, format_elapsed
 from .playback import Playback, load_recording
@@ -28,7 +31,9 @@ GRAPH_INTERVAL_MS = 250
 SPEED_MIN = 0.25
 SPEED_MAX = 4.0
 SPEED_STEP = 0.25
-GAUGE_COLUMNS = 4
+ICON_PATH = Path(__file__).resolve().parent.parent / "assets" / "icon.png"
+DTC_NOTES_PATH = Path(__file__).resolve().parent.parent / "dtc_notes.csv"
+DTC_LOOKUP_URL = "https://bmwfault.codes/"
 DEFAULT_GAUGE_RANGE = (0.0, 100.0)
 
 
@@ -52,6 +57,11 @@ COLUMNS = (
     ("length", "Bytes", 60),
     ("verified", "Verified", 80),
 )
+DTC_COLUMNS = (
+    ("code", "Code (raw)", 100),
+    ("description", "Description", 280),
+    ("status", "Status", 460),
+)
 
 
 def parse_log_size_mb(text: str) -> int:
@@ -68,7 +78,12 @@ class ReaderApp(tk.Tk):
     def __init__(self) -> None:
         super().__init__()
         self.title("MINI R56 DDE live reader (read-only)")
+        self._logo = tk.PhotoImage(master=self, file=str(ICON_PATH))
+        self._logo_small = self._logo.subsample(4)
+        self.iconphoto(True, self._logo)
         self._settings = load_settings(SETTINGS_PATH)
+        self._dtc_notes = load_notes(DTC_NOTES_PATH)
+        self._dtc_records: tuple[DtcRecord, ...] = ()
         self.geometry(self._settings.geometry)
         self._variables: dict[int, Variable] = {v.address: v for v in load_variables(DEFAULT_PATH)}
         self._latest: dict[int, bytes] = {}
@@ -77,18 +92,18 @@ class ReaderApp(tk.Tk):
         self._poller: Poller | None = None
         self._logger: CsvLogger | None = None
         self._gauges: dict[int, Gauge] = {}
-        self._search = tk.StringVar()
-        self._polled_only = tk.BooleanVar(value=False)
+        self._search = tk.StringVar(master=self)
+        self._polled_only = tk.BooleanVar(master=self, value=False)
         self._hidden: set[int] = set()
         self._playback: Playback | None = None
         self._playback_name = ""
         self._shown_row = -1
         self._last_tick = time.monotonic()
-        self._speed = tk.DoubleVar(value=1.0)
-        self._port = tk.StringVar(value=self._settings.port)
+        self._speed = tk.DoubleVar(master=self, value=1.0)
+        self._port = tk.StringVar(master=self, value=self._settings.port)
         self._history: dict[int, Series] = {}
         self._session_start = time.monotonic()
-        self._status = tk.StringVar(value="Disconnected")
+        self._status = tk.StringVar(master=self, value="Disconnected")
         self._build_toolbar()
         self._build_playback_bar()
         self._build_tables()
@@ -105,6 +120,8 @@ class ReaderApp(tk.Tk):
     def _build_toolbar(self) -> None:
         bar = ttk.Frame(self, padding=(8, 8, 8, 4))
         bar.pack(fill="x")
+        ttk.Label(bar, image=self._logo_small).pack(side="left", padx=(0, 6))
+        ttk.Label(bar, text="MINI R56 DDE reader", font=("TkDefaultFont", 12, "bold")).pack(side="left", padx=(0, 18))
         ttk.Label(bar, text="Port:").pack(side="left")
         self._port_box = ttk.Combobox(bar, textvariable=self._port, width=18, state="readonly")
         self._port_box.pack(side="left", padx=(4, 4))
@@ -119,10 +136,10 @@ class ReaderApp(tk.Tk):
         self._log_btn = ttk.Button(bar, text="Start logging", command=self._toggle_logging)
         self._log_btn.pack(side="left")
         ttk.Label(bar, text="Max file (MB):").pack(side="left", padx=(8, 0))
-        self._max_mb = tk.StringVar(value=f"{self._settings.max_log_mb:g}")
+        self._max_mb = tk.StringVar(master=self, value=f"{self._settings.max_log_mb:g}")
         self._max_mb_entry = ttk.Entry(bar, textvariable=self._max_mb, width=6)
         self._max_mb_entry.pack(side="left", padx=(4, 0))
-        self._log_elapsed = tk.StringVar(value="")
+        self._log_elapsed = tk.StringVar(master=self, value="")
         ttk.Label(bar, textvariable=self._log_elapsed, width=8).pack(side="left", padx=(8, 0))
         ttk.Separator(bar, orient="vertical").pack(side="left", fill="y", padx=12)
         ttk.Button(bar, text="Open log...", command=self._open_log).pack(side="left")
@@ -145,7 +162,7 @@ class ReaderApp(tk.Tk):
     def _build_seek_bar(self) -> None:
         bar = ttk.Frame(self, padding=(8, 0, 8, 8))
         bar.pack(fill="x")
-        self._seek_var = tk.DoubleVar(value=0.0)
+        self._seek_var = tk.DoubleVar(master=self, value=0.0)
         self._seek = tk.Scale(bar, from_=0, to=1, resolution=0.1, orient="horizontal", showvalue=False,
                               variable=self._seek_var, command=self._on_seek)
         self._seek.pack(fill="x", expand=True)
@@ -154,23 +171,23 @@ class ReaderApp(tk.Tk):
         bar = ttk.Frame(self, padding=(8, 0, 8, 8))
         bar.pack(fill="x")
         ttk.Label(bar, text="Threshold crossings of:").pack(side="left")
-        self._cross_var = tk.StringVar()
+        self._cross_var = tk.StringVar(master=self)
         self._cross_choices: dict[str, int] = {}
         self._cross_box = ttk.Combobox(bar, textvariable=self._cross_var, state="readonly", width=40)
         self._cross_box.pack(side="left", padx=(6, 0))
         ttk.Label(bar, text="at").pack(side="left", padx=(8, 0))
-        self._threshold = tk.StringVar()
+        self._threshold = tk.StringVar(master=self)
         ttk.Entry(bar, textvariable=self._threshold, width=10).pack(side="left", padx=(6, 0))
         ttk.Button(bar, text="< Previous", command=lambda: self._jump_crossing(False)).pack(side="left", padx=(12, 0))
         ttk.Button(bar, text="Next >", command=lambda: self._jump_crossing(True)).pack(side="left", padx=(6, 0))
-        self._crossing_msg = tk.StringVar()
+        self._crossing_msg = tk.StringVar(master=self)
         ttk.Label(bar, textvariable=self._crossing_msg).pack(side="left", padx=(12, 0))
 
     def _build_range_bar(self) -> None:
         bar = ttk.Frame(self, padding=(8, 0, 8, 8))
         bar.pack(fill="x")
-        self._loop_var = tk.BooleanVar(value=False)
-        self._range_var = tk.StringVar()
+        self._loop_var = tk.BooleanVar(master=self, value=False)
+        self._range_var = tk.StringVar(master=self)
         self._range_widgets: list[ttk.Widget] = [
             ttk.Button(bar, text="Set A", command=self._set_a, state="disabled"),
             ttk.Button(bar, text="Set B", command=self._set_b, state="disabled"),
@@ -183,6 +200,7 @@ class ReaderApp(tk.Tk):
 
     def _build_tables(self) -> None:
         notebook = ttk.Notebook(self)
+        self._notebook = notebook
         notebook.pack(fill="both", expand=True, padx=8, pady=(0, 8))
         frame = ttk.Frame(notebook, padding=6)
         notebook.add(frame, text="Variables")
@@ -201,16 +219,48 @@ class ReaderApp(tk.Tk):
 
         gauge_tab = ttk.Frame(notebook, padding=6)
         notebook.add(gauge_tab, text="Gauges")
+        self._gauge_tab = gauge_tab
         self._banner = ttk.Label(gauge_tab, font=("TkDefaultFont", 11, "bold"), foreground="#b35c00")
         self._banner.pack(anchor="w", pady=(0, 6))
-        self._gauge_frame = ttk.Frame(gauge_tab)
-        self._gauge_frame.pack(fill="both", expand=True)
+        gauge_area = ttk.Frame(gauge_tab)
+        gauge_area.pack(fill="both", expand=True)
+        gauge_canvas = tk.Canvas(gauge_area, highlightthickness=0)
+        gauge_scroll = ttk.Scrollbar(gauge_area, orient="vertical", command=gauge_canvas.yview)
+        gauge_canvas.configure(yscrollcommand=gauge_scroll.set)
+        gauge_scroll.pack(side="right", fill="y")
+        gauge_canvas.pack(side="left", fill="both", expand=True)
+        self._gauge_canvas = gauge_canvas
+        self._gauge_frame = ttk.Frame(gauge_canvas)
+        self._gauge_window = gauge_canvas.create_window((0, 0), window=self._gauge_frame, anchor="nw")
+        self._gauge_frame.bind("<Configure>",
+                               lambda _e: gauge_canvas.configure(scrollregion=gauge_canvas.bbox("all")))
+        gauge_canvas.bind("<Configure>", lambda _e: self.after_idle(self._place_gauges))
+        self.bind_all("<MouseWheel>", self._scroll_gauges)
+        self.bind_all("<Button-4>", self._scroll_gauges)
+        self.bind_all("<Button-5>", self._scroll_gauges)
 
         graph_tab = ttk.Frame(notebook, padding=6)
         notebook.add(graph_tab, text="Graphs")
         self._graphs = GraphPanel(graph_tab, self._save_settings, self._settings.graph_groups,
                                   self._settings.graph_window_s)
         self._graphs.pack(fill="both", expand=True)
+
+        dtc_tab = ttk.Frame(notebook, padding=6)
+        notebook.add(dtc_tab, text="DTCs")
+        self._build_dtc_tab(dtc_tab)
+
+    def _build_dtc_tab(self, frame: ttk.Frame) -> None:
+        bar = ttk.Frame(frame)
+        bar.pack(anchor="w", pady=(0, 6))
+        self._dtc_btn = ttk.Button(bar, text="Read DTCs", command=self._read_dtcs, state="disabled")
+        self._dtc_btn.pack(side="left")
+        ttk.Button(bar, text="Describe selected...", command=self._describe_selected).pack(side="left", padx=(6, 0))
+        ttk.Button(bar, text="Look up codes (bmwfault.codes)", command=self._lookup_selected).pack(
+            side="left", padx=(6, 0)
+        )
+        self._dtc_msg = tk.StringVar(master=self, value="Connect to the DDE, then click Read DTCs.")
+        ttk.Label(bar, textvariable=self._dtc_msg).pack(side="left", padx=(12, 0))
+        self._dtc_tree = self._make_tree(frame, DTC_COLUMNS)
 
     def _build_search(self, frame: ttk.Frame) -> None:
         bar = ttk.Frame(frame)
@@ -256,20 +306,43 @@ class ReaderApp(tk.Tk):
         shown = len(self._variables) - len(self._hidden)
         self._count_label.configure(text=f"Showing {shown} of {len(self._variables)}")
 
+    def _fit_gauge_frame(self) -> None:
+        canvas, frame = self._gauge_canvas, self._gauge_frame
+        canvas.itemconfigure(self._gauge_window,
+                             width=max(canvas.winfo_width(), frame.winfo_reqwidth()),
+                             height=max(canvas.winfo_height(), frame.winfo_reqheight()))
+
+    def _scroll_gauges(self, event: tk.Event) -> None:
+        if self._notebook.select() != str(self._gauge_tab):
+            return
+        steps = -1 if event.num == 4 or event.delta > 0 else 1
+        self._gauge_canvas.yview_scroll(steps, "units")
+
     def _refresh_gauges(self) -> None:
         addresses = self._gauge_addresses()
-        fill_grid(self._gauge_frame, rows=-(-len(addresses) // GAUGE_COLUMNS), columns=min(GAUGE_COLUMNS, len(addresses)))
         for child in self._gauge_frame.winfo_children():
             child.destroy()
         self._gauges.clear()
-        for index, address in enumerate(addresses):
+        for address in addresses:
             var = self._variables[address]
             lo, hi = scale_range(var)
             gauge = Gauge(self._gauge_frame, var.display_name or var.address_label, var.unit, lo, hi, var.decimals)
-            gauge.grid(row=index // GAUGE_COLUMNS, column=index % GAUGE_COLUMNS, padx=6, pady=6, sticky="nsew")
             self._gauges[address] = gauge
             gauge.set_target(self._gauge_value(address))
+        self._gauge_frame.update_idletasks()
+        self._place_gauges()
         self._graphs.set_variables([self._graph_spec(a) for a in addresses])
+
+    def _place_gauges(self) -> None:
+        gauges = list(self._gauges.values())
+        canvas = self._gauge_canvas
+        if gauges:
+            columns = best_columns(len(gauges), canvas.winfo_width(), canvas.winfo_height())
+            fill_grid(self._gauge_frame, rows=-(-len(gauges) // columns), columns=columns)
+            for index, gauge in enumerate(gauges):
+                gauge.grid(row=index // columns, column=index % columns, padx=6, pady=6, sticky="nsew")
+        self._gauge_frame.update_idletasks()
+        self._fit_gauge_frame()
 
     def _graph_spec(self, address: int) -> GraphSpec:
         var = self._variables[address]
@@ -422,7 +495,7 @@ class ReaderApp(tk.Tk):
         ports = [p.device for p in list_ports.comports()]
         self._port_box["values"] = ports
         if ports and self._port.get() not in ports:
-            self._port.set(next((p for p in ports if "ttyUSB" in p), ports[0]))
+            self._port.set(find_cable_port() or ports[0])
 
     def _toggle_connection(self) -> None:
         if self._poller is not None:
@@ -442,7 +515,12 @@ class ReaderApp(tk.Tk):
         self._apply_watch()
         self._poller.start()
         self._connect_btn.configure(text="Disconnect")
+        self._dtc_btn.configure(state="normal")
         self._status.set(f"Connecting to {port}...")
+
+    def _read_dtcs(self) -> None:
+        if self._poller is not None:
+            self._poller.request_dtcs()
 
     def _toggle_logging(self) -> None:
         if self._logger is not None:
@@ -642,8 +720,52 @@ class ReaderApp(tk.Tk):
         elif event.kind == "fatal":
             self._status.set(f"Error: {event.text}")
             messagebox.showerror("DDE link", event.text, parent=self)
+        elif event.kind == "dtcs":
+            self._show_dtcs(event.dtcs)
+        elif event.kind == "dtc_error":
+            self._show_dtcs(None, event.text)
         elif event.kind == "closed":
             self._on_closed()
+
+    def _show_dtcs(self, records: tuple[DtcRecord, ...] | None, error: str = "") -> None:
+        self._dtc_tree.delete(*self._dtc_tree.get_children())
+        self._dtc_records = () if error else tuple(records or ())
+        if error:
+            self._dtc_msg.set(f"Read failed: {error}")
+            return
+        for record in self._dtc_records:
+            status = f"{describe_status(record.status)} ({record.status:02X})"
+            description = describe_code(record.code, self._dtc_notes)
+            self._dtc_tree.insert("", "end", values=(record.code, description, status))
+        if self._dtc_records:
+            self._dtc_msg.set(f"{len(self._dtc_records)} stored DTC(s).")
+        else:
+            self._dtc_msg.set("No stored DTCs.")
+
+    def _lookup_selected(self) -> None:
+        selection = self._dtc_tree.selection()
+        if selection:
+            code = self._dtc_tree.item(selection[0], "values")[0]
+            self.clipboard_clear()
+            self.clipboard_append(code)
+            self._dtc_msg.set(f"Copied {code} to the clipboard. Paste it into the bmwfault.codes search box.")
+        webbrowser.open(DTC_LOOKUP_URL)
+
+    def _describe_selected(self) -> None:
+        selection = self._dtc_tree.selection()
+        if not selection:
+            self._dtc_msg.set("Select a DTC row first.")
+            return
+        code = self._dtc_tree.item(selection[0], "values")[0]
+        dialog = DtcDescriptionDialog(self, code, self._dtc_notes.get(code, ""))
+        self.wait_window(dialog)
+        if dialog.result is not None:
+            self._save_dtc_note(code, dialog.result)
+
+    def _save_dtc_note(self, code: str, description: str) -> None:
+        self._dtc_notes[code] = description
+        save_notes(self._dtc_notes, DTC_NOTES_PATH)
+        self._show_dtcs(self._dtc_records)
 
     def _on_value(self, address: int, raw: bytes) -> None:
         if not raw:
@@ -690,6 +812,7 @@ class ReaderApp(tk.Tk):
         self._poller = None
         self._stop_logging()
         self._connect_btn.configure(text="Connect")
+        self._dtc_btn.configure(state="disabled")
         self._status.set("Disconnected")
 
     def _on_close(self) -> None:
