@@ -13,7 +13,7 @@ from PIL import Image, ImageTk
 from serial.tools import list_ports
 
 from .dde_link import find_cable_port
-from .dialogs import DtcDescriptionDialog, IdentifyDialog, RenameDialog
+from .dialogs import DtcDescriptionDialog, IdentifyDialog, RenameDialog, SessionNotesDialog
 from .dtc import ModuleDtcs, describe_code, describe_status, load_notes, save_notes
 from .gauges import Gauge, best_columns, fill_grid
 from .graphs import GraphPanel, GraphSpec
@@ -21,6 +21,7 @@ from .logger import CsvLogger, format_elapsed
 from .playback import Playback, load_recording
 from .reader import Poller, ReadEvent
 from .series import Series
+from .session_notes import SessionNote, add_session_note
 from .settings import SETTINGS_PATH, load_settings, save_settings, Settings
 from .theme import DARK, LIGHT, Palette, apply_ttk_theme
 from .variables import DEFAULT_PATH, Variable, load_variables, save_variables
@@ -108,6 +109,8 @@ class ReaderApp(tk.Tk):
         self._hidden: set[int] = set()
         self._playback: Playback | None = None
         self._playback_name = ""
+        self._playback_path: Path | None = None
+        self._notes: list[SessionNote] = []
         self._shown_row = -1
         self._last_tick = time.monotonic()
         self._speed = tk.DoubleVar(master=self, value=1.0)
@@ -268,9 +271,61 @@ class ReaderApp(tk.Tk):
         notebook.add(dtc_tab, text="DTCs")
         self._build_dtc_tab(dtc_tab)
 
+        notes_tab = ttk.Frame(notebook, padding=6)
+        notebook.add(notes_tab, text="Notes")
+        self._build_notes_tab(notes_tab)
+
         about_tab = ttk.Frame(notebook, padding=6)
         notebook.add(about_tab, text="About")
         self._build_about_tab(about_tab)
+
+    def _build_notes_tab(self, frame: ttk.Frame) -> None:
+        self._notes_hint = ttk.Label(frame)
+        self._notes_hint.pack(anchor="w", pady=(0, 6))
+        self._notes_view = tk.Text(frame, height=12, wrap="word", relief="flat", padx=6, pady=6)
+        self._notes_view.pack(fill="both", expand=True)
+        ttk.Label(frame, text="Add a note to this log:").pack(anchor="w", pady=(8, 2))
+        self._note_entry = tk.Text(frame, height=4, wrap="word")
+        self._note_entry.pack(fill="x")
+        self._add_note_btn = ttk.Button(frame, text="Add note", command=self._add_note)
+        self._add_note_btn.pack(anchor="e", pady=(6, 0))
+        self._refresh_notes()
+
+    def _refresh_notes(self) -> None:
+        open_log = self._playback is not None
+        self._notes_hint.configure(
+            text=f"Notes for {self._playback_name}" if open_log else "Open a log in playback to view or add notes.",
+        )
+        if not open_log:
+            body = ""
+        elif self._notes:
+            body = "\n\n".join(f"{note.saved_at}\n{note.text}" for note in self._notes)
+        else:
+            body = "No notes yet."
+        self._notes_view.configure(state="normal")
+        self._notes_view.delete("1.0", "end")
+        self._notes_view.insert("1.0", body)
+        self._notes_view.configure(state="disabled")
+        entry_state = "normal" if open_log else "disabled"
+        self._note_entry.configure(state=entry_state)
+        self._add_note_btn.configure(state=entry_state)
+
+    def _add_note(self) -> None:
+        if self._playback_path is None:
+            return
+        text = self._note_entry.get("1.0", "end").strip()
+        if not text:
+            return
+        self._notes = add_session_note(self._playback_path, text, datetime.now())
+        self._note_entry.delete("1.0", "end")
+        self._refresh_notes()
+
+    def _offer_session_notes(self, path: Path) -> None:
+        dialog = SessionNotesDialog(self)
+        self.wait_window(dialog)
+        if dialog.result:
+            add_session_note(path, dialog.result, datetime.now())
+            self._status.set(f"Notes saved to {path.name}")
 
     def _build_about_tab(self, frame: ttk.Frame) -> None:
         try:
@@ -308,6 +363,8 @@ class ReaderApp(tk.Tk):
             scale.configure(background=surface, highlightbackground=surface)
         self._gauge_canvas.configure(bg=palette.canvas)
         self._about_box.configure(bg=palette.canvas, fg=palette.text, insertbackground=palette.text)
+        for box in (self._notes_view, self._note_entry):
+            box.configure(bg=palette.canvas, fg=palette.text, insertbackground=palette.text)
         for gauge in self._gauges.values():
             gauge.set_palette(palette)
         self._graphs.set_palette(palette)
@@ -618,12 +675,16 @@ class ReaderApp(tk.Tk):
         self._status.set(f"Logging {len(columns)} variables to {path.name}")
 
     def _stop_logging(self) -> None:
+        path = None
         if self._logger is not None:
+            path = self._logger.path
             self._logger.stop()
             self._logger = None
         self._log_btn.configure(text="Start logging")
         self._max_mb_entry.configure(state="normal")
         self._log_elapsed.set("")
+        if path is not None:
+            self._offer_session_notes(path)
 
     def _open_log(self) -> None:
         if self._poller is not None:
@@ -644,6 +705,8 @@ class ReaderApp(tk.Tk):
             return
         self._playback = Playback(recording, speed=self._speed.get(), loop=self._loop_var.get())
         self._playback_name = path.name
+        self._playback_path = path
+        self._notes = list(recording.notes)
         self._seek.configure(to=recording.duration)
         self._cross_choices = dict(sorted(
             (self._variables[a].column_label(), a) for a in recording.columns if a in self._variables
@@ -653,12 +716,16 @@ class ReaderApp(tk.Tk):
         self._crossing_msg.set("")
         self._status.set(f"Playing back {path.name} (paused)")
         self._refresh_gauges()
+        self._refresh_notes()
         self._show_playback_row()
         self._sort(self._tree)
         self._update_playback_controls()
 
     def _close_playback(self) -> None:
         self._playback = None
+        self._playback_path = None
+        self._notes = []
+        self._refresh_notes()
         self._crossing_msg.set("")
         self._status.set("Disconnected")
         self._populate()

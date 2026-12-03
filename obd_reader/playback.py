@@ -8,6 +8,7 @@ from functools import cached_property
 from pathlib import Path
 
 from .series import Series
+from .session_notes import SessionNote, parse_notes, split_notes
 
 ELAPSED_HEADER = "Elapsed [s]"
 ADDRESS_PATTERN = re.compile(r"0x([0-9A-Fa-f]{4})")
@@ -19,6 +20,7 @@ class Recording:
     columns: dict[int, int]
     times: list[float]
     rows: list[list[str]]
+    notes: tuple[SessionNote, ...] = ()
 
     @property
     def duration(self) -> float:
@@ -37,18 +39,19 @@ def load_recording(path: Path) -> Recording:
             if not matches:
                 raise ValueError(f"Column has no DDE address: {title}")
             columns[int(matches[-1], 16)] = index
-        times: list[float] = []
-        rows: list[list[str]] = []
-        for record in reader:
-            if not record:
-                continue
-            if len(record) != len(header):
-                raise ValueError(f"Row {len(rows) + 2} has {len(record)} fields, expected {len(header)}.")
-            times.append(float(record[1]))
-            rows.append(record)
+        data_rows, note_rows = split_notes(list(reader))
+    times: list[float] = []
+    rows: list[list[str]] = []
+    for record in data_rows:
+        if not record:
+            continue
+        if len(record) != len(header):
+            raise ValueError(f"Row {len(rows) + 2} has {len(record)} fields, expected {len(header)}.")
+        times.append(float(record[1]))
+        rows.append(record)
     if not rows:
         raise ValueError("Log contains no data rows.")
-    return Recording(columns=columns, times=times, rows=rows)
+    return Recording(columns=columns, times=times, rows=rows, notes=tuple(parse_notes(note_rows)))
 
 
 class Playback:

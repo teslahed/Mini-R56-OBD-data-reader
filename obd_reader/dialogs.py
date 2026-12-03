@@ -68,6 +68,30 @@ class DtcDescriptionDialog(_FormDialog):
         return values["description"]
 
 
+class SessionNotesDialog(tk.Toplevel):
+    def __init__(self, parent: tk.Misc) -> None:
+        super().__init__(parent)
+        self.title("Session notes")
+        self.transient(parent)
+        self.result: str | None = None
+        frame = ttk.Frame(self, padding=12)
+        frame.pack(fill="both", expand=True)
+        ttk.Label(frame, text="Notes for this recording (saved at the end of the log file):").pack(anchor="w")
+        self._text = tk.Text(frame, width=60, height=10, wrap="word")
+        self._text.pack(fill="both", expand=True, pady=(6, 10))
+        buttons = ttk.Frame(frame)
+        buttons.pack(anchor="e")
+        ttk.Button(buttons, text="Skip", command=self.destroy).pack(side="right", padx=(6, 0))
+        ttk.Button(buttons, text="Save notes", command=self._on_save).pack(side="right")
+        self.bind("<Escape>", lambda _e: self.destroy())
+        self.grab_set()
+        self._text.focus_set()
+
+    def _on_save(self) -> None:
+        self.result = self._text.get("1.0", "end").strip()
+        self.destroy()
+
+
 class IdentifyDialog(_FormDialog):
     fields = (
         ("name", "Name (no spaces)"),
