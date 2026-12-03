@@ -1,6 +1,8 @@
-﻿Mini R56 OBD Data Reader
+﻿Mini R56 OBD Data Reader software
 
 This is AI generated software that I have created to read and log data across the OBD port of my pre-facelift R56 Cooper D with the W16 (DV6) 1.6 HDi engine and a BOSCH EDC16C35 ECU. It connects via a cheap clone BMW K+DCAN OBD cable such as is widely available on ebay and amazon for slightly more than £10. If you have the same car and the same cable as me then it will probably work for you. I would be surprised if it worked properly for other models of car but it might work on similar enough cars if you are lucky. Please let me know if you try it. 
+
+Picture of supported OBD cable on the right. 
 
 This software comes with no guarantee. It hasn’t caused my car to blow up or catch fire yet. 
 
@@ -16,7 +18,6 @@ Log files are .CSV files stored in /logs
 
 
 Mini icon taken from https://thenounproject.com/icon/mini-cooper-465120/ under CC BY-3.0 Attribution License
-
 
 
 Email christophertelford@yahoo.com
