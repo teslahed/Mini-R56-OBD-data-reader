@@ -1,6 +1,6 @@
 """Create a launcher with the app icon that points at this project folder.
 
-Run on each start by run.sh and run.bat, so the launcher always matches
+Run on each start by runLinux.sh and runWindows.bat, so the launcher always matches
 wherever the project was downloaded to.
 """
 
@@ -29,7 +29,7 @@ def desktop_entry(project_dir: Path) -> str:
         "[Desktop Entry]",
         "Type=Application",
         f"Name={APP_NAME}",
-        f"Exec={quote_exec(project_dir / 'run.sh')}",
+        f"Exec={quote_exec(project_dir / 'runLinux.sh')}",
         f"Path={project_dir}",
         f"Icon={project_dir / 'assets' / 'icon.png'}",
         "Terminal=false",
@@ -68,7 +68,7 @@ def write_windows_shortcut(project_dir: Path, target_dir: Path) -> Path:
     env = {
         **os.environ,
         "OBD_LNK": str(shortcut),
-        "OBD_TARGET": str(project_dir / "run.bat"),
+        "OBD_TARGET": str(project_dir / "runWindows.bat"),
         "OBD_DIR": str(project_dir),
         "OBD_ICON": str(project_dir / "assets" / "icon.ico"),
     }

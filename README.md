@@ -23,13 +23,13 @@ The app never writes to the ECU. It only sends read and identification services,
 Linux:
 
 ```bash
-./run.sh
+./runLinux.sh
 ```
 
 Windows:
 
 ```bat
-run.bat
+runWindows.bat
 ```
 
 The first run creates `.venv` and installs `requirements.txt`. After that it just starts the GUI.
@@ -107,8 +107,8 @@ Click **Start logging** while connected. Each session writes one CSV file to `lo
 | Path | Purpose |
 |---|---|
 | `main.py` | Entry point |
-| `run.sh` | Linux: sets up `.venv` and starts the app |
-| `run.bat` | Windows: sets up `.venv` and starts the app |
+| `runLinux.sh` | Linux: sets up `.venv` and starts the app |
+| `runWindows.bat` | Windows: sets up `.venv` and starts the app |
 | `variables.csv` | Variable definitions: name, unit, address, scale, bias, poll flag, gauge range, notes |
 | `settings.json` | Saved window layout, graph groups and time axis (not in version control) |
 | `logs/` | Session CSV files (not in version control) |

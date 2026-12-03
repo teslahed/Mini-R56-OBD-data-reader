@@ -12,7 +12,7 @@ from obd_reader.launcher import (
 def test_desktop_entry_points_at_the_given_project_folder(tmp_path: Path):
     project = tmp_path / "OBD data reader"
     entry = desktop_entry(project)
-    assert f'Exec="{project}/run.sh"' in entry
+    assert f'Exec="{project}/runLinux.sh"' in entry
     assert f"Path={project}" in entry
     assert f"Icon={project}/assets/icon.png" in entry
     assert "Name=MINI R56 OBD Reader" in entry
@@ -20,7 +20,7 @@ def test_desktop_entry_points_at_the_given_project_folder(tmp_path: Path):
 
 def test_desktop_entry_escapes_characters_special_inside_quotes(tmp_path: Path):
     project = tmp_path / 'a"b$c'
-    assert f'Exec="{tmp_path}/a\\"b\\$c/run.sh"' in desktop_entry(project)
+    assert f'Exec="{tmp_path}/a\\"b\\$c/runLinux.sh"' in desktop_entry(project)
 
 
 def test_linux_launcher_is_written_to_applications_folder(tmp_path: Path):
