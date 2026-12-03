@@ -266,14 +266,14 @@ class ReaderApp(tk.Tk):
             image = Image.open(ABOUT_IMAGE_PATH)
             image.thumbnail(ABOUT_IMAGE_SIZE)
             self._about_photo = ImageTk.PhotoImage(image)
-            ttk.Label(frame, image=self._about_photo).pack(side="bottom", pady=(6, 0))
+            ttk.Label(frame, image=self._about_photo).pack(side="right", anchor="n", padx=(6, 0))
         except OSError:
             pass
         box = tk.Text(frame, wrap="word", relief="flat", padx=6, pady=6)
         scroll = ttk.Scrollbar(frame, orient="vertical", command=box.yview)
         box.configure(yscrollcommand=scroll.set)
         scroll.pack(side="right", fill="y")
-        box.pack(side="top", fill="both", expand=True)
+        box.pack(side="left", fill="both", expand=True)
         box.insert("1.0", text)
         box.configure(state="disabled")
 
