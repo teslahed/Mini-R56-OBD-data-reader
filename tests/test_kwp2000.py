@@ -66,3 +66,25 @@ def test_encode_allows_only_dynamic_define_with_id_10():
 def test_encode_allows_start_communication_and_read():
     assert encode_request(0x12, 0xF1, bytes([0x81]))[3] == 0x81
     assert encode_request(0x12, 0xF1, bytes([0x21, 0x10]))[3] == 0x21
+
+
+def test_encode_allows_only_default_session_start():
+    assert encode_request(0x12, 0xF1, bytes([0x10, 0x81]))[3] == 0x10
+    for data in (bytes([0x10]), bytes([0x10, 0x89]), bytes([0x10, 0x60]), bytes([0x10, 0x81, 0x00])):
+        with pytest.raises(ReadOnlyViolation):
+            encode_request(0x12, 0xF1, data)
+
+
+def test_encode_allows_only_safe_tester_present_subfunctions():
+    assert encode_request(0x12, 0xF1, bytes([0x3E, 0x80]))[3] == 0x3E
+    assert encode_request(0x12, 0xF1, bytes([0x3E, 0x00]))[3] == 0x3E
+    with pytest.raises(ReadOnlyViolation):
+        encode_request(0x12, 0xF1, bytes([0x3E, 0x01]))
+
+
+def test_decode_rejects_reply_from_unexpected_source():
+    raw = bytes([0x83, 0xF1, 0x29, 0x61, 0x01, 0x02])
+    raw += bytes([checksum(raw)])
+    assert decode_response(raw, expected_source=0x29).source == 0x29
+    with pytest.raises(ValueError):
+        decode_response(raw, expected_source=0x12)

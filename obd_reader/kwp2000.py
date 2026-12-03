@@ -13,13 +13,14 @@ DYNAMIC_LIST_ID = 0x10
 READ_ONLY_SERVICES = frozenset(
     {
         START_COMMUNICATION,
-        0x10,  # StartDiagnosticSession (default session only)
         0x18,  # ReadDTCByStatus
         0x1A,  # ReadECUIdentification
         READ_DATA_BY_LOCAL_ID,
-        0x3E,  # TesterPresent
     }
 )
+DEFAULT_SESSION = bytes([0x10, 0x81])
+TESTER_PRESENT = 0x3E
+TESTER_PRESENT_SUBFUNCTIONS = (b"\x00", b"\x80")
 
 
 class ReadOnlyViolation(Exception):
@@ -31,6 +32,10 @@ def is_allowed(data: bytes) -> bool:
         return False
     if data[0] in READ_ONLY_SERVICES:
         return True
+    if data[0] == 0x10:
+        return data == DEFAULT_SESSION
+    if data[0] == TESTER_PRESENT:
+        return len(data) == 1 or data[1:] in TESTER_PRESENT_SUBFUNCTIONS
     return len(data) == 4 and data[0] == DYNAMIC_DEFINE and data[1] == DYNAMIC_LIST_ID
 
 
@@ -62,7 +67,7 @@ def encode_request(target: int, source: int, data: bytes) -> bytes:
     return body + bytes([checksum(body)])
 
 
-def decode_response(raw: bytes) -> Frame:
+def decode_response(raw: bytes, expected_source: int | None = None) -> Frame:
     if len(raw) < 4:
         raise ValueError("frame too short")
     length = raw[0] & 0x3F
@@ -72,6 +77,8 @@ def decode_response(raw: bytes) -> Frame:
         raise ValueError(f"frame length mismatch: header says {length}, got {len(raw) - 4}")
     if checksum(raw[:-1]) != raw[-1]:
         raise ValueError("checksum mismatch")
+    if expected_source is not None and raw[2] != expected_source:
+        raise ValueError(f"reply from 0x{raw[2]:02X}, expected 0x{expected_source:02X}")
     return Frame(target=raw[1], source=raw[2], data=raw[3:3 + length])
 
 

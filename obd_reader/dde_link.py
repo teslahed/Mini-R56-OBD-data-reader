@@ -66,7 +66,10 @@ class DdeLink:
         if echo != telegram:
             raise CableError(f"cable echo mismatch: sent {telegram.hex(' ')}, got {echo.hex(' ')}")
         for _ in range(MAX_PENDING_RESPONSES):
-            frame = decode_response(self._read_telegram())
+            try:
+                frame = decode_response(self._read_telegram(), expected_source=target)
+            except ValueError as exc:
+                raise CableError(f"bad reply from 0x{target:02X}: {exc}") from exc
             if not is_negative_response(frame):
                 return frame.data
             nrc = frame.data[2] if len(frame.data) > 2 else 0
