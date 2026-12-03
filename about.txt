@@ -4,13 +4,17 @@ This is AI generated software that I have created to read and log data across th
 
 This software comes with no guarantee. It hasn’t caused my car to blow up or catch fire yet. 
 
+How to 'Install';
+
+Windows users run InstallWindows.bat 
+
+Linux users run InstallLinux.sh
+
+You should be asked if you want to create desktop shortcuts etc. the first time you run the InstallWindows / InstallLinux file. 
+
 How to start;
 
-Windows users run runWindows.bat 
-
-Linux users run runLinux.sh
-
-You should be asked if you want to create desktop shortcuts etc. the first time you run the runWindows / runLinux file.  
+Double click 'MINI R56 OBD Reader' shortcut created by install process in one of 3 chosen locations (install folder / desktop / start menu). 
 
 Log files are .CSV files stored in /logs
 

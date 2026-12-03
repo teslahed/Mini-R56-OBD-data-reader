@@ -118,9 +118,9 @@
 - All other tests are cross-platform. The Windows shortcut path in `launcher.py` has no test.
 
 ## Running
-- `./runLinux.sh` (Linux) and `runWindows.bat` (Windows) create `.venv` if missing, install requirements, and start the GUI (`main.py`).
+- `./InstallLinux.sh` (Linux) and `InstallWindows.bat` (Windows) create `.venv` if missing, install requirements, and start the GUI (`main.py`).
 - Cross-platform: the cable port is found by `dde_link.find_cable_port()` (FTDI VID 0x0403, else a `ttyUSB` device). Keep Linux working when changing platform code. Do not hardcode `/dev/...` paths.
-- Launchers are generated per machine by `obd_reader/launcher.py`, which `runLinux.sh` and `runWindows.bat` call before starting the app. Nothing hard-coded is shipped. Do not commit generated launcher files (`MINI R56 OBD Reader.desktop`, `.lnk`); they are in `.gitignore`.
+- Launchers are generated per machine by `obd_reader/launcher.py`, which `InstallLinux.sh` and `InstallWindows.bat` call before starting the app. Nothing hard-coded is shipped. Do not commit generated launcher files (`MINI R56 OBD Reader.desktop`, `.lnk`); they are in `.gitignore`.
   - Offer order (first is the project-folder shortcut, on both platforms).
   - Linux: `mini-r56-obd-reader.desktop` in the project root, then `~/.local/share/applications` (menu), then the Desktop folder (`xdg-user-dir DESKTOP`, fallback `~/Desktop`). All are made executable and marked trusted with `gio`.
   - Windows: `MINI R56 OBD Reader.lnk` in the project root, then the Desktop and the Start Menu (`Programs`) folders, via PowerShell `WScript.Shell`, using `assets/icon.ico`. Folders come from `windows_special_folder()`.
