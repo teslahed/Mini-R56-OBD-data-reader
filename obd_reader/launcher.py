@@ -13,6 +13,7 @@ from tkinter import messagebox
 
 APP_NAME = "MINI R56 OBD Reader"
 LINUX_FILENAME = "mini-r56-obd-reader.desktop"
+ROOT_LINK_DESCRIPTION = "a shortcut in the application folder"
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 
 
@@ -54,16 +55,16 @@ _WINDOWS_SHORTCUT_SCRIPT = (
 )
 
 
-def windows_desktop_dir() -> Path:
+def windows_special_folder(name: str) -> Path:
     result = subprocess.run(
-        ["powershell", "-NoProfile", "-Command", "[Environment]::GetFolderPath('Desktop')"],
+        ["powershell", "-NoProfile", "-Command", f"[Environment]::GetFolderPath('{name}')"],
         capture_output=True, text=True, check=True,
     )
     return Path(result.stdout.strip())
 
 
-def write_windows_shortcut(project_dir: Path, desktop_dir: Path) -> Path:
-    shortcut = desktop_dir / f"{APP_NAME}.lnk"
+def write_windows_shortcut(project_dir: Path, target_dir: Path) -> Path:
+    shortcut = target_dir / f"{APP_NAME}.lnk"
     env = {
         **os.environ,
         "OBD_LNK": str(shortcut),
@@ -123,16 +124,25 @@ def offer_link(
 
 def create_launcher(project_dir: Path = PROJECT_DIR, ask: Callable[[str], bool] = confirm) -> list[Path]:
     if os.name == "nt":
-        shortcut = windows_desktop_dir() / f"{APP_NAME}.lnk"
         links = [offer_link(
-            "a Desktop shortcut", shortcut, None,
-            lambda: write_windows_shortcut(project_dir, shortcut.parent), ask,
+            ROOT_LINK_DESCRIPTION, project_dir / f"{APP_NAME}.lnk", None,
+            lambda: write_windows_shortcut(project_dir, project_dir), ask,
         )]
+        for folder, description in (("Desktop", "a Desktop shortcut"), ("Programs", "a Start Menu entry")):
+            target_dir = windows_special_folder(folder)
+            links.append(offer_link(
+                description, target_dir / f"{APP_NAME}.lnk", None,
+                lambda target_dir=target_dir: write_windows_shortcut(project_dir, target_dir), ask,
+            ))
     else:
         applications_dir = Path.home() / ".local/share/applications"
         desktop_dir = linux_desktop_dir()
         expected = desktop_entry(project_dir)
         links = [
+            offer_link(
+                ROOT_LINK_DESCRIPTION, project_dir / LINUX_FILENAME, expected,
+                lambda: write_linux_launcher(project_dir, project_dir), ask,
+            ),
             offer_link(
                 "an application menu entry", applications_dir / LINUX_FILENAME, expected,
                 lambda: write_linux_launcher(project_dir, applications_dir), ask,

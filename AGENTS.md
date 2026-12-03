@@ -115,8 +115,10 @@
 - `./run.sh` (Linux) and `run.bat` (Windows) create `.venv` if missing, install requirements, and start the GUI (`main.py`).
 - Cross-platform: the cable port is found by `dde_link.find_cable_port()` (FTDI VID 0x0403, else a `ttyUSB` device). Keep Linux working when changing platform code. Do not hardcode `/dev/...` paths.
 - Launchers are generated per machine by `obd_reader/launcher.py`, which `run.sh` and `run.bat` call before starting the app. Nothing hard-coded is shipped. Do not commit generated launcher files (`MINI R56 OBD Reader.desktop`, `.lnk`); they are in `.gitignore`.
-  - Linux: writes `mini-r56-obd-reader.desktop` to `~/.local/share/applications` (menu) and to the Desktop folder (`xdg-user-dir DESKTOP`, fallback `~/Desktop`). Both are made executable and marked trusted with `gio`.
-  - Windows: Desktop shortcut `MINI R56 OBD Reader.lnk` via PowerShell `WScript.Shell`, using `assets/icon.ico`.
+  - Offer order (first is the project-folder shortcut, on both platforms).
+  - Linux: `mini-r56-obd-reader.desktop` in the project root, then `~/.local/share/applications` (menu), then the Desktop folder (`xdg-user-dir DESKTOP`, fallback `~/Desktop`). All are made executable and marked trusted with `gio`.
+  - Windows: `MINI R56 OBD Reader.lnk` in the project root, then the Desktop and the Start Menu (`Programs`) folders, via PowerShell `WScript.Shell`, using `assets/icon.ico`. Folders come from `windows_special_folder()`.
+  - Root-folder launcher files are ignored by git (`.gitignore`).
   - Before creating each link, a Yes/No Tkinter dialog asks permission (`offer_link`/`confirm`). An existing link is not asked about again when it is current on Linux (content compare) or present on Windows (existence only; a moved project does not refresh the shortcut). A launcher failure never stops the app from starting.
   - Tested on Linux only (menu + Desktop + dialog). The Windows shortcut path is untested.
 - `variables.csv` poll flags and gauge ranges are written by the app when the user saves changes, so diffs in those columns after using the GUI are normal.
