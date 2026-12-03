@@ -301,7 +301,11 @@ class ReaderApp(tk.Tk):
 
     def _apply_theme(self) -> None:
         palette = self._palette
-        apply_ttk_theme(ttk.Style(self), self._dark_mode.get(), self._light_theme)
+        style = ttk.Style(self)
+        apply_ttk_theme(style, self._dark_mode.get(), self._light_theme)
+        surface = style.lookup("TFrame", "background")
+        for scale in (self._speed_scale, self._seek):
+            scale.configure(background=surface, highlightbackground=surface)
         self._gauge_canvas.configure(bg=palette.canvas)
         self._about_box.configure(bg=palette.canvas, fg=palette.text, insertbackground=palette.text)
         for gauge in self._gauges.values():
