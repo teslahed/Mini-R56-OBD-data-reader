@@ -3,6 +3,8 @@
 import math
 import tkinter as tk
 
+from .theme import LIGHT, Palette
+
 START_ANGLE = 225.0
 SWEEP = 270.0
 EASE = 0.25
@@ -10,7 +12,6 @@ SETTLE_FRACTION = 1e-4
 TICKS = 5
 SIZE = 210
 RADIUS = 80
-TRACK_COLOR = "#444"
 NEEDLE_COLOR = "#d03020"
 
 
@@ -54,8 +55,10 @@ def best_columns(count: int, width: float, height: float, min_cell: float = SIZE
 
 
 class Gauge(tk.Canvas):
-    def __init__(self, parent: tk.Misc, title: str, unit: str, lo: float, hi: float, decimals: int) -> None:
-        super().__init__(parent, width=SIZE, height=SIZE, bg="white", highlightthickness=0)
+    def __init__(self, parent: tk.Misc, title: str, unit: str, lo: float, hi: float, decimals: int,
+                 palette: Palette = LIGHT) -> None:
+        super().__init__(parent, width=SIZE, height=SIZE, bg=palette.canvas, highlightthickness=0)
+        self._palette = palette
         self._title, self._unit = title, unit
         self._lo, self._hi, self._decimals = lo, hi, decimals
         self._target: float | None = None
@@ -89,24 +92,32 @@ class Gauge(tk.Canvas):
         cx, cy = self._cx, self._cy
         radius = self._s(RADIUS)
         box = (cx - radius, cy - radius, cx + radius, cy + radius)
-        self.create_arc(box, start=START_ANGLE, extent=-SWEEP, style="arc", outline=TRACK_COLOR,
+        track = self._palette.track
+        self.create_arc(box, start=START_ANGLE, extent=-SWEEP, style="arc", outline=track,
                         width=max(1, round(self._s(8))))
         small = ("TkDefaultFont", max(6, round(self._s(7))))
         for i in range(TICKS + 1):
             angle = math.radians(START_ANGLE - SWEEP * i / TICKS)
             self.create_line(*self._polar(RADIUS + 4, angle), *self._polar(RADIUS - 10, angle),
-                             fill=TRACK_COLOR, width=max(1, round(self._s(2))))
+                             fill=track, width=max(1, round(self._s(2))))
             label_value = self._lo + (self._hi - self._lo) * i / TICKS
-            self.create_text(*self._polar(RADIUS - 24, angle), text=f"{label_value:g}", font=small, fill="#555")
+            self.create_text(*self._polar(RADIUS - 24, angle), text=f"{label_value:g}", font=small,
+                             fill=self._palette.muted)
         self._needle = self.create_line(cx, cy, cx, cy, fill=NEEDLE_COLOR, width=max(1, round(self._s(3))))
         hub = self._s(5)
         self.create_oval(cx - hub, cy - hub, cx + hub, cy + hub, fill=NEEDLE_COLOR, outline="")
-        self._value_text = self.create_text(cx, cy + self._s(38), text="--",
+        self._value_text = self.create_text(cx, cy + self._s(38), text="--", fill=self._palette.text,
                                            font=("TkDefaultFont", max(8, round(self._s(14))), "bold"))
         self.create_text(cx, cy + self._s(58), text=self._unit, font=("TkDefaultFont", max(7, round(self._s(9)))),
-                         fill="#555")
-        self.create_text(cx, self._s(14), text=self._title,
+                         fill=self._palette.muted)
+        self.create_text(cx, self._s(14), text=self._title, fill=self._palette.text,
                          font=("TkDefaultFont", max(7, round(self._s(9))), "bold"), width=self._s(SIZE - 16))
+
+    def set_palette(self, palette: Palette) -> None:
+        self._palette = palette
+        self.configure(bg=palette.canvas)
+        self._build_face()
+        self._draw()
 
     def set_target(self, value: float | None) -> None:
         self._target = value

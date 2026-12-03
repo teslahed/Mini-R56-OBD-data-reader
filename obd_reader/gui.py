@@ -22,6 +22,7 @@ from .playback import Playback, load_recording
 from .reader import Poller, ReadEvent
 from .series import Series
 from .settings import SETTINGS_PATH, load_settings, save_settings, Settings
+from .theme import DARK, LIGHT, Palette, apply_ttk_theme
 from .variables import DEFAULT_PATH, Variable, load_variables, save_variables
 
 LOG_DIR = Path(__file__).resolve().parent.parent / "logs"
@@ -68,6 +69,11 @@ DTC_COLUMNS = (
 )
 
 
+def darken_trough(scale: tk.Scale, factor: float = 0.85) -> None:
+    red, green, blue = (channel >> 8 for channel in scale.winfo_rgb(scale.cget("troughcolor")))
+    scale.configure(troughcolor=f"#{round(red * factor):02x}{round(green * factor):02x}{round(blue * factor):02x}")
+
+
 def parse_log_size_mb(text: str) -> int:
     try:
         mb = float(text)
@@ -108,9 +114,13 @@ class ReaderApp(tk.Tk):
         self._history: dict[int, Series] = {}
         self._session_start = time.monotonic()
         self._status = tk.StringVar(master=self, value="Disconnected")
+        self._light_theme = ttk.Style(self).theme_use()
+        self._dark_mode = tk.BooleanVar(master=self, value=self._settings.dark_mode)
+        self._palette: Palette = DARK if self._settings.dark_mode else LIGHT
         self._build_toolbar()
         self._build_playback_bar()
         self._build_tables()
+        self._apply_theme()
         self._update_playback_controls()
         self._refresh_ports()
         self._populate()
@@ -124,6 +134,8 @@ class ReaderApp(tk.Tk):
     def _build_toolbar(self) -> None:
         bar = ttk.Frame(self, padding=(8, 8, 8, 4))
         bar.pack(fill="x")
+        ttk.Checkbutton(bar, text="Dark mode", variable=self._dark_mode,
+                        command=self._on_dark_mode).pack(side="right")
         ttk.Label(bar, image=self._logo_small).pack(side="left", padx=(0, 6))
         ttk.Label(bar, text="MINI R56 DDE reader", font=("TkDefaultFont", 12, "bold")).pack(side="left", padx=(0, 18))
         ttk.Label(bar, text="Port:").pack(side="left")
@@ -152,8 +164,10 @@ class ReaderApp(tk.Tk):
         self._close_log_btn = ttk.Button(bar, text="Close log", command=self._close_playback, state="disabled")
         self._close_log_btn.pack(side="left", padx=(8, 0))
         ttk.Label(bar, text="Speed:").pack(side="left", padx=(16, 0))
-        tk.Scale(bar, from_=SPEED_MIN, to=SPEED_MAX, resolution=SPEED_STEP, orient="horizontal", length=180,
-                 showvalue=False, variable=self._speed, command=self._on_speed).pack(side="left", padx=(4, 0))
+        self._speed_scale = tk.Scale(bar, from_=SPEED_MIN, to=SPEED_MAX, resolution=SPEED_STEP, orient="horizontal",
+                                     length=180, showvalue=False, variable=self._speed, command=self._on_speed)
+        self._speed_scale.pack(side="left", padx=(4, 0))
+        darken_trough(self._speed_scale)
         self._speed_label = ttk.Label(bar, width=5)
         self._speed_label.pack(side="left")
         self._time_label = ttk.Label(bar)
@@ -170,6 +184,7 @@ class ReaderApp(tk.Tk):
         self._seek = tk.Scale(bar, from_=0, to=1, resolution=0.1, orient="horizontal", showvalue=False,
                               variable=self._seek_var, command=self._on_seek)
         self._seek.pack(fill="x", expand=True)
+        darken_trough(self._seek)
 
     def _build_crossing_bar(self) -> None:
         bar = ttk.Frame(self, padding=(8, 0, 8, 8))
@@ -228,7 +243,7 @@ class ReaderApp(tk.Tk):
         self._banner.pack(anchor="w", pady=(0, 6))
         gauge_area = ttk.Frame(gauge_tab)
         gauge_area.pack(fill="both", expand=True)
-        gauge_canvas = tk.Canvas(gauge_area, highlightthickness=0)
+        gauge_canvas = tk.Canvas(gauge_area, highlightthickness=0, bg=self._palette.canvas)
         gauge_scroll = ttk.Scrollbar(gauge_area, orient="vertical", command=gauge_canvas.yview)
         gauge_canvas.configure(yscrollcommand=gauge_scroll.set)
         gauge_scroll.pack(side="right", fill="y")
@@ -246,7 +261,7 @@ class ReaderApp(tk.Tk):
         graph_tab = ttk.Frame(notebook, padding=6)
         notebook.add(graph_tab, text="Graphs")
         self._graphs = GraphPanel(graph_tab, self._save_settings, self._settings.graph_groups,
-                                  self._settings.graph_window_s)
+                                  self._settings.graph_window_s, self._palette)
         self._graphs.pack(fill="both", expand=True)
 
         dtc_tab = ttk.Frame(notebook, padding=6)
@@ -269,13 +284,29 @@ class ReaderApp(tk.Tk):
             ttk.Label(frame, image=self._about_photo).pack(side="right", anchor="n", padx=(6, 0))
         except OSError:
             pass
-        box = tk.Text(frame, wrap="word", relief="flat", padx=6, pady=6)
+        box = tk.Text(frame, wrap="word", relief="flat", padx=6, pady=6, bg=self._palette.canvas,
+                      fg=self._palette.text, insertbackground=self._palette.text)
+        self._about_box = box
         scroll = ttk.Scrollbar(frame, orient="vertical", command=box.yview)
         box.configure(yscrollcommand=scroll.set)
         scroll.pack(side="right", fill="y")
         box.pack(side="left", fill="both", expand=True)
         box.insert("1.0", text)
         box.configure(state="disabled")
+
+    def _on_dark_mode(self) -> None:
+        self._palette = DARK if self._dark_mode.get() else LIGHT
+        self._apply_theme()
+        self._save_settings()
+
+    def _apply_theme(self) -> None:
+        palette = self._palette
+        apply_ttk_theme(ttk.Style(self), self._dark_mode.get(), self._light_theme)
+        self._gauge_canvas.configure(bg=palette.canvas)
+        self._about_box.configure(bg=palette.canvas, fg=palette.text, insertbackground=palette.text)
+        for gauge in self._gauges.values():
+            gauge.set_palette(palette)
+        self._graphs.set_palette(palette)
 
     def _build_dtc_tab(self, frame: ttk.Frame) -> None:
         bar = ttk.Frame(frame)
@@ -354,7 +385,8 @@ class ReaderApp(tk.Tk):
         for address in addresses:
             var = self._variables[address]
             lo, hi = scale_range(var)
-            gauge = Gauge(self._gauge_frame, var.display_name or var.address_label, var.unit, lo, hi, var.decimals)
+            gauge = Gauge(self._gauge_frame, var.display_name or var.address_label, var.unit, lo, hi, var.decimals,
+                          self._palette)
             self._gauges[address] = gauge
             gauge.set_target(self._gauge_value(address))
         self._gauge_frame.update_idletasks()
@@ -833,6 +865,7 @@ class ReaderApp(tk.Tk):
             graph_groups=self._graphs.groups,
             graph_window_s=self._graphs.window_s,
             geometry=self.geometry(),
+            dark_mode=self._dark_mode.get(),
         )
         save_settings(self._settings, SETTINGS_PATH)
 

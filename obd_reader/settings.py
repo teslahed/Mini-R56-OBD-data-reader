@@ -18,6 +18,7 @@ class Settings:
     graph_groups: list[list[int]] = field(default_factory=list)
     graph_window_s: float | None = 60.0
     geometry: str = DEFAULT_GEOMETRY
+    dark_mode: bool = False
 
 
 def _is_number(value: object) -> bool:
@@ -64,6 +65,7 @@ def load_settings(path: Path = SETTINGS_PATH) -> Settings:
         graph_groups=_load_groups(data.get("graph_groups")),
         graph_window_s=float(window) if _is_number(window) else (None if window is None else defaults.graph_window_s),
         geometry=geometry if isinstance(geometry, str) and GEOMETRY_PATTERN.fullmatch(geometry) else defaults.geometry,
+        dark_mode=data.get("dark_mode") is True,
     )
 
 

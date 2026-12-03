@@ -16,6 +16,18 @@ def test_invalid_graph_groups_are_cleaned_on_load(tmp_path: Path):
     assert load_settings(path).graph_groups == [[1, 2], [3]]
 
 
+def test_dark_mode_round_trip(tmp_path: Path):
+    path = tmp_path / "settings.json"
+    save_settings(Settings(dark_mode=True), path)
+    assert load_settings(path).dark_mode is True
+
+
+def test_dark_mode_defaults_to_light_when_invalid(tmp_path: Path):
+    path = tmp_path / "settings.json"
+    path.write_text(json.dumps({"dark_mode": "yes"}))
+    assert load_settings(path).dark_mode is False
+
+
 def test_missing_graph_groups_defaults_to_empty(tmp_path: Path):
     path = tmp_path / "settings.json"
     path.write_text(json.dumps({"port": "/dev/ttyUSB0"}))

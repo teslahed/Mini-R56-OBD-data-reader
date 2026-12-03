@@ -8,6 +8,7 @@ from tkinter import messagebox, ttk
 
 from .gauges import fill_grid
 from .series import Series
+from .theme import LIGHT, Palette
 
 GRAPH_COLUMNS = 2
 GRAPH_W = 340
@@ -109,8 +110,10 @@ def split_mixed_units(groups: Groups, units: dict[int, str]) -> Groups:
 
 
 class TimeGraph(tk.Canvas):
-    def __init__(self, parent: tk.Misc, specs: list[GraphSpec], on_zoom: Callable[[int], None]) -> None:
-        super().__init__(parent, width=GRAPH_W, height=GRAPH_H, bg="white", highlightthickness=0)
+    def __init__(self, parent: tk.Misc, specs: list[GraphSpec], on_zoom: Callable[[int], None],
+                 palette: Palette = LIGHT) -> None:
+        super().__init__(parent, width=GRAPH_W, height=GRAPH_H, bg=palette.canvas, highlightthickness=0)
+        self._palette = palette
         self._specs = specs
         self._data: tuple[Callable[[int], Series | None], float, float | None] | None = None
         self.bind("<Configure>", lambda _event: self._redraw())
@@ -140,6 +143,11 @@ class TimeGraph(tk.Canvas):
             traces.append((spec, PALETTE[index % len(PALETTE)], times, values))
         return traces
 
+    def set_palette(self, palette: Palette) -> None:
+        self._palette = palette
+        self.configure(bg=palette.canvas)
+        self._redraw()
+
     def _redraw(self) -> None:
         self.delete("all")
         width, height = self.winfo_width(), self.winfo_height()
@@ -149,11 +157,11 @@ class TimeGraph(tk.Canvas):
         top, bottom = self._top(), height - MARGIN_BOTTOM
         traces = self._traces()
         self._draw_header(width, traces)
-        self.create_rectangle(left, top, right, bottom, outline="#999")
+        self.create_rectangle(left, top, right, bottom, outline=self._palette.border)
         values = [v for _, _, _, vs in traces for v in vs]
         if self._data is None or not values:
             if self._data is not None:
-                self.create_text((left + right) / 2, (top + bottom) / 2, text="no data", fill="#888")
+                self.create_text((left + right) / 2, (top + bottom) / 2, text="no data", fill=self._palette.faint)
             return
         _, end, span = self._data
         x_low = 0.0 if span is None else end - span
@@ -176,19 +184,22 @@ class TimeGraph(tk.Canvas):
             else:
                 self.create_oval(points[0] - 2, points[1] - 2, points[0] + 2, points[1] + 2, fill=color, outline="")
         digits = max(spec.decimals for spec in self._specs)
-        self.create_text(left - 4, top, text=f"{y_high:.{digits}f}", anchor="e", font=("TkDefaultFont", 7))
-        self.create_text(left - 4, bottom, text=f"{y_low:.{digits}f}", anchor="e", font=("TkDefaultFont", 7))
-        self.create_text(left, bottom + 2, text=f"{x_low:.0f} s", anchor="nw", font=("TkDefaultFont", 7))
-        self.create_text(right, bottom + 2, text=f"{x_high:.0f} s", anchor="ne", font=("TkDefaultFont", 7))
+        axis = ("TkDefaultFont", 7)
+        text = self._palette.text
+        self.create_text(left - 4, top, text=f"{y_high:.{digits}f}", anchor="e", font=axis, fill=text)
+        self.create_text(left - 4, bottom, text=f"{y_low:.{digits}f}", anchor="e", font=axis, fill=text)
+        self.create_text(left, bottom + 2, text=f"{x_low:.0f} s", anchor="nw", font=axis, fill=text)
+        self.create_text(right, bottom + 2, text=f"{x_high:.0f} s", anchor="ne", font=axis, fill=text)
 
     def _draw_header(self, width: int, traces: list[tuple[GraphSpec, str, list[float], list[float]]]) -> None:
         bold = ("TkDefaultFont", 8, "bold")
         if len(self._specs) == 1:
             spec, _, _, values = traces[0]
-            self.create_text(MARGIN_LEFT, 4, text=spec.label, anchor="nw", font=bold,
+            self.create_text(MARGIN_LEFT, 4, text=spec.label, anchor="nw", font=bold, fill=self._palette.text,
                              width=max(20, width - MARGIN_LEFT - 70))
             if values:
-                self.create_text(width - MARGIN_RIGHT, 4, text=f"{values[-1]:.{spec.decimals}f}", anchor="ne", font=bold)
+                self.create_text(width - MARGIN_RIGHT, 4, text=f"{values[-1]:.{spec.decimals}f}", anchor="ne",
+                                 font=bold, fill=self._palette.text)
             return
         for row, (spec, color, _, values) in enumerate(traces):
             latest = f"{values[-1]:.{spec.decimals}f}" if values else "--"
@@ -198,8 +209,9 @@ class TimeGraph(tk.Canvas):
 
 class GraphPanel(ttk.Frame):
     def __init__(self, parent: tk.Misc, on_change: Callable[[], None], groups: Groups,
-                 window_s: float | None) -> None:
+                 window_s: float | None, palette: Palette = LIGHT) -> None:
         super().__init__(parent)
+        self._palette = palette
         self._on_change = on_change
         self._groups: Groups = [list(group) for group in groups]
         self._window_s = window_s
@@ -213,7 +225,8 @@ class GraphPanel(ttk.Frame):
         side = ttk.Frame(self)
         side.pack(side="left", fill="y", padx=(0, 8))
         ttk.Label(side, text="Variables (select to graph):").pack(anchor="w")
-        self._list = tk.Listbox(side, selectmode="multiple", exportselection=False, width=LIST_WIDTH)
+        self._list = tk.Listbox(side, selectmode="multiple", exportselection=False, width=LIST_WIDTH,
+                                bg=self._palette.canvas, fg=self._palette.text)
         self._list.pack(fill="y", expand=True)
         self._list.bind("<<ListboxSelect>>", lambda _event: self._selection_changed())
         buttons = ttk.Frame(side)
@@ -234,6 +247,12 @@ class GraphPanel(ttk.Frame):
         ttk.Button(bar, text="Zoom out (−)", command=lambda: self._zoom(1)).pack(side="left", padx=(4, 0))
         self._grid = ttk.Frame(main)
         self._grid.pack(fill="both", expand=True)
+
+    def set_palette(self, palette: Palette) -> None:
+        self._palette = palette
+        self._list.configure(bg=palette.canvas, fg=palette.text)
+        for graph in self._graphs:
+            graph.set_palette(palette)
 
     @property
     def groups(self) -> Groups:
@@ -306,6 +325,6 @@ class GraphPanel(ttk.Frame):
             child.destroy()
         self._graphs = []
         for index, specs in enumerate(shown):
-            graph = TimeGraph(self._grid, specs, self._zoom)
+            graph = TimeGraph(self._grid, specs, self._zoom, self._palette)
             graph.grid(row=index // GRAPH_COLUMNS, column=index % GRAPH_COLUMNS, padx=4, pady=4, sticky="nsew")
             self._graphs.append(graph)
