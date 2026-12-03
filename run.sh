@@ -24,4 +24,6 @@ if ! .venv/bin/python -c "import tkinter" 2>/dev/null; then
     exit 1
 fi
 
+.venv/bin/python -m obd_reader.launcher
+
 exec .venv/bin/python main.py "$@"

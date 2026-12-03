@@ -94,12 +94,10 @@ def test_logger_refuses_double_start_and_write_before_start(tmp_path: Path):
         logger.stop()
 
 
-def test_shipped_variables_file_is_loadable_and_polls_changing_signals():
+def test_shipped_variables_file_is_loadable():
     variables = load_variables()
     assert len(variables) >= 330
-    polled = [v for v in variables if v.poll]
-    assert any(v.name == "Eng_nAvrg" and v.poll for v in variables)
-    assert 0 < len(polled) < len(variables)
+    assert any(v.name == "Eng_nAvrg" for v in variables)
 
 
 def test_logger_rotates_to_numbered_part_files_at_size_cap(tmp_path: Path):

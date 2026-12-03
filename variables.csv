@@ -35,15 +35,15 @@ address,length,name,label,unit,scale,bias,decimals,gauge_min,gauge_max,poll,veri
 0x008c,2,APSCD_uRaw,,mV,0.610958,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x008d,2,AirCtl_mDesVal,Desired air mass,mg/Hub,0.048829,-1599.971484,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x008e,2,AltCD_rAltLoad,,%,0.097659,0.000000,1,,,yes,yes,ISTA BETRIEBSWTAB; define and read verified on car
-0x008f,2,BPACD_rOut,Boost actuator output,%,0.010000,0.000000,1,,,yes,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x008f,2,BPACD_rOut,Boost actuator output,%,0.010000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x0090,2,CoDT_trqGbx,Torque to gearbox,Nm,0.114445,-2500.059225,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x0091,2,BPSCD_pOutVal,Intake boost pressure (absolute),hPa,0.125002,0.000000,1,0,3000,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x0092,2,BPSCD_uRawVal,Boost pressure sensor voltage,mV,0.610958,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
-0x0093,2,BattCD_u,Battery voltage,V,0.002456,0.000000,1,8,16,yes,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x0093,2,BattCD_u,Battery voltage,V,0.002456,0.000000,1,8,16,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x0095,2,CTSCD_tClnt,,deg C,0.016787,-50.138440,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x0096,2,CTSCD_uRaw,,mV,0.610958,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x0097,2,CoEng_trq,Engine torque,Nm,0.114445,-2500.059225,1,0,250,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
-0x0099,2,EGRCD_rOut,EGR valve position,%,0.010000,0.000000,1,,,yes,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x0099,2,EGRCD_rOut,EGR valve position,%,0.010000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x009b,2,EGT_st,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x009d,2,EngM_stSync,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x009e,2,Eng_nAvrg,Engine speed,rpm,0.125002,0.000000,1,0,6000,no,yes,ISTA BETRIEBSWTAB; define and read verified on car

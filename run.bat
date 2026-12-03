@@ -29,4 +29,6 @@ if errorlevel 1 (
     exit /b 1
 )
 
+.venv\Scripts\python.exe -m obd_reader.launcher
+
 .venv\Scripts\python.exe main.py %*
