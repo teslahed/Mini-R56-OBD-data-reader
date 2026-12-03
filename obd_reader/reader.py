@@ -6,7 +6,7 @@ import time
 from dataclasses import dataclass
 
 from .dde_link import CableError, DdeLink, NegativeResponse
-from .dtc import DtcRecord, read_dtcs
+from .dtc import ModuleDtcs, read_all_dtcs
 from .kwp2000 import (
     DYNAMIC_LIST_ID,
     READ_DATA_BY_LOCAL_ID,
@@ -25,7 +25,7 @@ class ReadEvent:
     address: int | None = None
     raw: bytes = b""
     text: str = ""
-    dtcs: tuple[DtcRecord, ...] = ()
+    modules: tuple[ModuleDtcs, ...] = ()
 
 
 def read_address(link: DdeLink, address: int) -> bytes:
@@ -80,12 +80,7 @@ class Poller(threading.Thread):
             self._events.put(ReadEvent("closed"))
 
     def _read_dtcs(self, link: DdeLink) -> None:
-        try:
-            records = read_dtcs(link)
-        except (NegativeResponse, ValueError) as exc:
-            self._events.put(ReadEvent("dtc_error", text=str(exc)))
-            return
-        self._events.put(ReadEvent("dtcs", dtcs=tuple(records)))
+        self._events.put(ReadEvent("dtcs", modules=read_all_dtcs(link)))
 
     def _run_cycle(self, link: DdeLink, watch: tuple[int, ...]) -> None:
         started = time.monotonic()

@@ -1,2 +1,645 @@
 code,description
+3E90,"crankshaft sensor, signal"
+3E91,"crankshaft sensor, signal"
+3E94,"additive pump , control circuit"
+3EA9,"additive pump , control circuit"
+3EB0,speed calculation
+3EBE,"additive pump , control circuit"
+3EBF,"additive pump , control circuit"
+3EC0,"camshaft sensor, signal"
+3EC1,"camshaft sensor, signal"
+3EC4,status of the additive system
+3EC7,master/slave monitoring
+3EC9,status of the additive system
+3ECE,status of the additive system
+3ED4,maximum additive quantity
+3ED9,maximum additive quantity
+3EDC,variant coding
+3EDD,variant coding
+3EDE,maximum additive quantity
+3EDF,maximum additive quantity
+3EE0,"coolant temperature sensor, signal"
+3EE1,"coolant temperature sensor, signal"
+3EE2,"coolant temperature sensor, signal"
+3EE3,"coolant temperature sensor, signal"
+3EEA,power management quiescent current (Layer_PMRUHVERL)
+3EEB,power management quiescent current (Layer_PMRUHVERL)
+3EEC,power management quiescent current (Layer_PMRUHVERL)
+3EED,power management quiescent current (Layer_PMRUHVERL)
+3EEF,Additive level
+3EF3,"coolant temperature sensor, plausibility"
+3EFA,thermal oil level sensor (Layer_TOENS)
+3EFB,thermal oil level sensor (Layer_TOENS)
+3EFC,thermal oil level sensor (Layer_TOENS)
+3EFD,thermal oil level sensor (Layer_TOENS)
+3EFF,additive system
+3F00,"boost pressure sensor, signal"
+3F01,"boost pressure sensor, signal"
+3F02,"boost pressure sensor, signal"
+3F03,"boost pressure sensor, signal"
+3F05,MIL OFF
+3F0A,CAN bus C
+3F0B,CAN bus C
+3F0C,CAN bus C
+3F0D,CAN bus C
+3F0F,additive system
+3F10,"accelerator pedal module potentiometer 1, signal"
+3F11,"accelerator pedal module potentiometer 1, signal"
+3F13,"accelerator pedal module potentiometer 1, signal"
+3F14,air mass meter
+3F15,MIL On
+3F1A,Layer_MANHYDR
+3F1B,Layer_MANHYDR
+3F1C,Layer_MANHYDR
+3F1D,Layer_MANHYDR
+3F20,"accelerator pedal module potentiometer 2, signal"
+3F21,"accelerator pedal module potentiometer 2, signal"
+3F23,"accelerator pedal module potentiometer 2, signal"
+3F29,air mass meter
+3F2A,Layer_MANLUFT
+3F2B,Layer_MANLUFT
+3F2C,Layer_MANLUFT
+3F2D,Layer_MANLUFT
+3F30,"rail pressure sensor, signal"
+3F31,"rail pressure sensor, signal"
+3F34,air mass meter exceeding the maximum drift limits in the correction phase
+3F39,air mass meter exceeding the maximum drift limits in the correction phase
+3F3E,air mass meter exceeding the maximum drift limits in the correction phase
+3F40,rail pressure sensor offset test
+3F41,rail pressure sensor offset test
+3F44,air mass meter exceeding the maximum drift limit in the learning phase
+3F49,air mass meter exceeding the maximum drift limit in the learning phase
+3F4E,air mass meter exceeding the maximum drift limit in the learning phase
+3F50,vehicle speed signal
+3F51,vehicle speed signal
+3F52,vehicle speed signal
+3F53,vehicle speed signal
+3F54,AirCtl flow check results don't reach required minimum
+3F62,vehicle speed signal over CAN
+3F6F,"air system, plausibility"
+3F70,"intake air temperature sensor, signal"
+3F71,"intake air temperature sensor, signal"
+3F72,"intake air temperature sensor, signal"
+3F74,"Air warming actuator, control circuit"
+3F80,"ambient temperature sensor, signal"
+3F81,"ambient temperature sensor, signal"
+3F82,"ambient temperature sensor, signal"
+3F89,"Air warming actuator, control circuit"
+3F9E,"Air warming actuator, control circuit"
+3F9F,"Air warming actuator, control circuit"
+3FA4,"intercooler bypass, control circuit"
+3FB0,"air mass meter, signal"
+3FB1,"air mass meter, signal"
+3FB9,"intercooler bypass, control circuit"
+3FCE,"intercooler bypass, control circuit"
+3FCF,"intercooler bypass, control circuit"
+3FD4,"intercooler bypass position sensor, signal"
+3FD9,"intercooler bypass position sensor, signal"
+3FE0,air mass meter
+3FE1,air mass meter
+3FEF,"intercooler bypass position sensor, plausibility"
+3FF4,"intercooler bypass position, long-term drift"
+4000,"fuel temperature sensor, signal"
+4001,"fuel temperature sensor, signal"
+4004,"intercooler bypass position, short-term drift"
+4014,intercooler bypass position control
+4019,intercooler bypass position control
+4024,"intercooler bypass valve, plausibility"
+4030,"exhaust temperature sensor before catalytic converter, signal"
+4031,"exhaust temperature sensor before catalytic converter, signal"
+4032,"exhaust temperature sensor before catalytic converter, signal"
+4034,fuel level
+4049,injector quantity adjustment
+404F,injector quantity adjustment
+4054,EGR actuator output stage
+4059,EGR actuator output stage
+405E,EGR actuator output stage
+405F,EGR actuator output stage
+4060,"ambient pressure sensor (built into control unit), signal"
+4061,"ambient pressure sensor (built into control unit), signal"
+4062,"ambient pressure sensor (built into control unit), signal"
+4063,"ambient pressure sensor (built into control unit), signal"
+4064,"EGR actuator output 1 (DC+), control circuit"
+4069,"EGR actuator output 1 (DC+), control circuit"
+406E,"EGR actuator output 1 (DC+), control circuit"
+4072,"clutch switch, signal"
+4073,"clutch switch, signal"
+4074,"EGR actuator output 2 (DC-), control circuit"
+4079,"EGR actuator output 2 (DC-), control circuit"
+407E,"EGR actuator output 2 (DC-), control circuit"
+4082,"brake light / brake test switch, signals"
+4083,"brake light / brake test switch, signals"
+4084,"EGR actuator position sensor, signal"
+4089,"EGR actuator position sensor, signal"
+4093,info - safety case
+409F,"EGR actuator position sensor, plausibility"
+40A0,alternator load signal
+40A1,alternator load signal
+40A4,"EGR actuator position, long-term drift"
+40B0,fault path 1 for air conditioning pressure (nv)
+40B1,fault path 1 for air conditioning pressure (nv)
+40B2,fault path 1 for air conditioning pressure (nv)
+40B3,fault path 1 for air conditioning pressure (nv)
+40B4,"EGR actuator position, short-term drift"
+40C0,fault path 2 for air conditioning pressure (nv)
+40C1,fault path 2 for air conditioning pressure (nv)
+40C4,"EGR valve, plausibility"
+40D0,"air conditioning pressure sensor, signal"
+40D1,"air conditioning pressure sensor, signal"
+40D4,EGR actuator position control
+40E0,alternator
+40E9,EGR actuator position control
+40F4,"electric fan stage 1, control circuit"
+40F9,"electric fan stage 1, control circuit"
+40FE,"electric fan stage 1, control circuit"
+40FF,"electric fan stage 1, control circuit"
+4104,"electric fan stage 2, control circuit"
+4109,"electric fan stage 2, control circuit"
+410E,"electric fan stage 2, control circuit"
+410F,"electric fan stage 2, control circuit"
+4112,fault path of air conditioning power stage (nv)
+4113,fault path of air conditioning power stage (nv)
+411F,"refuelling detection, plausibility"
+4120,DDE main relay
+4121,DDE main relay
+412E,"message (STAT_ZV_KLAPPEN, 0x2FC)"
+412F,"message (STAT_ZV_KLAPPEN, 0x2FC)"
+4134,"neutral gear sensor, signal"
+4139,"neutral gear sensor, signal"
+413E,"neutral gear sensor, signal"
+413F,"neutral gear sensor, signal"
+4144,glow system
+4159,glow system
+4160,"low pressure pump relay, control circuit"
+4161,"low pressure pump relay, control circuit"
+4162,"low pressure pump relay, control circuit"
+4163,"low pressure pump relay, control circuit"
+4164,Layer_NGLERN
+4169,Layer_NGLERN
+416E,Layer_NGLERN
+416F,Layer_NGLERN
+4174,"particulate filter differential pressure sensor, signal"
+4179,"particulate filter differential pressure sensor, signal"
+417F,"particulate filter differential pressure sensor, signal"
+4180,"boost pressure actuator, control circuit"
+4184,"particulate filter differential pressure sensor, plausibility"
+4191,"boost pressure actuator, control circuit"
+4194,"exhaust temperature sensor before particulate filter, signal"
+4199,"exhaust temperature sensor before particulate filter, signal"
+419E,"exhaust temperature sensor before particulate filter, signal"
+419F,"exhaust temperature sensor before particulate filter, signal"
+41A2,"boost pressure actuator, control circuit"
+41A3,"boost pressure actuator, control circuit"
+41A4,particulate filter system
+41A6,"message (CBS_RESET, 0x580)"
+41A7,"message (CBS_RESET, 0x580)"
+41A8,"message (CBS_RESET, 0x580)"
+41B4,particulate filter system
+41B5,fault path for gearbox temperature
+41C4,particulate filter system
+41D4,particulate filter system
+41E9,"rail pressure plausibility, quantity controlled (fuel empty strategy)"
+41ED,cyclic authentication
+41EE,"rail pressure plausibility, quantity controlled (fuel empty strategy)"
+41EF,"rail pressure plausibility, quantity controlled (fuel empty strategy)"
+41F4,"rail pressure plausibility, quantity controlled (fuel empty strategy)"
+41FD,cyclic authentication
+4204,"starter lock relay, control circuit"
+4209,"starter lock relay, control circuit"
+420E,"starter lock relay, control circuit"
+420F,"starter lock relay, control circuit"
+4214,"MSA starter-generator, control circuit"
+4219,"MSA starter-generator, control circuit"
+421E,"MSA starter-generator, control circuit"
+421F,"MSA starter-generator, control circuit"
+4244,swirl flap actuator
+4249,swirl flap actuator
+424E,swirl flap actuator
+424F,swirl flap actuator
+4254,"intake air temperature sensor, signal"
+4259,"intake air temperature sensor, signal"
+425D,"accelerator pedal module potentiometer, plausibility"
+4293,control unit internal 16
+42A0,glow relay
+42A1,glow relay
+42A2,glow relay
+42A3,glow relay
+42B5,speed monitoring
+42C0,"oil pressure warning lamp, control circuit"
+42C1,"oil pressure warning lamp, control circuit"
+42C2,"oil pressure warning lamp, control circuit"
+42C3,"oil pressure warning lamp, control circuit"
+42D0,power stage fault status for MIL (nv)
+42D1,power stage fault status for MIL (nv)
+42D2,power stage fault status for MIL (nv)
+42D3,power stage fault status for MIL (nv)
+4302,"quantity control valve, control circuit"
+4303,"quantity control valve, control circuit"
+430E,"message (FAHRZEUGTYP, 0x388)"
+430F,"message (FAHRZEUGTYP, 0x388)"
+4310,"quantity control valve, control circuit"
+4321,"quantity control valve, control circuit"
+435F,"gearbox converter speed, plausibility"
+436E,"EGR actuator, control circuit"
+4374,"message (STAT_GANG_RUECKWAERTS, 0x3B0)"
+4379,"message (STAT_GANG_RUECKWAERTS, 0x3B0)"
+437D,torque monitoring DCC
+437E,"message (STAT_GANG_RUECKWAERTS, 0x3B0)"
+437F,"message (STAT_GANG_RUECKWAERTS, 0x3B0)"
+438F,"neutral gear sensor, plausibility"
+4390,"charge air temperature sensor, signal"
+4391,"charge air temperature sensor, signal"
+4392,"charge air temperature sensor, signal"
+439F,"neutral gear sensor, plausibility"
+43A4,additive pump
+43B0,power stage fault status for system lamp (nv)
+43B1,power stage fault status for system lamp (nv)
+43B2,power stage fault status for system lamp (nv)
+43B3,power stage fault status for system lamp (nv)
+43B4,additive pump
+43B9,additive pump
+43BE,additive pump
+43C0,"throttle actuator, control circuit"
+43C4,additive pump
+43C9,additive pump
+43CE,additive pump
+43D1,"throttle actuator, control circuit"
 43DF,"DDE: Brake-vacuum sensor, plausibility"
+43E2,"throttle actuator, control circuit"
+43E3,"throttle actuator, control circuit"
+43F0,"electric auxiliary heater, control circuit"
+43F1,"electric auxiliary heater, control circuit"
+43F2,"electric auxiliary heater, control circuit"
+43F3,"electric auxiliary heater, control circuit"
+4403,control unit internal 17
+440E,"clutch switch, plausibility"
+440F,"clutch switch, plausibility"
+4410,"injector cylinder 1, control circuit"
+4411,"injector cylinder 1, control circuit"
+4412,"injector cylinder 1, control circuit"
+4413,"injector cylinder 1, control circuit"
+441A,"injector cylinder 1, control circuit"
+441B,"injector cylinder 1, control circuit"
+441C,"injector cylinder 1, control circuit"
+441D,"injector cylinder 1, control circuit"
+4420,"injector cylinder 2, control circuit"
+4421,"injector cylinder 2, control circuit"
+4422,"injector cylinder 2, control circuit"
+4423,"injector cylinder 2, control circuit"
+442A,"injector cylinder 2, control circuit"
+442B,"injector cylinder 2, control circuit"
+442C,"injector cylinder 2, control circuit"
+442D,"injector cylinder 2, control circuit"
+4430,"injector cylinder 3, control circuit"
+4431,"injector cylinder 3, control circuit"
+4432,"injector cylinder 3, control circuit"
+4433,"injector cylinder 3, control circuit"
+443A,"injector cylinder 3, control circuit"
+443B,"injector cylinder 3, control circuit"
+443C,"injector cylinder 3, control circuit"
+443D,"injector cylinder 3, control circuit"
+4440,"injector cylinder 4, control circuit"
+4441,"injector cylinder 4, control circuit"
+4442,"injector cylinder 4, control circuit"
+4443,"injector cylinder 4, control circuit"
+444A,"injector cylinder 4, control circuit"
+444B,"injector cylinder 4, control circuit"
+444C,"injector cylinder 4, control circuit"
+444D,"injector cylinder 4, control circuit"
+4450,"injector cylinder 5, control circuit"
+4451,"injector cylinder 5, control circuit"
+4452,"injector cylinder 5, control circuit"
+4453,"injector cylinder 5, control circuit"
+4457,"message (LENKRADWINKEL, 0xC4)"
+4458,"message (LENKRADWINKEL, 0xC4)"
+445A,"injector cylinder 5, control circuit"
+445B,"injector cylinder 5, control circuit"
+445C,"injector cylinder 5, control circuit"
+445D,"injector cylinder 5, control circuit"
+4460,"injector cylinder 6, control circuit"
+4461,"injector cylinder 6, control circuit"
+4462,"injector cylinder 6, control circuit"
+4463,"injector cylinder 6, control circuit"
+446A,"injector cylinder 6, control circuit"
+446B,"injector cylinder 6, control circuit"
+446C,"injector cylinder 6, control circuit"
+446D,"injector cylinder 6, control circuit"
+4473,control unit internal 18
+4480,control unit internal 19
+4491,control unit internal 20
+449E,"message (status_terminal request, 0x365)"
+449F,"message (status_terminal request, 0x365)"
+44A0,"injector bank 1, control circuit"
+44A1,"injector bank 1, control circuit"
+44A2,"injector bank 1, control circuit"
+44A3,"injector bank 1, control circuit"
+44A4,"message (ST_DVRG driver recognition, 0x2F1)"
+44A9,"message (ST_DVRG driver recognition, 0x2F1)"
+44AA,"injector bank 1, control circuit"
+44AB,"injector bank 1, control circuit"
+44AC,"injector bank 1, control circuit"
+44AD,"injector bank 1, control circuit"
+44AE,"message (ST_DVRG driver recognition, 0x2F1)"
+44AF,"message (ST_DVRG driver recognition, 0x2F1)"
+44B0,"injector bank 2, control circuit"
+44B1,"injector bank 2, control circuit"
+44B2,"injector bank 2, control circuit"
+44B3,"injector bank 2, control circuit"
+44BA,"injector bank 2, control circuit"
+44BB,"injector bank 2, control circuit"
+44BC,"injector bank 2, control circuit"
+44BD,"injector bank 2, control circuit"
+44C0,number of requested injections limited
+44C1,number of requested injections limited
+44C2,number of requested injections limited
+4501,"EGR control, control deviation"
+4507,"EGR control, control deviation"
+4521,"boost pressure control, control deviation"
+452A,info - particulate filter system
+4530,"boost pressure control, control deviation"
+453B,powertrain CAN bus
+453C,powertrain CAN bus
+453D,powertrain CAN bus
+4560,"rail pressure plausibility, quantity controlled"
+4567,"message (CODIERUNG_PM, 0x395)"
+4568,"message (CODIERUNG_PM, 0x395)"
+4570,"rail pressure plausibility, quantity controlled"
+4577,"message (CTR_CRASH_SWO_EKP, 0x135)"
+4578,"message (CTR_CRASH_SWO_EKP, 0x135)"
+4580,"rail pressure plausibility, quantity controlled"
+4590,"rail pressure plausibility, quantity controlled"
+4597,"message (PRGG_CCTR, 0x331)"
+4598,"message (PRGG_CCTR, 0x331)"
+45A0,"rail pressure plausibility, quantity controlled"
+45C0,"rail pressure plausibility, quantity controlled (nv)"
+45E3,master/slave monitoring
+45F2,master/slave monitoring
+45F3,master/slave monitoring
+4637,"message (ParkConsumer, 0x?)"
+4638,"message (ParkConsumer, 0x?)"
+464A,throttle position control
+464B,throttle position control
+465A,"throttle actuator, plausibility"
+4660,supply voltage
+4661,supply voltage
+4670,supply voltage 1
+4671,supply voltage 1
+4680,supply voltage 2
+4681,supply voltage 2
+468A,"throttle position sensor, signal"
+468B,"throttle position sensor, signal"
+4690,supply voltage 3
+4691,supply voltage 3
+469D,"throttle position, plausibility"
+46A0,control unit internal 1
+46A1,control unit internal 1
+46A2,control unit internal 1
+46A3,control unit internal 1
+46AA,"throttle position, long-term drift"
+46B0,control unit internal 2
+46B1,control unit internal 2
+46B2,control unit internal 2
+46B3,control unit internal 2
+46BA,"throttle position, short-term drift"
+46C0,control unit internal 3
+46C1,control unit internal 3
+46D0,control unit internal 4
+46D1,control unit internal 4
+46D2,control unit internal 4
+46D3,control unit internal 4
+46FA,glow indicator
+46FB,glow indicator
+46FC,glow indicator
+46FD,glow indicator
+4703,control unit internal 7
+4711,control unit internal 8
+4712,control unit internal 8
+4713,control unit internal 8
+4715,dummy fault 1
+4716,dummy fault 1
+4717,dummy fault 1
+4718,dummy fault 1
+471A,"engine oil, critical oil mass"
+471B,"engine oil, critical oil mass"
+4723,control unit internal 9
+472B,"engine oil, critical oil viscosity"
+4730,quantity control valve current control
+4731,quantity control valve current control
+4732,quantity control valve current control
+4740,control unit internal 11
+4772,control unit internal 14
+4773,control unit internal 14
+4780,control unit internal 15
+4781,control unit internal 15
+4782,control unit internal 15
+4783,control unit internal 15
+4792,master/slave monitoring
+4793,master/slave monitoring
+47F7,"message (STAT_SITZBELEGUNG_GURT, 0x2FA)"
+47F8,"message (STAT_SITZBELEGUNG_GURT, 0x2FA)"
+4803,torque monitoring ACC
+4810,torque intervention ACC
+482A,energy saving mode active
+482B,energy saving mode active
+482C,energy saving mode active
+4830,intake air temperature sensor
+4831,intake air temperature sensor
+4832,intake air temperature sensor
+484A,"accelerator pedal module potentiometer, signal"
+4863,cruise control
+486D,control unit
+4870,misfire detection in several cylinders
+4880,misfire detection cylinder 1
+4890,misfire detection cylinder 2
+48A5,"message (VEH_MOD, 0x315)"
+48A6,"message (VEH_MOD, 0x315)"
+48A7,"message (VEH_MOD, 0x315)"
+48A8,"message (VEH_MOD, 0x315)"
+48F0,CAN bus A
+48F1,CAN bus A
+48F2,CAN bus A
+48F3,CAN bus A
+4900,torque intervention DSC (nv)
+4910,CAN bus B
+4911,CAN bus B
+4912,CAN bus B
+4913,CAN bus B
+4920,torque intervention gearbox (nv)
+4930,misfire detection cylinder 3
+4940,misfire detection cylinder 4
+4950,misfire detection cylinder 5
+4960,misfire detection cylinder 6
+4991,"message (STAT_KOMBI, 0x1B4)"
+4992,"message (STAT_KOMBI, 0x1B4)"
+4993,"message (STAT_KOMBI, 0x1B4)"
+49A2,"message (A_TEMP_RELATIVZEIT, 0x310)"
+49A3,"message (A_TEMP_RELATIVZEIT, 0x310)"
+49A7,"message (RQ_STG_EFAN, 0x?)"
+49A8,"message (RQ_STG_EFAN, 0x?)"
+49C5,"exhaust temperature sensor before turbine, signal"
+49C6,"exhaust temperature sensor before turbine, signal"
+49F2,"message (WHEEL_SPEED, 0xCE)"
+49F3,"message (WHEEL_SPEED, 0xCE)"
+4A02,wake-up line (BN 12h) or terminal 15 (BN 11h)
+4A03,wake-up line (BN 12h) or terminal 15 (BN 11h)
+4A05,alternator (Layer_BSD)
+4A06,alternator (Layer_BSD)
+4A07,alternator (Layer_BSD)
+4A08,alternator (Layer_BSD)
+4A10,bit-serial data interface BSD
+4A13,bit-serial data interface BSD
+4A15,alternator (Layer_GEN)
+4A16,alternator (Layer_GEN)
+4A17,alternator (Layer_GEN)
+4A18,alternator (Layer_GEN)
+4A25,intelligent battery sensor (Layer_DIBS1)
+4A26,intelligent battery sensor (Layer_DIBS1)
+4A27,intelligent battery sensor (Layer_DIBS1)
+4A28,intelligent battery sensor (Layer_DIBS1)
+4A30,"multifunction steering wheel, signal"
+4A31,"multifunction steering wheel, signal"
+4A32,"multifunction steering wheel, signal"
+4A33,"multifunction steering wheel, signal"
+4A35,intelligent battery sensor (Layer_DIBS2)
+4A36,intelligent battery sensor (Layer_DIBS2)
+4A37,intelligent battery sensor (Layer_DIBS2)
+4A38,intelligent battery sensor (Layer_DIBS2)
+4A40,immobiliser interface fault
+4A41,immobiliser interface fault
+4A42,immobiliser interface fault
+4A43,immobiliser interface fault
+4A45,intelligent battery sensor (Layer_DIBS3)
+4A46,intelligent battery sensor (Layer_DIBS3)
+4A47,intelligent battery sensor (Layer_DIBS3)
+4A48,intelligent battery sensor (Layer_DIBS3)
+4A50,immobiliser EEPROM rolling code storage faulty
+4A51,immobiliser EEPROM rolling code storage faulty
+4A55,power management battery (Layer_PMBATT)
+4A56,power management battery (Layer_PMBATT)
+4A57,power management battery (Layer_PMBATT)
+4A58,power management battery (Layer_PMBATT)
+4A60,immobiliser tampering
+4A61,immobiliser tampering
+4A62,immobiliser tampering
+4A63,immobiliser tampering
+4A65,power management vehicle electrics (Layer_PMBN)
+4A66,power management vehicle electrics (Layer_PMBN)
+4A67,power management vehicle electrics (Layer_PMBN)
+4A68,power management vehicle electrics (Layer_PMBN)
+4A70,map FMTC_trq2qBas_MAP incorrect
+4A7D,torque monitoring DCC
+4A8A,dummy fault (Layer_FltMngTst)
+4A8B,dummy fault (Layer_FltMngTst)
+4A8C,dummy fault (Layer_FltMngTst)
+4A8D,dummy fault (Layer_FltMngTst)
+4A97,"message (CBS_RESET_2, 0x580)"
+4A98,"message (CBS_RESET_2, 0x580)"
+4A9C,alternator
+4AA7,"message (STAT_ANHAENGER, 0x2E4)"
+4AA8,"message (STAT_ANHAENGER, 0x2E4)"
+4AB0,electric auxiliary heater
+4AB2,electric auxiliary heater
+4AB7,"message (UHRZEIT_DATUM, 0x2F8)"
+4AB8,"message (UHRZEIT_DATUM, 0x2F8)"
+4AC0,electric auxiliary heater 2 (nv)
+4AC2,electric auxiliary heater 2 (nv)
+4AD0,electric auxiliary heater 3 (nv)
+4AD2,electric auxiliary heater 3 (nv)
+4AE0,"E-box fan, control circuit"
+4AE1,"E-box fan, control circuit"
+4AE2,"E-box fan, control circuit"
+4AE3,"E-box fan, control circuit"
+4AF0,"control unit temperature sensor, signal"
+4AF1,"control unit temperature sensor, signal"
+4AFA,"brake booster vacuum sensor, signal"
+4AFB,"brake booster vacuum sensor, signal"
+4B00,control unit temperature
+4B2C,"message (BEDIENUNG_MSA, 0x195)"
+4B2D,"message (BEDIENUNG_MSA, 0x195)"
+4B35,oil quality sensor (Layer_QLT)
+4B36,oil quality sensor (Layer_QLT)
+4B37,oil quality sensor (Layer_QLT)
+4B38,oil quality sensor (Layer_QLT)
+4B3C,"message (RQ_MSA_FN, 0x5F8)"
+4B3D,"message (RQ_MSA_FN, 0x5F8)"
+4B80,"rail pressure plausibility, quantity controlled (nv)"
+4BA0,"intake air temperature sensor, signal"
+4BA1,"intake air temperature sensor, signal"
+4BB0,supply voltage air mass meter
+4BB1,supply voltage air mass meter
+4BB5,air mass meter
+4BB6,air mass meter
+4BB7,air mass meter
+4BBB,fuel level
+4BC0,air mass meter
+4BC1,air mass meter
+4BC2,air mass meter
+4BC5,intake air temperature sensor (reference signal for air mass meter)
+4BC6,intake air temperature sensor (reference signal for air mass meter)
+4BC7,intake air temperature sensor (reference signal for air mass meter)
+4BD2,torque request ARS
+4BE0,"message (GEARBX_DATA, 0xBA)"
+4BE1,"message (GEARBX_DATA, 0xBA)"
+4BE2,"message (GEARBX_DATA, 0xBA)"
+4BE3,"message (GEARBX_DATA, 0xBA)"
+4BE5,"message (GEARBX_DATA2, 0x1A2)"
+4BE6,"message (GEARBX_DATA2, 0x1A2)"
+4BE7,"message (GEARBX_DATA2, 0x1A2)"
+4BE8,"message (GEARBX_DATA2, 0x1A2)"
+4BF2,"message (HEAT_AC, 0x1B5)"
+4BF3,"message (HEAT_AC, 0x1B5)"
+4BF7,"message (MILEAGE_RANGE, 0x330)"
+4BF8,"message (MILEAGE_RANGE, 0x330)"
+4C00,"message (OP_CRCTLACC, 0x194)"
+4C01,"message (OP_CRCTLACC, 0x194)"
+4C02,"message (OP_CRCTLACC, 0x194)"
+4C03,"message (OP_CRCTLACC, 0x194)"
+4C12,"message (STAT_DSC, 0x19E)"
+4C13,"message (STAT_DSC, 0x19E)"
+4C15,"message (TERMINAL, 0x130)"
+4C16,"message (TERMINAL, 0x130)"
+4C17,"message (TERMINAL, 0x130)"
+4C18,"message (TERMINAL, 0x130)"
+4C20,"message (TORQUE_DSC, 0xB6)"
+4C21,"message (TORQUE_DSC, 0xB6)"
+4C22,"message (TORQUE_DSC, 0xB6)"
+4C23,"message (TORQUE_DSC, 0xB6)"
+4C27,"message (VELOCITY, 0x1A0)"
+4C28,"message (VELOCITY, 0x1A0)"
+4C4A,"additive system, status"
+4C5C,"message (REFUELING_VOLUME, 0x311)"
+4C5D,"message (REFUELING_VOLUME, 0x311)"
+4C6A,additive pump
+4C7A,LIN bus
+4C8A,LIN bus
+4C9A,additive tank level
+4DEA,maximum additive quantity
+4DF0,"message (TORQUE_GEARBX, 0xB5)"
+4DF1,"message (TORQUE_GEARBX, 0xB5)"
+4DF2,"message (TORQUE_GEARBX, 0xB5)"
+4DF3,"message (TORQUE_GEARBX, 0xB5)"
+4DFA,oil consumption
+5E5C,"DSC: Brake pad wear indicator, front, brake pad"
+9CCB,"FRM: Relay, power window, driver's door, faulty"
+A3AD,"Message (engine data, 0x1D0) faulty, receiver KOMBI, transmitter DME-DDE"
+A3AE,"Message (engine speed, 0x0AA) faulty, receiver KOMBI, transmitter DME-DDE"
+A3AF,"Message (nominal road speed value, 0x200) faulty, receiver KOMBI, transmitter DSC"
+A559,"KOMBI: power supply to instrument cluster Terminal 30g-f switched off or interrupted (low voltage or power management)"
+A560,"No message (display, switching note), receiver KOMBI, transmitter DME-DDE"
+A562,"No message (Automatic Start/Stop function), receiver KOMBI, transmitter DME-DDE"
+A872,JBE: Passenger-compartment sensor
+A8AC,"FRM: Left front parking/side marker light faulty"
+CD87,powertrain CAN bus
+CD8B,private CAN bus
+D365,"Message error DME / DDE, receiver DSC, transmitter DME-DDE"
+D366,"Message error DME / DDE, receiver DSC, transmitter DME-DDE"
+D367,"Message error DME / DDE, receiver DSC, transmitter DME-DDE"
+D515,"No message (DME-DDE), receiver EPS, transmitter DME-DDE"
+E717,"No message (engine data, 0x1D0), receiver IHKA/IHKS/IHS, transmitter DME-DDE"
+E71A,"No message (torque 3, 0xAA), receiver IHKA/IHKS/IHS, transmitter DME-DDE"
+E71B,"No message (heating current, engine, 0x1B6), receiver IHKA/IHKS/IHS, transmitter DME-DDE"
+E720,"No message (power management consumer/load control, 0x3B3), receiver IHKA/IHKS/IHS, transmitter DME-DDE"
+E72B,"No message (selector lever position power window regulator front passenger door), receiver integrated automatic heating / air conditioning system/IHKS/IHS, transmitter footwell module"
+E72C,"No message (selector lever position power window regulator driver's door), receiver integrated automatic heating / air conditioning system/IHKS/IHS, transmitter footwell module"
+E739,"No message (status of Automatic Start/Stop function), receiver IHKA/IHKS/IHS, transmitter DME-DDE"
+XYXY,XYXY unknown fault location

@@ -14,7 +14,7 @@ from serial.tools import list_ports
 
 from .dde_link import find_cable_port
 from .dialogs import DtcDescriptionDialog, IdentifyDialog, RenameDialog
-from .dtc import DtcRecord, describe_code, describe_status, load_notes, save_notes
+from .dtc import ModuleDtcs, describe_code, describe_status, load_notes, save_notes
 from .gauges import Gauge, best_columns, fill_grid
 from .graphs import GraphPanel, GraphSpec
 from .logger import CsvLogger, format_elapsed
@@ -63,6 +63,7 @@ COLUMNS = (
     ("verified", "Verified", 80),
 )
 DTC_COLUMNS = (
+    ("module", "Module", 70),
     ("code", "Code (raw)", 100),
     ("description", "Description", 280),
     ("status", "Status", 460),
@@ -93,7 +94,7 @@ class ReaderApp(tk.Tk):
         self.iconphoto(True, self._logo)
         self._settings = load_settings(SETTINGS_PATH)
         self._dtc_notes = load_notes(DTC_NOTES_PATH)
-        self._dtc_records: tuple[DtcRecord, ...] = ()
+        self._dtc_modules: tuple[ModuleDtcs, ...] = ()
         self.geometry(self._settings.geometry)
         self._variables: dict[int, Variable] = {v.address: v for v in load_variables(DEFAULT_PATH)}
         self._latest: dict[int, bytes] = {}
@@ -793,31 +794,33 @@ class ReaderApp(tk.Tk):
             self._status.set(f"Error: {event.text}")
             messagebox.showerror("DDE link", event.text, parent=self)
         elif event.kind == "dtcs":
-            self._show_dtcs(event.dtcs)
-        elif event.kind == "dtc_error":
-            self._show_dtcs(None, event.text)
+            self._show_dtcs(event.modules)
         elif event.kind == "closed":
             self._on_closed()
 
-    def _show_dtcs(self, records: tuple[DtcRecord, ...] | None, error: str = "") -> None:
+    def _show_dtcs(self, modules: tuple[ModuleDtcs, ...]) -> None:
         self._dtc_tree.delete(*self._dtc_tree.get_children())
-        self._dtc_records = () if error else tuple(records or ())
-        if error:
-            self._dtc_msg.set(f"Read failed: {error}")
-            return
-        for record in self._dtc_records:
-            status = f"{describe_status(record.status)} ({record.status:02X})"
-            description = describe_code(record.code, self._dtc_notes)
-            self._dtc_tree.insert("", "end", values=(record.code, description, status))
-        if self._dtc_records:
-            self._dtc_msg.set(f"{len(self._dtc_records)} stored DTC(s).")
-        else:
-            self._dtc_msg.set("No stored DTCs.")
+        self._dtc_modules = tuple(modules)
+        count = 0
+        failed = []
+        for module in self._dtc_modules:
+            if module.error:
+                failed.append(f"{module.name}: {module.error}")
+                continue
+            for record in module.records:
+                status = f"{describe_status(record.status)} ({record.status:02X})"
+                description = describe_code(record.code, self._dtc_notes)
+                self._dtc_tree.insert("", "end", values=(module.name, record.code, description, status))
+                count += 1
+        message = f"{count} stored DTC(s)." if count else "No stored DTCs."
+        if failed:
+            message += " Read failed: " + "; ".join(failed)
+        self._dtc_msg.set(message)
 
     def _lookup_selected(self) -> None:
         selection = self._dtc_tree.selection()
         if selection:
-            code = self._dtc_tree.item(selection[0], "values")[0]
+            code = self._dtc_tree.item(selection[0], "values")[1]
             self.clipboard_clear()
             self.clipboard_append(code)
             self._dtc_msg.set(f"Copied {code} to the clipboard. Paste it into the bmwfault.codes search box.")
@@ -828,7 +831,7 @@ class ReaderApp(tk.Tk):
         if not selection:
             self._dtc_msg.set("Select a DTC row first.")
             return
-        code = self._dtc_tree.item(selection[0], "values")[0]
+        code = self._dtc_tree.item(selection[0], "values")[1]
         dialog = DtcDescriptionDialog(self, code, self._dtc_notes.get(code, ""))
         self.wait_window(dialog)
         if dialog.result is not None:
@@ -837,7 +840,7 @@ class ReaderApp(tk.Tk):
     def _save_dtc_note(self, code: str, description: str) -> None:
         self._dtc_notes[code] = description
         save_notes(self._dtc_notes, DTC_NOTES_PATH)
-        self._show_dtcs(self._dtc_records)
+        self._show_dtcs(self._dtc_modules)
 
     def _on_value(self, address: int, raw: bytes) -> None:
         if not raw:

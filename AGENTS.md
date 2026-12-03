@@ -111,6 +111,12 @@
 - Every `file_editor` call (`str_replace`, `insert`, `create`, `view`, `undo_edit`) MUST include the `security_risk` field, e.g. `"security_risk": "LOW"` for a normal project-file edit. Omitting it makes the call fail. Check this before sending each edit.
 - When an edit fails, check the error and re-send it with the field. Do not assume the edit was applied: after a failed edit, grep for the names it should have added.
 
+## Testing by OS
+- `tests/test_launcher.py` is Linux-only (`.desktop` entry, POSIX file mode 0o755, `/` paths). It fails on Windows. Do not run it on Windows, and do not treat its failures there as regressions.
+- On Windows, run: `.venv\Scripts\python.exe -m pytest --ignore tests/test_launcher.py`.
+- On Linux, run the full suite: `.venv/bin/python -m pytest`.
+- All other tests are cross-platform. The Windows shortcut path in `launcher.py` has no test.
+
 ## Running
 - `./runLinux.sh` (Linux) and `runWindows.bat` (Windows) create `.venv` if missing, install requirements, and start the GUI (`main.py`).
 - Cross-platform: the cable port is found by `dde_link.find_cable_port()` (FTDI VID 0x0403, else a `ttyUSB` device). Keep Linux working when changing platform code. Do not hardcode `/dev/...` paths.

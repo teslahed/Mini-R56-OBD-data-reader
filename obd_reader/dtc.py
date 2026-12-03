@@ -4,11 +4,13 @@ import csv
 from dataclasses import dataclass
 from pathlib import Path
 
-from .dde_link import DdeLink
+from .dde_link import CableError, DdeLink, NegativeResponse
+from .kwp2000 import DDE_ADDRESS, START_COMMUNICATION
 
 READ_DTC_REQUEST = bytes([0x18, 0x02, 0xFF, 0xFF])
 POSITIVE_DTC_REPLY = 0x58
 RECORD_LENGTH = 3
+DTC_MODULES = ((DDE_ADDRESS, "DDE"), (0x29, "DSC (Dynamic Stability Control)"), (0x60, "KOMBI"), (0x40, "CAS (Car Access System)"), (0x72, "FRM"))
 SYMPTOMS = {
     0x0: "no matching symptom",
     0x1: "signal above threshold",
@@ -71,5 +73,30 @@ def parse_dtc_reply(data: bytes) -> list[DtcRecord]:
     ]
 
 
-def read_dtcs(link: DdeLink) -> list[DtcRecord]:
-    return parse_dtc_reply(link.request(READ_DTC_REQUEST))
+@dataclass(frozen=True)
+class ModuleDtcs:
+    name: str
+    address: int
+    records: tuple[DtcRecord, ...] = ()
+    error: str = ""
+
+
+def read_module_dtcs(link: DdeLink, address: int) -> list[DtcRecord]:
+    if address != DDE_ADDRESS:
+        try:
+            link.request(bytes([START_COMMUNICATION]), target=address)
+        except NegativeResponse:
+            pass
+    return parse_dtc_reply(link.request(READ_DTC_REQUEST, target=address))
+
+
+def read_all_dtcs(link: DdeLink) -> tuple[ModuleDtcs, ...]:
+    results = []
+    for address, name in DTC_MODULES:
+        try:
+            records = tuple(read_module_dtcs(link, address))
+        except (CableError, ValueError) as exc:
+            results.append(ModuleDtcs(name=name, address=address, error=str(exc)))
+        else:
+            results.append(ModuleDtcs(name=name, address=address, records=records))
+    return tuple(results)

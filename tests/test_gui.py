@@ -6,7 +6,7 @@ from tkinter import ttk
 import pytest
 
 from obd_reader import gui
-from obd_reader.dtc import DtcRecord
+from obd_reader.dtc import DtcRecord, ModuleDtcs
 from obd_reader.variables import Variable, save_variables
 
 VARIABLES = [
@@ -209,17 +209,18 @@ def test_max_file_size_entry_defaults_to_ten_mb_and_is_editable(app: gui.ReaderA
     assert str(app._max_mb_entry.cget("state")) == "normal"
 
 
-def test_dtc_tab_lists_codes_and_reports_empty_and_error(app):
+def test_dtc_tab_lists_codes_per_module_and_reports_empty_and_error(app):
     app._dtc_notes = {}
-    app._show_dtcs((DtcRecord(code="43DF", status=0x68), DtcRecord(code="012A", status=0x10)))
+    app._show_dtcs((
+        ModuleDtcs(name="DDE", address=0x12, records=(DtcRecord(code="43DF", status=0x68),)),
+        ModuleDtcs(name="DSC", address=0x29, records=(DtcRecord(code="012A", status=0x10),)),
+        ModuleDtcs(name="KOMBI", address=0x60, error="no response"),
+    ))
     rows = [app._dtc_tree.item(iid, "values") for iid in app._dtc_tree.get_children()]
-    assert rows[0] == ("43DF", "", "implausible signal, test conditions met, present now and stored, no warning lamp (68)")
-    assert rows[1] == ("012A", "", "no matching symptom, test conditions not yet met, never occurred, no warning lamp (10)")
-    assert app._dtc_msg.get() == "2 stored DTC(s)."
+    assert rows[0] == ("DDE", "43DF", "", "implausible signal, test conditions met, present now and stored, no warning lamp (68)")
+    assert rows[1] == ("DSC", "012A", "", "no matching symptom, test conditions not yet met, never occurred, no warning lamp (10)")
+    assert app._dtc_msg.get() == "2 stored DTC(s). Read failed: KOMBI: no response"
 
-    app._show_dtcs(())
+    app._show_dtcs((ModuleDtcs(name="DDE", address=0x12),))
     assert app._dtc_tree.get_children() == ()
     assert app._dtc_msg.get() == "No stored DTCs."
-
-    app._show_dtcs(None, "negative response to service 0x18: NRC 0x12")
-    assert app._dtc_msg.get() == "Read failed: negative response to service 0x18: NRC 0x12"
