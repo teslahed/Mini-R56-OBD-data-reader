@@ -58,7 +58,7 @@
 - `obd_reader/variables.py`: `Variable` model and `variables.csv` load/save. Empty `name` = unidentified.
 - `obd_reader/logger.py`: one CSV per session in `logs/`, one row per poll cycle, labelled headers.
 - `obd_reader/gui.py`, `dialogs.py`: Identified / Unidentified tabs, rename and identify dialogs.
-- `obd_reader/graphs.py`: Graphs tab. Select variables, then Combine/Separate sets the layout and Graph/Ungraph applies it. A combined graph holds any number of variables and units, each unit with its own fixed Y range (`unit_ranges`): each unit's scale labels sit above and below the plot, left-aligned in columns of `AXIS_COLUMN_W` (`_draw_y_axes`); the plot spans nearly the full width; the graph title is centred above (`_draw_title`). `combine_groups` puts the selection on one graph. Selecting alone does not create graphs; time-axis zoom.
+- `obd_reader/graphs.py`: Graphs tab. Select variables, then Combine all / Combine like / Separate apply the layout at once (`_apply_layout(mode)`), Ungraph removes them. Combine like groups by unit (`combine_like_groups`). A combined graph holds any number of variables and units, each unit with its own fixed Y range (`unit_ranges`): each unit's scale labels sit above and below the plot, left-aligned in columns of `AXIS_COLUMN_W` (`_draw_y_axes`); the plot spans nearly the full width; the graph title is centred above (`_draw_title`). `combine_groups` puts the selection on one graph. Selecting alone does not create graphs; time-axis zoom.
 - `variables.csv`: 330 ISTA BETRIEBSWTAB entries, all read-verified on the car. `poll=yes` for the 51 that changed during the repeat scan.
 
 ## Verified facts
@@ -89,7 +89,7 @@
 - Live ECU data: polling works on the car (330 variables defined, 51 polled)
 - Log playback and variable search: done, confirmed working by user. Search also has a "Polled only" filter, Escape to clear, and Enter/Down to move focus into the table.
 - Cable: /dev/ttyUSB0, verified with ECU
-- Graphs: select, then Combine/Separate + Graph/Ungraph (up to 2 units per graph, dual Y axes with fixed ranges per unit), time-axis zoom via +/- buttons and mouse wheel (5 s to All, decimal-minute labels from 1 min). Mouse-wheel zoom confirmed by user. Saved mixed-unit groups split on load.
+- Graphs: select, then Combine all / Combine like / Separate (apply at once) or Ungraph (up to 2 units per graph, dual Y axes with fixed ranges per unit), time-axis zoom via +/- buttons and mouse wheel (5 s to All, decimal-minute labels from 1 min). Mouse-wheel zoom confirmed by user. Saved mixed-unit groups split on load.
 - GUI (Tkinter), scope (read-only) and connection (BMW-FAST over K+DCAN, /dev/ttyUSB0) are settled.
 
 ## Live RPM (verified on hardware, engine idling)

@@ -28,7 +28,7 @@ WINDOW_SPANS: list[float | None] = [
 DEFAULT_WINDOW_S = 60.0
 MARGIN_LEFT, MARGIN_RIGHT = 6, 10
 MARGIN_TOP = TITLE_H + AXIS_ROW_H + 6
-MARGIN_BOTTOM = AXIS_ROW_H * 2 + 6
+MARGIN_BOTTOM = AXIS_ROW_H + 6
 AXIS_COLUMN_W = 64
 RANGE_BOX_PAD = 4
 RANGE_BOX_W = 44
@@ -60,6 +60,12 @@ def window_label(span: float | None) -> str:
     return f"{span / 60:g} min"
 
 
+def time_bounds(end: float, span: float | None) -> tuple[float, float]:
+    """Visible time window (low, high) in seconds for a graph ending at `end`."""
+    low = 0.0 if span is None else end - span
+    return low, end if end > low else low + 1.0
+
+
 def zoom_span(span: float | None, steps: int) -> float | None:
     """Move `steps` windows along WINDOW_SPANS: negative zooms in (shorter span), positive zooms out."""
     index = WINDOW_SPANS.index(span) if span in WINDOW_SPANS else WINDOW_SPANS.index(DEFAULT_WINDOW_S)
@@ -79,6 +85,14 @@ def separate_groups(groups: Groups, addresses: Sequence[int]) -> Groups:
 def combine_groups(groups: Groups, addresses: Sequence[int]) -> Groups:
     """Put the addresses on one graph, moving them off any graph they were on."""
     return _without(groups, addresses) + ([list(addresses)] if addresses else [])
+
+
+def combine_like_groups(groups: Groups, addresses: Sequence[int], units: dict[int, str]) -> Groups:
+    """One graph per unit: variables sharing a unit go together, each unit on its own graph."""
+    by_unit: dict[str, list[int]] = {}
+    for address in addresses:
+        by_unit.setdefault(units[address], []).append(address)
+    return _without(groups, addresses) + list(by_unit.values())
 
 
 def unit_ranges(specs: Sequence[GraphSpec]) -> dict[str, tuple[float, float]]:
@@ -203,8 +217,7 @@ class TimeGraph(tk.Canvas):
             self._draw_legend(left, top, right, traces)
             return
         _, end, span = self._data
-        x_low = 0.0 if span is None else end - span
-        x_high = end if end > x_low else x_low + 1.0
+        x_low, x_high = time_bounds(end, span)
         ranges = unit_ranges(resolve_specs(self._specs, self._data[0]))
 
         def to_x(time: float) -> float:
@@ -222,11 +235,6 @@ class TimeGraph(tk.Canvas):
                 self.create_oval(points[0] - 2, points[1] - 2, points[0] + 2, points[1] + 2, fill=color, outline="")
         self._draw_legend(left, top, right, traces)
         self._draw_y_axes(left, top, bottom, ranges, traces)
-        axis = ("TkDefaultFont", 7)
-        text = self._palette.text
-        time_y = bottom + 2 + AXIS_ROW_H
-        self.create_text(left, time_y, text=f"{x_low:.0f} s", anchor="nw", font=axis, fill=text)
-        self.create_text(right, time_y, text=f"{x_high:.0f} s", anchor="ne", font=axis, fill=text)
 
     def _draw_y_axes(self, left: float, top: float, bottom: float,
                      ranges: dict[str, tuple[float, float]],
@@ -301,8 +309,9 @@ class GraphPanel(ttk.Frame):
         self._list.pack(fill="y", expand=True)
         buttons = ttk.Frame(side)
         buttons.pack(fill="x", pady=(6, 0))
-        ttk.Button(buttons, text="Combine selected", command=lambda: self._apply_layout(True)).pack(side="left")
-        ttk.Button(buttons, text="Separate", command=lambda: self._apply_layout(False)).pack(side="left", padx=(6, 0))
+        ttk.Button(buttons, text="Combine all", command=lambda: self._apply_layout("all")).pack(side="left")
+        ttk.Button(buttons, text="Combine like", command=lambda: self._apply_layout("like")).pack(side="left", padx=(4, 0))
+        ttk.Button(buttons, text="Separate", command=lambda: self._apply_layout("separate")).pack(side="left", padx=(4, 0))
         actions = ttk.Frame(side)
         actions.pack(fill="x", pady=(4, 0))
         ttk.Button(actions, text="Ungraph", command=self._ungraph).pack(side="left")
@@ -318,6 +327,10 @@ class GraphPanel(ttk.Frame):
         self._window_box.bind("<<ComboboxSelected>>", lambda _event: self._window_changed())
         ttk.Button(bar, text="Zoom in (+)", command=lambda: self._zoom(-1)).pack(side="left", padx=(10, 0))
         ttk.Button(bar, text="Zoom out (−)", command=lambda: self._zoom(1)).pack(side="left", padx=(4, 0))
+        self._time_start = ttk.Label(bar, width=12)
+        self._time_start.pack(side="left", padx=(12, 0))
+        self._time_end = ttk.Label(bar, width=12)
+        self._time_end.pack(side="left", padx=(8, 0))
         self._grid = ttk.Frame(main)
         self._grid.pack(fill="both", expand=True)
 
@@ -376,6 +389,9 @@ class GraphPanel(ttk.Frame):
         self._rebuild()
 
     def draw(self, source: Callable[[int], Series | None], end: float) -> None:
+        low, high = time_bounds(end, self._window_s)
+        self._time_start.configure(text=f"Start: {low:.0f} s")
+        self._time_end.configure(text=f"End: {high:.0f} s")
         for graph in self._graphs:
             graph.show(source, end, self._window_s)
 
@@ -390,12 +406,15 @@ class GraphPanel(ttk.Frame):
     def _chosen(self) -> list[int]:
         return [self._order[i] for i in self._list.curselection()]
 
-    def _apply_layout(self, combine: bool) -> None:
+    def _apply_layout(self, mode: str) -> None:
+        """mode: "all" (one graph), "like" (one graph per unit) or "separate" (one graph per variable)."""
         chosen = self._chosen()
         if not chosen:
             return
-        if combine:
+        if mode == "all":
             self._groups = combine_groups(self._groups, chosen)
+        elif mode == "like":
+            self._groups = combine_like_groups(self._groups, chosen, {a: self._specs[a].unit for a in chosen})
         else:
             self._groups = separate_groups(self._groups, chosen)
         self._regroup()

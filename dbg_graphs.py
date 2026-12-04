@@ -8,7 +8,7 @@ gui.SETTINGS_PATH = tmp / "settings.json"
 app = gui.ReaderApp()
 app.update()
 app._graphs._list.selection_set(0, tk.END)
-app._graphs._apply_layout(False)
+app._graphs._apply_layout("separate")
 app.update()
 print("panel._on_edit =", app._graphs._on_edit)
 for g in app._graphs._graphs:

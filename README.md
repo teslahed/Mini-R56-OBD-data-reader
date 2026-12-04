@@ -61,11 +61,11 @@ One animated gauge per polled variable. The scale comes from `gauge_min` and `ga
 
 ### Graphs
 
-Select variables in the list on the left, then choose a layout and press a button:
+Select variables in the list on the left, then press one of the layout buttons. Each applies at once, and a variable already on a graph is moved to the new one:
 
-- **Combine selected** sets the next **Graph** press to put the selected variables on one shared graph.
-- **Separate** sets it to give each selected variable its own graph (the default).
-- **Graph** creates the graph(s) for the selection using the chosen layout. A variable already on a graph is moved to the new one.
+- **Combine all** puts all selected variables on one graph.
+- **Combine like** puts variables with the same unit on one graph, and each different unit on its own graph.
+- **Separate** gives each selected variable its own graph.
 - **Ungraph** removes the selected variables from their graphs.
 - **Combine rule:** a graph holds any number of variables, of any units. Each unit is drawn against its own fixed Y range: each unit's Y scale is written above (high value) and below (low value) the plot, left-aligned, one column per unit (labels take the trace colour when there is more than one unit). The graph number is centred above the plot.
 
@@ -74,6 +74,8 @@ Select variables in the list on the left, then choose a layout and press a butto
 - the **Time axis** dropdown,
 - the **Zoom in (+)** and **Zoom out (−)** buttons beside it,
 - the mouse wheel over any graph.
+
+The start and end times of the visible window are shown once, in the time bar, since all graphs share the same time axis.
 
 The windows are:
 
