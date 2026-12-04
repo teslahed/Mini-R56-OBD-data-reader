@@ -225,3 +225,15 @@ def test_dtc_tab_lists_codes_per_module_and_reports_empty_and_error(app):
     app._show_dtcs((ModuleDtcs(name="DDE", address=0x12),))
     assert app._dtc_tree.get_children() == ()
     assert app._dtc_msg.get() == "No stored DTCs."
+
+
+def test_gauge_without_explicit_range_fits_recording_during_playback(app: gui.ReaderApp, session_log: Path):
+    assert app._gauge_range(RPM.address) == (0.0, 100.0)
+    app._load_playback(session_log)
+    lo, hi = app._gauge_range(RPM.address)
+    assert lo < 10 and hi > 70
+    assert lo > 0 and hi < 100
+    gauge = app._gauges[RPM.address]
+    assert (gauge._lo, gauge._hi) == (lo, hi)
+    app._close_playback()
+    assert app._gauge_range(RPM.address) == (0.0, 100.0)

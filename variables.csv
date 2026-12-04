@@ -21,7 +21,7 @@ address,length,name,label,unit,scale,bias,decimals,gauge_min,gauge_max,poll,veri
 0x007b,2,AirCtl_rEGR,,%,0.003052,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x007c,2,AirCtl_rTVA,,%,0.003052,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x0080,2,AFSCD_dmAirPerTime,Air mass flow,Kg/h,0.048829,-1599.971484,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
-0x0081,2,AFSCD_mAirPerCyl,Air mass per cylinder stroke,mg/Hub,0.048829,-1599.971484,1,-200,600,yes,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x0081,2,AFSCD_mAirPerCyl,Air mass per cylinder stroke,mg/Hub,0.048829,-1599.971484,1,-200,800,yes,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x0082,2,CoEng_stEng,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x0083,2,AFSCD_rAir,,%,0.010000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x0084,2,CoDT_trqDTInDes,Desired drivetrain torque,Nm,0.114445,-2500.059225,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
@@ -33,7 +33,7 @@ address,length,name,label,unit,scale,bias,decimals,gauge_min,gauge_max,poll,veri
 0x008a,2,APPCD_uRawAPP2,,V,0.000611,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x008b,2,APSCD_pVal,,hPa,0.125002,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x008c,2,APSCD_uRaw,,mV,0.610958,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
-0x008d,2,AirCtl_mDesVal,Desired air mass,mg/Hub,0.048829,-1599.971484,1,-200,600,yes,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x008d,2,AirCtl_mDesVal,Desired air mass,mg/Hub,0.048829,-1599.971484,1,-200,800,yes,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x008e,2,AltCD_rAltLoad,,%,0.097659,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x008f,2,BPACD_rOut,Boost actuator output,%,0.010000,0.000000,1,0,100,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x0090,2,CoDT_trqGbx,Torque to gearbox,Nm,0.114445,-2500.059225,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
@@ -63,7 +63,7 @@ address,length,name,label,unit,scale,bias,decimals,gauge_min,gauge_max,poll,veri
 0x00b2,2,Tn_abstell,,,240.941155,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x00b3,2,U_gen,,V,0.100000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x00b4,2,HWEMon_numEEPBlockfailed,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
-0x00b5,2,InjCtl_qCurr,Injected fuel quantity (actual),mg/cyc,0.003052,-99.998993,1,,,yes,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x00b5,2,InjCtl_qCurr,Injected fuel quantity (actual),mg/cyc,0.003052,-99.998993,1,0,70,no,yes,yes
 0x00b6,2,InjCtl_qSetUnBal,,mg/cyc,0.003052,-99.998993,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x00b7,2,LIGov_nSetpoint,,rpm,0.125002,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x00b8,2,LIGov_trq,,Nm,0.114445,-2500.059225,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
@@ -99,7 +99,7 @@ address,length,name,label,unit,scale,bias,decimals,gauge_min,gauge_max,poll,veri
 0x00ec,2,OvRMon_tiTDCAvrg,,us,0.152594,-5000.041963,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x00ed,2,OvRMon_tiOvRMonActive_mp,,ms,10.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x00ee,2,CoEng_trqInrSet,Torque setpoint,Nm,0.114445,-2500.059225,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
-0x00ef,2,InjCtl_qSet,Injected fuel quantity (target),mg/cyc,0.003052,-99.998993,1,,,yes,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x00ef,2,InjCtl_qSet,Injected fuel quantity (target),mg/cyc,0.003052,-99.998993,1,0,70,no,yes,yes
 0x00f0,2,Absch_korr,,,0.004579,-100.022880,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x00f1,2,D_soc,,,0.004578,-100.004574,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x00f2,2,I_batt,,A,0.015259,-200.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car

@@ -1,13 +1,14 @@
 import tkinter as tk
 
 from obd_reader import graphs
-from obd_reader.graphs import GraphPanel, GraphSpec, combine_groups, same_unit, separate_groups, sync_groups
+from obd_reader.graphs import GraphPanel, GraphSpec, combine_groups, same_unit, separate_groups
 from obd_reader.series import Series
 
 RPM = GraphSpec(0x000C, "Engine RPM", "rpm", 0, 0.0, 6000.0)
 TORQUE = GraphSpec(0x0004, "Engine torque", "%", 1, 0.0, 100.0)
 TEMP = GraphSpec(0x0005, "Coolant", "deg C", 0, -40.0, 120.0)
 RPM_2 = GraphSpec(0x000D, "Idle RPM", "rpm", 0, 0.0, 1000.0)
+INTAKE = GraphSpec(0x0006, "Intake temp", "deg C", 0, -40.0, 120.0)
 
 
 def test_fixed_axis_uses_variable_range_regardless_of_data():
@@ -115,18 +116,6 @@ def test_split_mixed_units_keeps_hidden_addresses():
         [RPM.address, 0x9999], [TORQUE.address]]
 
 
-def test_sync_gives_new_selections_their_own_graph():
-    assert sync_groups([], [1, 2]) == [[1], [2]]
-
-
-def test_sync_keeps_combined_group_and_drops_deselected_members():
-    assert sync_groups([[1, 2, 3]], [1, 3]) == [[1, 3]]
-
-
-def test_sync_removes_group_when_all_members_deselected():
-    assert sync_groups([[1, 2], [3]], [3]) == [[3]]
-
-
 def test_combine_merges_addresses_into_one_group():
     assert combine_groups([[1], [2], [3]], [1, 2]) == [[3], [1, 2]]
 
@@ -139,29 +128,91 @@ def test_separate_splits_members_back_into_own_graphs():
     assert separate_groups([[1, 2, 3]], [1, 2]) == [[3], [1], [2]]
 
 
-def test_panel_default_is_one_graph_per_variable_and_combine_merges_them():
+def test_selecting_variables_does_not_create_graphs_until_graph_is_pressed():
     root = tk.Tk()
     try:
         panel = GraphPanel(root, on_change=lambda: None, groups=[], window_s=60.0)
         panel.set_variables([RPM, RPM_2, TEMP])
         panel._list.selection_set(0)
         panel._list.selection_set(1)
-        panel._selection_changed()
+        assert panel.groups == []
+        assert panel._graphs == []
+    finally:
+        root.destroy()
+
+
+def test_graph_separate_puts_each_selected_variable_on_its_own_graph():
+    root = tk.Tk()
+    try:
+        panel = GraphPanel(root, on_change=lambda: None, groups=[], window_s=60.0)
+        panel.set_variables([RPM, RPM_2, TEMP])
+        panel._list.selection_set(0)
+        panel._list.selection_set(1)
+        panel._graph()
         assert panel.groups == [[RPM.address], [RPM_2.address]]
         assert len(panel._graphs) == 2
+    finally:
+        root.destroy()
 
-        panel._combine()
+
+def test_graph_combine_puts_selected_same_unit_variables_on_one_graph():
+    root = tk.Tk()
+    try:
+        panel = GraphPanel(root, on_change=lambda: None, groups=[], window_s=60.0)
+        panel.set_variables([RPM, RPM_2, TEMP])
+        panel._set_mode(True)
+        panel._list.selection_set(0)
+        panel._list.selection_set(1)
+        panel._graph()
         assert panel.groups == [[RPM.address, RPM_2.address]]
         assert [spec.address for spec in panel._built[0]] == [RPM.address, RPM_2.address]
         assert len(panel._graphs) == 1
+    finally:
+        root.destroy()
 
-        series = Series()
-        series.append(0.0, 10.0)
-        series.append(1.0, 20.0)
-        panel.draw(lambda address: series, 1.0)
 
-        panel._separate()
-        assert panel.groups == [[RPM.address], [RPM_2.address]]
+def test_two_combined_graphs_can_coexist_with_different_variable_sets():
+    root = tk.Tk()
+    try:
+        panel = GraphPanel(root, on_change=lambda: None, groups=[], window_s=60.0)
+        panel.set_variables([RPM, RPM_2, TEMP, INTAKE])
+        panel._set_mode(True)
+        panel._list.selection_set(0)
+        panel._list.selection_set(1)
+        panel._graph()
+        panel._list.selection_clear(0, tk.END)
+        panel._list.selection_set(2)
+        panel._list.selection_set(3)
+        panel._graph()
+        assert panel.groups == [[RPM.address, RPM_2.address], [TEMP.address, INTAKE.address]]
+    finally:
+        root.destroy()
+
+
+def test_regraphing_moves_a_variable_onto_the_new_graph():
+    root = tk.Tk()
+    try:
+        panel = GraphPanel(root, on_change=lambda: None, groups=[[RPM.address], [RPM_2.address]], window_s=60.0)
+        panel.set_variables([RPM, RPM_2, TEMP])
+        panel._set_mode(True)
+        panel._list.selection_set(0)
+        panel._list.selection_set(1)
+        panel._graph()
+        assert panel.groups == [[RPM.address, RPM_2.address]]
+    finally:
+        root.destroy()
+
+
+def test_ungraph_removes_selected_variables_from_their_graph():
+    root = tk.Tk()
+    try:
+        panel = GraphPanel(root, on_change=lambda: None, groups=[[RPM.address, RPM_2.address], [TEMP.address]],
+                           window_s=60.0)
+        panel.set_variables([RPM, RPM_2, TEMP])
+        panel._list.selection_clear(0, tk.END)
+        panel._list.selection_set(0)
+        panel._ungraph()
+        assert panel.groups == [[RPM_2.address], [TEMP.address]]
         assert len(panel._graphs) == 2
     finally:
         root.destroy()
@@ -174,11 +225,11 @@ def test_panel_refuses_to_combine_mixed_units(monkeypatch):
     try:
         panel = GraphPanel(root, on_change=lambda: None, groups=[], window_s=60.0)
         panel.set_variables([RPM, TEMP])
+        panel._set_mode(True)
         panel._list.selection_set(0)
         panel._list.selection_set(1)
-        panel._selection_changed()
-        panel._combine()
-        assert panel.groups == [[RPM.address], [TEMP.address]]
+        panel._graph()
+        assert panel.groups == []
         assert len(messages) == 1
     finally:
         root.destroy()
@@ -192,5 +243,28 @@ def test_panel_restores_saved_groups_on_startup():
         assert len(panel._graphs) == 1
         assert [spec.address for spec in panel._built[0]] == [RPM.address, RPM_2.address]
         assert panel._list.curselection() == (0, 1)
+    finally:
+        root.destroy()
+
+
+def test_list_marks_show_which_variables_are_graphed():
+    root = tk.Tk()
+    try:
+        panel = GraphPanel(root, on_change=lambda: None, groups=[[RPM.address]], window_s=60.0)
+        panel.set_variables([RPM, RPM_2, TEMP])
+        labels = list(panel._list.get(0, tk.END))
+        assert labels[0].startswith(graphs.GRAPHED_MARK)
+        assert labels[1].startswith(graphs.UNGRAPHED_MARK)
+        assert labels[2].startswith(graphs.UNGRAPHED_MARK)
+        panel._list.selection_clear(0, tk.END)
+        panel._list.selection_set(1)
+        panel._graph()
+        labels = list(panel._list.get(0, tk.END))
+        assert all(label.startswith(graphs.GRAPHED_MARK) for label in labels[:2])
+        assert labels[2].startswith(graphs.UNGRAPHED_MARK)
+        assert list(panel._list.curselection()) == [1]
+        panel._ungraph()
+        labels = list(panel._list.get(0, tk.END))
+        assert labels[1].startswith(graphs.UNGRAPHED_MARK)
     finally:
         root.destroy()

@@ -7,6 +7,15 @@ from tkinter import messagebox, ttk
 from .variables import Variable, parse_range
 
 
+def _grab_once_mapped(window: tk.Toplevel) -> None:
+    """Take the modal grab when the window is shown; grab_set fails on an unmapped window."""
+    def grab(event: tk.Event) -> None:
+        if event.widget is window:
+            window.unbind("<Map>")
+            window.grab_set()
+    window.bind("<Map>", grab, add="+")
+
+
 class _FormDialog(tk.Toplevel):
     fields: tuple[tuple[str, str], ...] = ()
     save_label: str = "Save"
@@ -32,7 +41,7 @@ class _FormDialog(tk.Toplevel):
         ttk.Button(buttons, text=self.save_label, command=self._on_save).pack(side="right")
         self.bind("<Return>", lambda _e: self._on_save())
         self.bind("<Escape>", lambda _e: self.destroy())
-        self.grab_set()
+        _grab_once_mapped(self)
         self._entries[self.fields[0][0]].focus_set()
 
     def _on_save(self) -> None:
@@ -85,7 +94,7 @@ class SessionNotesDialog(tk.Toplevel):
         ttk.Button(buttons, text="Skip", command=self.destroy).pack(side="right", padx=(6, 0))
         ttk.Button(buttons, text="Save notes", command=self._on_save).pack(side="right")
         self.bind("<Escape>", lambda _e: self.destroy())
-        self.grab_set()
+        _grab_once_mapped(self)
         self._text.focus_set()
 
     def _on_save(self) -> None:

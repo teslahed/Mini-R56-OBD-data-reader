@@ -60,10 +60,12 @@ One animated gauge per polled variable. The scale comes from `gauge_min` and `ga
 
 ### Graphs
 
-Each selected variable gets its own graph by default. The variable list on the left is the selection.
+Select variables in the list on the left, then choose a layout and press a button:
 
-- **Combine selected** draws the selected variables on one shared graph.
-- **Separate** moves the selected variables back onto their own graphs.
+- **Combine selected** sets the next **Graph** press to put the selected variables on one shared graph.
+- **Separate** sets it to give each selected variable its own graph (the default).
+- **Graph** creates the graph(s) for the selection using the chosen layout. A variable already on a graph is moved to the new one.
+- **Ungraph** removes the selected variables from their graphs.
 - **Combine rule:** only variables with the same unit can share a graph. If the selection mixes units (for example RPM and %), the app shows a message and leaves the graphs unchanged.
 - Saved groups that mix units, from earlier sessions, are split into one graph per unit when the app loads.
 

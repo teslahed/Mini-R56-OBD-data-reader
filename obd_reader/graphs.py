@@ -15,6 +15,8 @@ GRAPH_COLUMNS = 2
 GRAPH_W = 340
 GRAPH_H = 170
 LIST_WIDTH = 34
+GRAPHED_MARK = "●"
+UNGRAPHED_MARK = "○"
 PALETTE = ["#1f5fbf", "#d03020", "#2e8b57", "#8a2be2", "#b8860b", "#008b8b"]
 LEGEND_TOP = 4
 LEGEND_ROW = 13
@@ -64,14 +66,6 @@ def _without(groups: Groups, addresses: Sequence[int]) -> Groups:
     picked = set(addresses)
     kept = [[a for a in group if a not in picked] for group in groups]
     return [group for group in kept if group]
-
-
-def sync_groups(groups: Groups, selected: Sequence[int]) -> Groups:
-    """Drop unselected variables, keep existing combinations, give new selections their own graph."""
-    chosen = set(selected)
-    kept = [group for group in ([a for a in g if a in chosen] for g in groups) if group]
-    grouped = {a for group in kept for a in group}
-    return kept + [[a] for a in selected if a not in grouped]
 
 
 def combine_groups(groups: Groups, addresses: Sequence[int]) -> Groups:
@@ -276,20 +270,27 @@ class GraphPanel(ttk.Frame):
         self._order: list[int] = []
         self._built: list[list[GraphSpec]] = []
         self._graphs: list[TimeGraph] = []
+        self._combine_next = False
         self._build_controls()
 
     def _build_controls(self) -> None:
         side = ttk.Frame(self)
         side.pack(side="left", fill="y", padx=(0, 8))
-        ttk.Label(side, text="Variables (select to graph):").pack(anchor="w")
+        ttk.Label(side, text="Variables:").pack(anchor="w")
         self._list = tk.Listbox(side, selectmode="multiple", exportselection=False, width=LIST_WIDTH,
                                 bg=self._palette.canvas, fg=self._palette.text)
         self._list.pack(fill="y", expand=True)
-        self._list.bind("<<ListboxSelect>>", lambda _event: self._selection_changed())
         buttons = ttk.Frame(side)
         buttons.pack(fill="x", pady=(6, 0))
-        ttk.Button(buttons, text="Combine selected", command=self._combine).pack(side="left")
-        ttk.Button(buttons, text="Separate", command=self._separate).pack(side="left", padx=(6, 0))
+        ttk.Button(buttons, text="Combine selected", command=lambda: self._set_mode(True)).pack(side="left")
+        ttk.Button(buttons, text="Separate", command=lambda: self._set_mode(False)).pack(side="left", padx=(6, 0))
+        self._mode_label = ttk.Label(side)
+        self._mode_label.pack(anchor="w", pady=(4, 0))
+        self._set_mode(False)
+        actions = ttk.Frame(side)
+        actions.pack(fill="x", pady=(4, 0))
+        ttk.Button(actions, text="Graph", command=self._graph).pack(side="left")
+        ttk.Button(actions, text="Ungraph", command=self._ungraph).pack(side="left", padx=(6, 0))
         main = ttk.Frame(self)
         main.pack(side="left", fill="both", expand=True)
         bar = ttk.Frame(main)
@@ -326,10 +327,24 @@ class GraphPanel(ttk.Frame):
         self._list.delete(0, tk.END)
         grouped = {a for group in self._groups for a in group}
         for spec in specs:
-            self._list.insert(tk.END, f"{spec.title} (0x{spec.address:04X})")
+            self._list.insert(tk.END, self._list_label(spec, spec.address in grouped))
             if spec.address in grouped:
                 self._list.selection_set(self._list.size() - 1)
         self._rebuild()
+
+    @staticmethod
+    def _list_label(spec: GraphSpec, graphed: bool) -> str:
+        mark = GRAPHED_MARK if graphed else UNGRAPHED_MARK
+        return f"{mark} {spec.title} (0x{spec.address:04X})"
+
+    def _refresh_list_marks(self) -> None:
+        grouped = {a for group in self._groups for a in group}
+        selected = self._list.curselection()
+        self._list.delete(0, tk.END)
+        for address in self._order:
+            self._list.insert(tk.END, self._list_label(self._specs[address], address in grouped))
+        for index in selected:
+            self._list.selection_set(index)
 
     def set_range(self, address: int, spec: GraphSpec) -> None:
         """Replace one variable's spec (e.g. after a range edit) and redraw its graph."""
@@ -343,25 +358,28 @@ class GraphPanel(ttk.Frame):
     def _chosen(self) -> list[int]:
         return [self._order[i] for i in self._list.curselection()]
 
-    def _selection_changed(self) -> None:
-        grouped = [a for group in self._groups for a in group]
-        hidden = [a for a in grouped if a not in self._specs]
-        self._groups = sync_groups(self._groups, hidden + self._chosen())
-        self._regroup()
+    def _set_mode(self, combine: bool) -> None:
+        self._combine_next = combine
+        self._mode_label.configure(text="Next Graph: " + ("combined" if combine else "separate"))
 
-    def _combine(self) -> None:
+    def _graph(self) -> None:
         chosen = self._chosen()
-        if not same_unit([self._specs[a] for a in chosen]):
+        if not chosen:
+            return
+        combine = self._combine_next and len(chosen) > 1
+        if combine and not same_unit([self._specs[a] for a in chosen]):
             messagebox.showinfo("Combine", "Only variables with the same unit can share a graph.", parent=self)
             return
-        self._groups = combine_groups(self._groups, chosen)
+        layout = combine_groups if combine else separate_groups
+        self._groups = layout(self._groups, chosen)
         self._regroup()
 
-    def _separate(self) -> None:
-        self._groups = separate_groups(self._groups, self._chosen())
+    def _ungraph(self) -> None:
+        self._groups = _without(self._groups, self._chosen())
         self._regroup()
 
     def _regroup(self) -> None:
+        self._refresh_list_marks()
         self._rebuild()
         self._on_change()
 

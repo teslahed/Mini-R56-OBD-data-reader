@@ -16,7 +16,7 @@ from .dde_link import find_cable_port
 from .dialogs import DtcDescriptionDialog, IdentifyDialog, RangeDialog, RenameDialog, SessionNotesDialog
 from .dtc import ModuleDtcs, describe_code, describe_status, load_notes, save_notes
 from .gauges import Gauge, best_columns, fill_grid
-from .graphs import GraphPanel, GraphSpec
+from .graphs import GraphPanel, GraphSpec, resolve_specs
 from .logger import CsvLogger, format_elapsed
 from .playback import Playback, load_recording
 from .reader import Poller, ReadEvent
@@ -446,7 +446,7 @@ class ReaderApp(tk.Tk):
         self._gauges.clear()
         for address in addresses:
             var = self._variables[address]
-            lo, hi = scale_range(var)
+            lo, hi = self._gauge_range(address)
             gauge = Gauge(self._gauge_frame, var.display_name or var.address_label, var.unit, lo, hi, var.decimals,
                           self._palette, on_edit=lambda a=address: self._edit_gauge_range(a))
             self._gauges[address] = gauge
@@ -465,6 +465,14 @@ class ReaderApp(tk.Tk):
                 gauge.grid(row=index // columns, column=index % columns, padx=6, pady=6, sticky="nsew")
         self._gauge_frame.update_idletasks()
         self._fit_gauge_frame()
+
+    def _gauge_range(self, address: int) -> tuple[float, float]:
+        """Explicit range from variables.csv; with none set, the recording's span during playback."""
+        var = self._variables[address]
+        if var.gauge_min is None and var.gauge_max is None and self._playback is not None:
+            spec = resolve_specs([self._graph_spec(address)], self._playback.series)[0]
+            return spec.y_min, spec.y_max
+        return scale_range(var)
 
     def _graph_spec(self, address: int) -> GraphSpec:
         var = self._variables[address]
@@ -645,7 +653,7 @@ class ReaderApp(tk.Tk):
         self._variables[address] = dataclasses.replace(self._variables[address], gauge_min=lo, gauge_max=hi)
         self._save()
         if address in self._gauges:
-            self._gauges[address].set_range(*scale_range(self._variables[address]))
+            self._gauges[address].set_range(*self._gauge_range(address))
         self._graphs.set_range(address, self._graph_spec(address))
 
     def _apply_watch(self) -> None:

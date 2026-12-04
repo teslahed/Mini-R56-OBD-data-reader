@@ -58,7 +58,7 @@
 - `obd_reader/variables.py`: `Variable` model and `variables.csv` load/save. Empty `name` = unidentified.
 - `obd_reader/logger.py`: one CSV per session in `logs/`, one row per poll cycle, labelled headers.
 - `obd_reader/gui.py`, `dialogs.py`: Identified / Unidentified tabs, rename and identify dialogs.
-- `obd_reader/graphs.py`: Graphs tab. One graph per variable; Combine/Separate (same unit only); time-axis zoom; `split_mixed_units()` splits saved mixed-unit groups on load.
+- `obd_reader/graphs.py`: Graphs tab. Select variables, then Combine/Separate sets the layout and Graph/Ungraph applies it (same unit only); selecting alone does not create graphs; time-axis zoom; `split_mixed_units()` splits saved mixed-unit groups on load.
 - `variables.csv`: 330 ISTA BETRIEBSWTAB entries, all read-verified on the car. `poll=yes` for the 51 that changed during the repeat scan.
 
 ## Verified facts
@@ -89,7 +89,7 @@
 - Live ECU data: polling works on the car (330 variables defined, 51 polled)
 - Log playback and variable search: done, confirmed working by user. Search also has a "Polled only" filter, Escape to clear, and Enter/Down to move focus into the table.
 - Cable: /dev/ttyUSB0, verified with ECU
-- Graphs: Combine/Separate (same unit only), time-axis zoom via +/- buttons and mouse wheel (5 s to All, decimal-minute labels from 1 min). Mouse-wheel zoom confirmed by user. Saved mixed-unit groups split on load.
+- Graphs: select, then Combine/Separate + Graph/Ungraph (same unit only), time-axis zoom via +/- buttons and mouse wheel (5 s to All, decimal-minute labels from 1 min). Mouse-wheel zoom confirmed by user. Saved mixed-unit groups split on load.
 - GUI (Tkinter), scope (read-only) and connection (BMW-FAST over K+DCAN, /dev/ttyUSB0) are settled.
 
 ## Live RPM (verified on hardware, engine idling)
@@ -134,3 +134,6 @@
 - `obd_reader/playback.py`: pure module. `load_recording(path)` reads a session CSV from `logs/` (needs "Elapsed [s]" as column 2; every value column header must contain its `0x....` address). `Playback` holds position, speed, play state; `advance(wall_seconds)` moves time; `text`/`numeric` return the row at the current position.
 - GUI: "Open log..." loads a CSV (refused with a message while connected), Play/Pause, "Close log", and a speed slider (x0.25 to x4, default x1). While a log is open, gauges and the variables table show playback values. Connecting is blocked until the log is closed.
 - Tests: `tests/test_playback.py` (real temp CSV files, no mocks).
+
+## Tooling rules
+- Every `file_editor` call (view, str_replace, insert, create, undo_edit) must include the `security_risk` field (e.g. LOW for view, MEDIUM for edits). Calls without it fail validation with "Failed to provide security_risk field", and the edit is not applied. Check that an edit landed (grep or git diff) before reporting it done.
