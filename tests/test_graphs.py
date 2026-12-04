@@ -23,6 +23,44 @@ def test_fixed_axis_widens_a_degenerate_range():
     assert graphs.fixed_axis([flat]) == (5.0, 6.0)
 
 
+AUTO_RPM = GraphSpec(0x000C, "Engine RPM", "rpm", 0, None, None)
+
+
+def _source_with(address: int, values: list[float]) -> callable:
+    series = Series()
+    for index, value in enumerate(values):
+        series.append(float(index), value)
+    return lambda a: series if a == address else None
+
+
+def test_resolve_specs_scales_auto_range_to_data():
+    resolved = graphs.resolve_specs([AUTO_RPM], _source_with(0x000C, [740.0, 2651.0]))
+    low, high = graphs.fixed_axis(resolved)
+    assert low < 740.0 and high > 2651.0
+
+
+def test_resolve_specs_keeps_explicit_range():
+    resolved = graphs.resolve_specs([RPM], _source_with(0x000C, [740.0, 2651.0]))
+    assert graphs.fixed_axis(resolved) == (0.0, 6000.0)
+
+
+def test_resolve_specs_uses_fallback_without_data():
+    resolved = graphs.resolve_specs([AUTO_RPM], lambda a: None)
+    assert graphs.fixed_axis(resolved) == (0.0, 100.0)
+
+
+def test_resolve_specs_widens_flat_data():
+    resolved = graphs.resolve_specs([AUTO_RPM], _source_with(0x000C, [760.0, 760.0]))
+    low, high = graphs.fixed_axis(resolved)
+    assert high > low
+
+
+def test_resolve_specs_covers_negative_values():
+    resolved = graphs.resolve_specs([AUTO_RPM], _source_with(0x000C, [-358.9, 2102.6]))
+    low, high = graphs.fixed_axis(resolved)
+    assert low < -358.9 and high > 2102.6
+
+
 def test_zoom_uses_5s_steps_up_to_1_min_then_30s_steps():
     assert graphs.zoom_span(60.0, -1) == 55.0
     assert graphs.zoom_span(5.0, -1) == 5.0

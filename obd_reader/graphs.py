@@ -3,7 +3,7 @@ combining variables puts them on one shared graph."""
 
 import tkinter as tk
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from tkinter import messagebox, ttk
 
 from .gauges import fill_grid
@@ -34,8 +34,8 @@ class GraphSpec:
     title: str
     unit: str
     decimals: int
-    y_min: float
-    y_max: float
+    y_min: float | None
+    y_max: float | None
 
     @property
     def label(self) -> str:
@@ -89,6 +89,30 @@ def fixed_axis(specs: Sequence[GraphSpec]) -> tuple[float, float]:
     low = min(spec.y_min for spec in specs)
     high = max(spec.y_max for spec in specs)
     return low, (high if high > low else low + 1.0)
+
+
+AUTO_RANGE_FALLBACK = (0.0, 100.0)
+AUTO_RANGE_PAD = 0.05
+
+
+def resolve_specs(specs: Sequence[GraphSpec], source: Callable[[int], Series | None]) -> list[GraphSpec]:
+    """Fill in auto-range specs (y_min/y_max None) from the data, keeping explicit ranges as set.
+    The range comes from the whole series, not the visible window, so the axis stays fixed while
+    the window slides during playback."""
+    resolved: list[GraphSpec] = []
+    for spec in specs:
+        if spec.y_min is not None and spec.y_max is not None:
+            resolved.append(spec)
+            continue
+        series = source(spec.address)
+        values = series.values if series is not None else []
+        if values:
+            low, high = min(values), max(values)
+            pad = (high - low) * AUTO_RANGE_PAD or max(abs(low) * AUTO_RANGE_PAD, 1.0)
+            resolved.append(replace(spec, y_min=low - pad, y_max=high + pad))
+        else:
+            resolved.append(replace(spec, y_min=AUTO_RANGE_FALLBACK[0], y_max=AUTO_RANGE_FALLBACK[1]))
+    return resolved
 
 
 def split_mixed_units(groups: Groups, units: dict[int, str]) -> Groups:
@@ -166,7 +190,7 @@ class TimeGraph(tk.Canvas):
         _, end, span = self._data
         x_low = 0.0 if span is None else end - span
         x_high = end if end > x_low else x_low + 1.0
-        y_low, y_high = fixed_axis(self._specs)
+        y_low, y_high = fixed_axis(resolve_specs(self._specs, self._data[0]))
 
         def to_x(time: float) -> float:
             return left + (time - x_low) / (x_high - x_low) * (right - left)

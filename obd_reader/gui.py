@@ -468,7 +468,10 @@ class ReaderApp(tk.Tk):
 
     def _graph_spec(self, address: int) -> GraphSpec:
         var = self._variables[address]
-        lo, hi = scale_range(var)
+        if var.gauge_min is None and var.gauge_max is None:
+            lo = hi = None  # no explicit range: the graph scales to the data
+        else:
+            lo, hi = scale_range(var)
         return GraphSpec(address, var.display_name or var.address_label, var.unit, var.decimals, lo, hi)
 
     def _gauge_addresses(self) -> list[int]:

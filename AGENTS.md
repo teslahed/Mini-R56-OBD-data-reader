@@ -105,6 +105,7 @@
 ## Gauges
 - Gauges tab shows one animated gauge per polled variable; rebuilt by `_refresh_gauges` from `_apply_watch`, rename and identify.
 - Scale range comes from `gauge_min`/`gauge_max` in `variables.csv` (default 0-100 when empty). Ranges are estimates; rail pressure assumes unit hPa (1600 bar = 1,600,000 hPa).
+- Graphs: when `gauge_min`/`gauge_max` are both empty the Y axis is auto-fitted to the recorded data (5% headroom, stable across the whole series, not per-window). With a range set the axis is fixed and out-of-range values clamp to the edge.
 - `pytest.ini` limits test collection to `tests/` (the `versions/` snapshot would otherwise be collected).
 
 ## Tool usage
