@@ -2,8 +2,10 @@
 
 import math
 import tkinter as tk
+from collections.abc import Callable
 
 from .theme import LIGHT, Palette
+from .variables import format_range
 
 START_ANGLE = 225.0
 SWEEP = 270.0
@@ -13,6 +15,9 @@ TICKS = 5
 SIZE = 210
 RADIUS = 80
 NEEDLE_COLOR = "#d03020"
+RANGE_BOX_PAD = 6
+RANGE_BOX_W = 26
+RANGE_BOX_H = 13
 
 
 def fraction(value: float, lo: float, hi: float) -> float:
@@ -56,21 +61,26 @@ def best_columns(count: int, width: float, height: float, min_cell: float = SIZE
 
 class Gauge(tk.Canvas):
     def __init__(self, parent: tk.Misc, title: str, unit: str, lo: float, hi: float, decimals: int,
-                 palette: Palette = LIGHT) -> None:
+                 palette: Palette = LIGHT, on_edit: Callable[[], None] | None = None) -> None:
         super().__init__(parent, width=SIZE, height=SIZE, bg=palette.canvas, highlightthickness=0)
         self._palette = palette
         self._title, self._unit = title, unit
         self._lo, self._hi, self._decimals = lo, hi, decimals
+        self._on_edit = on_edit
         self._target: float | None = None
         self._shown: float | None = None
         self._needle = 0
         self._value_text = 0
         self._set_layout(SIZE, SIZE)
+        self.tag_bind("rangebox", "<Button-1>", lambda _event: self._on_edit())
+        self.tag_bind("rangebox", "<Enter>", lambda _e: self.configure(cursor="hand2"))
+        self.tag_bind("rangebox", "<Leave>", lambda _e: self.configure(cursor=""))
         self._build_face()
         self._draw()
         self.bind("<Configure>", self._on_configure)
 
     def _set_layout(self, width: float, height: float) -> None:
+        self._width, self._height = width, height
         self._cx, self._cy = width / 2, height / 2
         self._scale = min(width, height) / SIZE
 
@@ -112,6 +122,27 @@ class Gauge(tk.Canvas):
                          fill=self._palette.muted)
         self.create_text(cx, self._s(14), text=self._title, fill=self._palette.text,
                          font=("TkDefaultFont", max(7, round(self._s(9))), "bold"), width=self._s(SIZE - 16))
+        self._draw_range_box()
+
+    def _draw_range_box(self) -> None:
+        """Small clickable box in the bottom-left corner showing the current range."""
+        self.delete("rangebox")
+        if self._on_edit is None:
+            return
+        pad = self._s(RANGE_BOX_PAD)
+        w, h = self._s(RANGE_BOX_W), self._s(RANGE_BOX_H)
+        x0, y1 = pad, self._height - pad
+        x1, y0 = x0 + w, y1 - h
+        self.create_rectangle(x0, y0, x1, y1, tags="rangebox", fill=self._palette.canvas,
+                              outline=self._palette.muted, width=1)
+        self.create_text((x0 + x1) / 2, (y0 + y1) / 2, text=format_range(self._lo, self._hi), tags="rangebox",
+                         fill=self._palette.muted, font=("TkDefaultFont", max(6, round(self._s(7)))))
+
+    def set_range(self, lo: float, hi: float) -> None:
+        """Change the display range and redraw the face."""
+        self._lo, self._hi = lo, hi
+        self._build_face()
+        self._draw()
 
     def set_palette(self, palette: Palette) -> None:
         self._palette = palette

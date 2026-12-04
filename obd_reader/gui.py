@@ -13,7 +13,7 @@ from PIL import Image, ImageTk
 from serial.tools import list_ports
 
 from .dde_link import find_cable_port
-from .dialogs import DtcDescriptionDialog, IdentifyDialog, RenameDialog, SessionNotesDialog
+from .dialogs import DtcDescriptionDialog, IdentifyDialog, RangeDialog, RenameDialog, SessionNotesDialog
 from .dtc import ModuleDtcs, describe_code, describe_status, load_notes, save_notes
 from .gauges import Gauge, best_columns, fill_grid
 from .graphs import GraphPanel, GraphSpec
@@ -264,7 +264,7 @@ class ReaderApp(tk.Tk):
         graph_tab = ttk.Frame(notebook, padding=6)
         notebook.add(graph_tab, text="Graphs")
         self._graphs = GraphPanel(graph_tab, self._save_settings, self._settings.graph_groups,
-                                  self._settings.graph_window_s, self._palette)
+                                  self._settings.graph_window_s, self._palette, on_edit=self._edit_graph_range)
         self._graphs.pack(fill="both", expand=True)
 
         dtc_tab = ttk.Frame(notebook, padding=6)
@@ -448,7 +448,7 @@ class ReaderApp(tk.Tk):
             var = self._variables[address]
             lo, hi = scale_range(var)
             gauge = Gauge(self._gauge_frame, var.display_name or var.address_label, var.unit, lo, hi, var.decimals,
-                          self._palette)
+                          self._palette, on_edit=lambda a=address: self._edit_gauge_range(a))
             self._gauges[address] = gauge
             gauge.set_target(self._gauge_value(address))
         self._gauge_frame.update_idletasks()
@@ -617,6 +617,36 @@ class ReaderApp(tk.Tk):
         self._save()
         self._render(address, resort=True)
         self._refresh_gauges()
+
+    def _edit_gauge_range(self, address: int) -> None:
+        var = self._variables[address]
+        dialog = RangeDialog(self, var.display_name or var.address_label, var.gauge_min, var.gauge_max)
+        self.wait_window(dialog)
+        if dialog.result is None:
+            return
+        self._set_range(address, *dialog.result)
+
+    def _edit_graph_range(self, addresses: list[int]) -> None:
+        if len(addresses) == 1:
+            self._edit_gauge_range(addresses[0])
+            return
+        lows = [self._variables[a].gauge_min for a in addresses]
+        highs = [self._variables[a].gauge_max for a in addresses]
+        lo = None if any(value is None for value in lows) else min(lows)
+        hi = None if any(value is None for value in highs) else max(highs)
+        dialog = RangeDialog(self, f"{len(addresses)} variables", lo, hi)
+        self.wait_window(dialog)
+        if dialog.result is None:
+            return
+        for address in addresses:
+            self._set_range(address, *dialog.result)
+
+    def _set_range(self, address: int, lo: float | None, hi: float | None) -> None:
+        self._variables[address] = dataclasses.replace(self._variables[address], gauge_min=lo, gauge_max=hi)
+        self._save()
+        if address in self._gauges:
+            self._gauges[address].set_range(*scale_range(self._variables[address]))
+        self._graphs.set_range(address, self._graph_spec(address))
 
     def _apply_watch(self) -> None:
         self._refresh_gauges()

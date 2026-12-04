@@ -1,7 +1,8 @@
 """DDE RAM variables: identified (named and scaled) or unidentified (raw address only).
 
-variables.csv columns: address, length, name, label, unit, scale, bias, decimals, gauge_min, gauge_max, poll, verified, notes
-An empty name marks the variable as unidentified. A non-empty label overrides the displayed name.
+variables.csv columns: address, length, name, label, unit, scale, bias, decimals, gauge_min, gauge_max,
+poll, verified, notes. An empty name marks the variable as unidentified. A non-empty label overrides
+the displayed name.
 """
 
 import csv
@@ -11,6 +12,22 @@ from pathlib import Path
 DEFAULT_PATH = Path(__file__).resolve().parent.parent / "variables.csv"
 COLUMNS = ["address", "length", "name", "label", "unit", "scale", "bias", "decimals", "gauge_min", "gauge_max",
            "poll", "verified", "notes"]
+
+
+def format_range(lo: float | None, hi: float | None) -> str:
+    """Compact text for a range box: "0-8000", "auto" when unset."""
+    if lo is None or hi is None:
+        return "auto"
+    return f"{lo:g}-{hi:g}"
+
+
+def parse_range(lo_text: str, hi_text: str) -> tuple[float | None, float | None]:
+    """Parse range dialog input. Both blank = automatic (None, None). Raises ValueError."""
+    lo = None if lo_text.strip() == "" else float(lo_text)
+    hi = None if hi_text.strip() == "" else float(hi_text)
+    if lo is not None and hi is not None and hi <= lo:
+        raise ValueError("Maximum must be greater than minimum.")
+    return lo, hi
 
 
 @dataclass(frozen=True)

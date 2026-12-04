@@ -2,7 +2,7 @@ address,length,name,label,unit,scale,bias,decimals,gauge_min,gauge_max,poll,veri
 0x0004,2,CoEng_rTrq,Engine torque (relative),%,0.393701,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x0005,2,CTSCD_tClntLin,,deg C,1.000244,-41.083355,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x000b,2,BPSCD_pLin,Barometric pressure,hPa,10.002442,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
-0x000c,2,Eng_nAvrg_Carb,Engine RPM,rpm,0.250000,0.000000,1,,,yes,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x000c,2,Eng_nAvrg_Carb,Engine RPM,rpm,0.250000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x000d,2,VSSCD_vSensVal,,km/h,0.999024,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x000f,2,IATSCD_tAir_Carb,,deg C,1.000244,-41.083355,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x0010,2,AFSCD_dmAirRawPerTime,Air mass flow (raw),Kg/h,0.036001,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
@@ -21,7 +21,7 @@ address,length,name,label,unit,scale,bias,decimals,gauge_min,gauge_max,poll,veri
 0x007b,2,AirCtl_rEGR,,%,0.003052,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x007c,2,AirCtl_rTVA,,%,0.003052,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x0080,2,AFSCD_dmAirPerTime,Air mass flow,Kg/h,0.048829,-1599.971484,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
-0x0081,2,AFSCD_mAirPerCyl,Air mass per cylinder stroke,mg/Hub,0.048829,-1599.971484,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x0081,2,AFSCD_mAirPerCyl,Air mass per cylinder stroke,mg/Hub,0.048829,-1599.971484,1,-200,600,yes,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x0082,2,CoEng_stEng,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x0083,2,AFSCD_rAir,,%,0.010000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x0084,2,CoDT_trqDTInDes,Desired drivetrain torque,Nm,0.114445,-2500.059225,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
@@ -33,20 +33,20 @@ address,length,name,label,unit,scale,bias,decimals,gauge_min,gauge_max,poll,veri
 0x008a,2,APPCD_uRawAPP2,,V,0.000611,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x008b,2,APSCD_pVal,,hPa,0.125002,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x008c,2,APSCD_uRaw,,mV,0.610958,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
-0x008d,2,AirCtl_mDesVal,Desired air mass,mg/Hub,0.048829,-1599.971484,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x008d,2,AirCtl_mDesVal,Desired air mass,mg/Hub,0.048829,-1599.971484,1,-200,600,yes,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x008e,2,AltCD_rAltLoad,,%,0.097659,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
-0x008f,2,BPACD_rOut,Boost actuator output,%,0.010000,0.000000,1,,,yes,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x008f,2,BPACD_rOut,Boost actuator output,%,0.010000,0.000000,1,0,100,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x0090,2,CoDT_trqGbx,Torque to gearbox,Nm,0.114445,-2500.059225,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
-0x0091,2,BPSCD_pOutVal,Intake boost pressure (absolute),hPa,0.125002,0.000000,1,0,3000,yes,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x0091,2,BPSCD_pOutVal,Intake boost pressure (absolute),hPa,0.125002,0.000000,1,800,3000,yes,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x0092,2,BPSCD_uRawVal,Boost pressure sensor voltage,mV,0.610958,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x0093,2,BattCD_u,Battery voltage,V,0.002456,0.000000,1,8,16,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x0095,2,CTSCD_tClnt,,deg C,0.016787,-50.138440,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x0096,2,CTSCD_uRaw,,mV,0.610958,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x0097,2,CoEng_trq,Engine torque,Nm,0.114445,-2500.059225,1,0,250,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
-0x0099,2,EGRCD_rOut,EGR valve position,%,0.010000,0.000000,1,,,yes,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x0099,2,EGRCD_rOut,EGR valve position,%,0.010000,0.000000,1,0,100,yes,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x009b,2,EGT_st,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x009d,2,EngM_stSync,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
-0x009e,2,Eng_nAvrg,Engine speed,rpm,0.125002,0.000000,1,0,6000,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x009e,2,Eng_nAvrg,Engine speed,rpm,0.125002,0.000000,1,0,5000,yes,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x009f,2,FMTC_trqInr,,Nm,0.114445,-2500.059225,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x00a0,2,FTSCD_tFuel,,deg C,0.016787,-50.138440,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x00a1,2,FTSCD_uRaw,,mV,0.610958,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
@@ -63,7 +63,7 @@ address,length,name,label,unit,scale,bias,decimals,gauge_min,gauge_max,poll,veri
 0x00b2,2,Tn_abstell,,,240.941155,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x00b3,2,U_gen,,V,0.100000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x00b4,2,HWEMon_numEEPBlockfailed,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
-0x00b5,2,InjCtl_qCurr,Injected fuel quantity (actual),mg/cyc,0.003052,-99.998993,1,0,60,yes,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x00b5,2,InjCtl_qCurr,Injected fuel quantity (actual),mg/cyc,0.003052,-99.998993,1,,,yes,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x00b6,2,InjCtl_qSetUnBal,,mg/cyc,0.003052,-99.998993,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x00b7,2,LIGov_nSetpoint,,rpm,0.125002,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x00b8,2,LIGov_trq,,Nm,0.114445,-2500.059225,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
@@ -73,7 +73,7 @@ address,length,name,label,unit,scale,bias,decimals,gauge_min,gauge_max,poll,veri
 0x00c2,2,OxiCCD_tPre,,deg C,1.000244,-51.085797,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x00c4,2,OxiCCD_uRawTempPre,Exhaust temp sensor voltage (pre-cat),mV,0.610958,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x00c5,2,PFltCD_pDiff,,hPa,3.921493,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
-0x00c6,2,PCR_pDesVal,Boost Pressure Desired,hPa,0.125002,0.000000,1,0,3000,yes,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x00c6,2,PCR_pDesVal,Boost Pressure Desired,hPa,0.125002,0.000000,1,800,3000,yes,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x00ca,2,PFltCD_tPre,,deg C,1.000244,-51.085797,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x00ce,2,PFltCD_uRawTempPre,,mV,0.610958,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x00d0,2,PFlt_dvol,,l/h,400.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
@@ -85,9 +85,9 @@ address,length,name,label,unit,scale,bias,decimals,gauge_min,gauge_max,poll,veri
 0x00da,2,TVASCD_uRaw,,mV,0.610958,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x00dd,2,CABSCD_uRaw,,mV,0.610958,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x00de,2,CABSCD_rRelPos,,%,0.391962,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
-0x00df,2,RailCD_pPeak,Rail pressure (peak),hPa,30.518202,0.000000,1,0,1.6e+06,yes,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x00df,2,RailCD_pPeak,Rail pressure (peak),hPa,30.518202,0.000000,1,0,1.6e+06,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x00e0,2,RailCD_uPeakRaw,Rail pressure sensor voltage (peak),mV,0.610958,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
-0x00e1,2,Rail_pSetPoint,Rail pressure target,hPa,30.518202,0.000000,1,,,yes,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x00e1,2,Rail_pSetPoint,Rail pressure target,hPa,30.518202,0.000000,1,,1.6e+06,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x00e2,2,TVACD_rOut,,%,0.010000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x00e3,2,TVASCD_rRelPos,,%,0.391962,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x00e4,2,VSACD_rOut,,%,0.010000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
@@ -114,14 +114,14 @@ address,length,name,label,unit,scale,bias,decimals,gauge_min,gauge_max,poll,veri
 0x00ff,2,U_batt,,V,0.000250,6.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x1392,2,ACCD_stACPresent,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x139c,2,AddPmp_stFrstAdd,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
-0x13a6,2,AFSCD_dmAirNorm,Air mass flow (normalised),Kg/h,0.048829,-1599.971484,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x13a6,2,AFSCD_dmAirNorm,Air mass flow (normalised),Kg/h,0.048829,-1599.971484,1,,,yes,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x13a7,2,AFSCD_tiRaw,,us,0.035714,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
-0x13a9,2,AFSCD_dmAirSens,Air mass flow (sensor),Kg/h,0.048829,-1599.971484,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x13a9,2,AFSCD_dmAirSens,Air mass flow (sensor),Kg/h,0.048829,-1599.971484,1,,,yes,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x13b0,2,AOHt_stShutOff_mp,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x13ba,2,APPCD_stKickDown,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x13c4,2,ASDdc_trq,,Nm,0.114445,-2500.059225,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x13c9,2,ASMod_dmIndAirRef,,Kg/h,0.048829,-1599.971484,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
-0x13ce,2,AccPed_trqDes,,Nm,0.114445,-2500.058653,1,,,yes,yes,ISTA BETRIEBSWTAB; define and read verified on car
+0x13ce,2,AccPed_trqDes,,Nm,0.114445,-2500.058653,1,-200,600,yes,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x13e2,2,AirCtl_mGvnrDvt,,mg/Hub,0.048829,-1599.971484,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x13e4,2,AirCtl_stMonitor,,,1.000000,0.000000,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car
 0x13e7,2,AirCtl_mMaxDvt_mp,,mg/Hub,0.048829,-1599.971484,1,,,no,yes,ISTA BETRIEBSWTAB; define and read verified on car

@@ -27,6 +27,7 @@ def app(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     variables_path = tmp_path / "variables.csv"
     save_variables(VARIABLES, variables_path)
     monkeypatch.setattr(gui, "DEFAULT_PATH", variables_path)
+    monkeypatch.setattr(gui, "SETTINGS_PATH", tmp_path / "settings.json")
     try:
         window = gui.ReaderApp()
     except tk.TclError as exc:

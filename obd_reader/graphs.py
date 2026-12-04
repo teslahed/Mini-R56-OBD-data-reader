@@ -9,6 +9,7 @@ from tkinter import messagebox, ttk
 from .gauges import fill_grid
 from .series import Series
 from .theme import LIGHT, Palette
+from .variables import format_range
 
 GRAPH_COLUMNS = 2
 GRAPH_W = 340
@@ -24,6 +25,9 @@ WINDOW_SPANS: list[float | None] = [
 ]
 DEFAULT_WINDOW_S = 60.0
 MARGIN_LEFT, MARGIN_RIGHT, MARGIN_TOP, MARGIN_BOTTOM = 58, 10, 22, 18
+RANGE_BOX_PAD = 4
+RANGE_BOX_W = 34
+RANGE_BOX_H = 14
 
 Groups = list[list[int]]
 
@@ -135,18 +139,27 @@ def split_mixed_units(groups: Groups, units: dict[int, str]) -> Groups:
 
 class TimeGraph(tk.Canvas):
     def __init__(self, parent: tk.Misc, specs: list[GraphSpec], on_zoom: Callable[[int], None],
-                 palette: Palette = LIGHT) -> None:
+                 palette: Palette = LIGHT, on_edit: Callable[[], None] | None = None) -> None:
         super().__init__(parent, width=GRAPH_W, height=GRAPH_H, bg=palette.canvas, highlightthickness=0)
         self._palette = palette
         self._specs = specs
+        self._on_edit = on_edit
         self._data: tuple[Callable[[int], Series | None], float, float | None] | None = None
         self.bind("<Configure>", lambda _event: self._redraw())
         self.bind("<MouseWheel>", lambda event: on_zoom(-1 if event.delta > 0 else 1))
         self.bind("<Button-4>", lambda _event: on_zoom(-1))
         self.bind("<Button-5>", lambda _event: on_zoom(1))
+        self.tag_bind("rangebox", "<Button-1>", lambda _event: self._on_edit())
+        self.tag_bind("rangebox", "<Enter>", lambda _e: self.configure(cursor="hand2"))
+        self.tag_bind("rangebox", "<Leave>", lambda _e: self.configure(cursor=""))
 
     def show(self, source: Callable[[int], Series | None], end: float, span: float | None) -> None:
         self._data = (source, end, span)
+        self._redraw()
+
+    def set_range(self, specs: list[GraphSpec]) -> None:
+        """Replace the specs (e.g. after a range edit) and redraw."""
+        self._specs = specs
         self._redraw()
 
     def _top(self) -> float:
@@ -172,6 +185,23 @@ class TimeGraph(tk.Canvas):
         self.configure(bg=palette.canvas)
         self._redraw()
 
+    def _range_text(self) -> str:
+        if any(spec.y_min is None or spec.y_max is None for spec in self._specs):
+            return "auto"
+        return format_range(min(spec.y_min for spec in self._specs), max(spec.y_max for spec in self._specs))
+
+    def _draw_range_box(self, left: float, bottom: float) -> None:
+        """Small clickable box in the bottom-left corner of the plot showing the current range."""
+        self.delete("rangebox")
+        if self._on_edit is None or not self._specs:
+            return
+        x0, y1 = left + RANGE_BOX_PAD, bottom - RANGE_BOX_PAD
+        x1, y0 = x0 + RANGE_BOX_W, y1 - RANGE_BOX_H
+        self.create_rectangle(x0, y0, x1, y1, tags="rangebox", fill=self._palette.canvas,
+                              outline=self._palette.muted, width=1)
+        self.create_text((x0 + x1) / 2, (y0 + y1) / 2, text=self._range_text(), tags="rangebox",
+                         fill=self._palette.muted, font=("TkDefaultFont", 7))
+
     def _redraw(self) -> None:
         self.delete("all")
         width, height = self.winfo_width(), self.winfo_height()
@@ -182,6 +212,7 @@ class TimeGraph(tk.Canvas):
         traces = self._traces()
         self._draw_header(width, traces)
         self.create_rectangle(left, top, right, bottom, outline=self._palette.border)
+        self._draw_range_box(left, bottom)
         values = [v for _, _, _, vs in traces for v in vs]
         if self._data is None or not values:
             if self._data is not None:
@@ -233,10 +264,12 @@ class TimeGraph(tk.Canvas):
 
 class GraphPanel(ttk.Frame):
     def __init__(self, parent: tk.Misc, on_change: Callable[[], None], groups: Groups,
-                 window_s: float | None, palette: Palette = LIGHT) -> None:
+                 window_s: float | None, palette: Palette = LIGHT,
+                 on_edit: Callable[[Sequence[int]], None] | None = None) -> None:
         super().__init__(parent)
         self._palette = palette
         self._on_change = on_change
+        self._on_edit = on_edit
         self._groups: Groups = [list(group) for group in groups]
         self._window_s = window_s
         self._specs: dict[int, GraphSpec] = {}
@@ -298,6 +331,11 @@ class GraphPanel(ttk.Frame):
                 self._list.selection_set(self._list.size() - 1)
         self._rebuild()
 
+    def set_range(self, address: int, spec: GraphSpec) -> None:
+        """Replace one variable's spec (e.g. after a range edit) and redraw its graph."""
+        self._specs[address] = spec
+        self._rebuild()
+
     def draw(self, source: Callable[[int], Series | None], end: float) -> None:
         for graph in self._graphs:
             graph.show(source, end, self._window_s)
@@ -349,6 +387,8 @@ class GraphPanel(ttk.Frame):
             child.destroy()
         self._graphs = []
         for index, specs in enumerate(shown):
-            graph = TimeGraph(self._grid, specs, self._zoom, self._palette)
+            addresses = [spec.address for spec in specs]
+            on_edit = (lambda group=addresses: self._on_edit(group)) if self._on_edit is not None else None
+            graph = TimeGraph(self._grid, specs, self._zoom, self._palette, on_edit=on_edit)
             graph.grid(row=index // GRAPH_COLUMNS, column=index % GRAPH_COLUMNS, padx=4, pady=4, sticky="nsew")
             self._graphs.append(graph)

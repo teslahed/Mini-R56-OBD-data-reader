@@ -1,14 +1,15 @@
-"""Modal dialogs for renaming and identifying variables."""
+"""Modal dialogs for renaming variables, identifying them and editing display ranges."""
 
 import dataclasses
 import tkinter as tk
 from tkinter import messagebox, ttk
 
-from .variables import Variable
+from .variables import Variable, parse_range
 
 
 class _FormDialog(tk.Toplevel):
     fields: tuple[tuple[str, str], ...] = ()
+    save_label: str = "Save"
 
     def __init__(self, parent: tk.Misc, title: str, initial: dict[str, str]) -> None:
         super().__init__(parent)
@@ -28,7 +29,7 @@ class _FormDialog(tk.Toplevel):
         buttons = ttk.Frame(frame)
         buttons.grid(row=len(self.fields), column=0, columnspan=2, sticky="e", pady=(10, 0))
         ttk.Button(buttons, text="Cancel", command=self.destroy).pack(side="right", padx=(6, 0))
-        ttk.Button(buttons, text="Save", command=self._on_save).pack(side="right")
+        ttk.Button(buttons, text=self.save_label, command=self._on_save).pack(side="right")
         self.bind("<Return>", lambda _e: self._on_save())
         self.bind("<Escape>", lambda _e: self.destroy())
         self.grab_set()
@@ -131,4 +132,23 @@ class IdentifyDialog(_FormDialog):
             decimals=decimals,
             notes=values["notes"],
         )
+
+
+class RangeDialog(_FormDialog):
+    """Edit the display range of a gauge or graph. Both fields blank = automatic range."""
+
+    fields = (
+        ("min", "Minimum (blank = automatic)"),
+        ("max", "Maximum (blank = automatic)"),
+    )
+    save_label = "OK"
+
+    def __init__(self, parent: tk.Misc, title: str, lo: float | None, hi: float | None) -> None:
+        super().__init__(parent, title, {
+            "min": "" if lo is None else f"{lo:g}",
+            "max": "" if hi is None else f"{hi:g}",
+        })
+
+    def _build(self, values: dict[str, str]) -> tuple[float | None, float | None]:
+        return parse_range(values["min"], values["max"])
 
