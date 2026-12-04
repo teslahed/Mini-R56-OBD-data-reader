@@ -51,6 +51,7 @@ Connecting is blocked while a log is open in playback, and playback cannot be op
 Every known variable, with its name, unit, address and poll setting.
 
 - Double-click a row, or use **Toggle poll**, to change whether it is read and logged.
+- On the Graphs tab, the **All** and **None** check boxes beside the Variables list select or clear every variable in the list.
 - **Rename selected...** and **Identify selected...** let you name variables you have worked out. Unidentified variables have an empty name.
 - **Search** filters the list. **Polled only** hides variables that are not polled. **Clear** or Escape resets the search.
 
@@ -66,8 +67,7 @@ Select variables in the list on the left, then choose a layout and press a butto
 - **Separate** sets it to give each selected variable its own graph (the default).
 - **Graph** creates the graph(s) for the selection using the chosen layout. A variable already on a graph is moved to the new one.
 - **Ungraph** removes the selected variables from their graphs.
-- **Combine rule:** only variables with the same unit can share a graph. If the selection mixes units (for example RPM and %), the app shows a message and leaves the graphs unchanged.
-- Saved groups that mix units, from earlier sessions, are split into one graph per unit when the app loads.
+- **Combine rule:** a graph holds any number of variables, of any units. Each unit is drawn against its own fixed Y range: each unit's Y scale is written above (high value) and below (low value) the plot, left-aligned, one column per unit (labels take the trace colour when there is more than one unit). The graph number is centred above the plot.
 
 **Time axis** sets how much history each graph shows. Zoom with:
 

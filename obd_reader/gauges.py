@@ -5,7 +5,6 @@ import tkinter as tk
 from collections.abc import Callable
 
 from .theme import LIGHT, Palette
-from .variables import format_range
 
 START_ANGLE = 225.0
 SWEEP = 270.0
@@ -16,8 +15,8 @@ SIZE = 210
 RADIUS = 80
 NEEDLE_COLOR = "#d03020"
 RANGE_BOX_PAD = 6
-RANGE_BOX_W = 26
-RANGE_BOX_H = 13
+RANGE_BOX_W = 40
+RANGE_BOX_H = 16
 
 
 def fraction(value: float, lo: float, hi: float) -> float:
@@ -133,10 +132,10 @@ class Gauge(tk.Canvas):
         w, h = self._s(RANGE_BOX_W), self._s(RANGE_BOX_H)
         x0, y1 = pad, self._height - pad
         x1, y0 = x0 + w, y1 - h
-        self.create_rectangle(x0, y0, x1, y1, tags="rangebox", fill=self._palette.canvas,
-                              outline=self._palette.muted, width=1)
-        self.create_text((x0 + x1) / 2, (y0 + y1) / 2, text=format_range(self._lo, self._hi), tags="rangebox",
-                         fill=self._palette.muted, font=("TkDefaultFont", max(6, round(self._s(7)))))
+        self.create_rectangle(x0, y0, x1, y1, tags="rangebox", fill=self._palette.button,
+                              outline=self._palette.muted, width=2)
+        self.create_text((x0 + x1) / 2, (y0 + y1) / 2, text="Range", tags="rangebox",
+                         fill=self._palette.text, font=("TkDefaultFont", max(6, round(self._s(8))), "bold"))
 
     def set_range(self, lo: float, hi: float) -> None:
         """Change the display range and redraw the face."""

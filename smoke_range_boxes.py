@@ -21,8 +21,7 @@ graphs = list(app._graphs._graphs)
 if not graphs:
     # Graphs are built from the tab's variable list; select everything like a user would.
     app._graphs._list.selection_set(0, tk.END)
-    app._graphs._set_mode(False)
-    app._graphs._graph()
+    app._graphs._apply_layout(False)
     app.update()
 graphs = list(app._graphs._graphs)
 assert graphs, "no graphs were built even after selecting variables"

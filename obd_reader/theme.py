@@ -14,10 +14,13 @@ class Palette:
     faint: str
     track: str
     border: str
+    button: str
 
 
-LIGHT = Palette(canvas="white", text="black", muted="#555555", faint="#888888", track="#444444", border="#999999")
-DARK = Palette(canvas="#1e1e1e", text="#e6e6e6", muted="#b0b0b0", faint="#8c8c8c", track="#8a8a8a", border="#6a6a6a")
+LIGHT = Palette(canvas="white", text="black", muted="#555555", faint="#888888", track="#444444", border="#999999",
+                button="#e6e6e6")
+DARK = Palette(canvas="#1e1e1e", text="#e6e6e6", muted="#b0b0b0", faint="#8c8c8c", track="#8a8a8a", border="#6a6a6a",
+               button="#3c3c3c")
 
 _BG = "#2b2b2b"
 _FIELD = "#3c3c3c"

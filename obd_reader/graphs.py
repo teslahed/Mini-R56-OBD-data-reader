@@ -4,12 +4,11 @@ combining variables puts them on one shared graph."""
 import tkinter as tk
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, replace
-from tkinter import messagebox, ttk
+from tkinter import ttk
 
 from .gauges import fill_grid
 from .series import Series
 from .theme import LIGHT, Palette
-from .variables import format_range
 
 GRAPH_COLUMNS = 2
 GRAPH_W = 340
@@ -18,7 +17,8 @@ LIST_WIDTH = 34
 GRAPHED_MARK = "●"
 UNGRAPHED_MARK = "○"
 PALETTE = ["#1f5fbf", "#d03020", "#2e8b57", "#8a2be2", "#b8860b", "#008b8b"]
-LEGEND_TOP = 4
+TITLE_H = 14
+AXIS_ROW_H = 12
 LEGEND_ROW = 13
 WINDOW_SPANS: list[float | None] = [
     *(float(s) for s in range(5, 61, 5)),
@@ -26,10 +26,14 @@ WINDOW_SPANS: list[float | None] = [
     None,
 ]
 DEFAULT_WINDOW_S = 60.0
-MARGIN_LEFT, MARGIN_RIGHT, MARGIN_TOP, MARGIN_BOTTOM = 58, 10, 22, 18
+MARGIN_LEFT, MARGIN_RIGHT = 6, 10
+MARGIN_TOP = TITLE_H + AXIS_ROW_H + 6
+MARGIN_BOTTOM = AXIS_ROW_H * 2 + 6
+AXIS_COLUMN_W = 64
 RANGE_BOX_PAD = 4
-RANGE_BOX_W = 34
-RANGE_BOX_H = 14
+RANGE_BOX_W = 44
+RANGE_BOX_H = 18
+LEGEND_TOP = RANGE_BOX_PAD + RANGE_BOX_H + 4
 
 Groups = list[list[int]]
 
@@ -68,18 +72,26 @@ def _without(groups: Groups, addresses: Sequence[int]) -> Groups:
     return [group for group in kept if group]
 
 
-def combine_groups(groups: Groups, addresses: Sequence[int]) -> Groups:
-    if len(addresses) < 2:
-        return groups
-    return _without(groups, addresses) + [list(addresses)]
-
-
 def separate_groups(groups: Groups, addresses: Sequence[int]) -> Groups:
     return _without(groups, addresses) + [[a] for a in addresses]
 
 
-def same_unit(specs: Sequence[GraphSpec]) -> bool:
-    return len({spec.unit for spec in specs}) <= 1
+def combine_groups(groups: Groups, addresses: Sequence[int]) -> Groups:
+    """Put the addresses on one graph, moving them off any graph they were on."""
+    return _without(groups, addresses) + ([list(addresses)] if addresses else [])
+
+
+def unit_ranges(specs: Sequence[GraphSpec]) -> dict[str, tuple[float, float]]:
+    """Fixed Y range for each unit on a graph, in order of first appearance."""
+    by_unit: dict[str, list[GraphSpec]] = {}
+    for spec in specs:
+        by_unit.setdefault(spec.unit, []).append(spec)
+    return {unit: fixed_axis(members) for unit, members in by_unit.items()}
+
+
+def _y_pixel(value: float, low: float, high: float, top: float, bottom: float) -> float:
+    clamped = min(max(value, low), high)
+    return bottom - (clamped - low) / (high - low) * (bottom - top)
 
 
 def fixed_axis(specs: Sequence[GraphSpec]) -> tuple[float, float]:
@@ -113,29 +125,12 @@ def resolve_specs(specs: Sequence[GraphSpec], source: Callable[[int], Series | N
     return resolved
 
 
-def split_mixed_units(groups: Groups, units: dict[int, str]) -> Groups:
-    """Split any group whose known variables have different units, one group per unit.
-    Addresses missing from `units` stay in the first piece so hidden selections are kept."""
-    result: Groups = []
-    for group in groups:
-        buckets: dict[str, list[int]] = {}
-        for address in group:
-            if address in units:
-                buckets.setdefault(units[address], []).append(address)
-        if len(buckets) <= 1:
-            result.append(group)
-            continue
-        pieces = list(buckets.values())
-        pieces[0] += [address for address in group if address not in units]
-        result.extend(pieces)
-    return result
-
-
 class TimeGraph(tk.Canvas):
-    def __init__(self, parent: tk.Misc, specs: list[GraphSpec], on_zoom: Callable[[int], None],
+    def __init__(self, parent: tk.Misc, number: int, specs: list[GraphSpec], on_zoom: Callable[[int], None],
                  palette: Palette = LIGHT, on_edit: Callable[[], None] | None = None) -> None:
         super().__init__(parent, width=GRAPH_W, height=GRAPH_H, bg=palette.canvas, highlightthickness=0)
         self._palette = palette
+        self._number = number
         self._specs = specs
         self._on_edit = on_edit
         self._data: tuple[Callable[[int], Series | None], float, float | None] | None = None
@@ -157,9 +152,7 @@ class TimeGraph(tk.Canvas):
         self._redraw()
 
     def _top(self) -> float:
-        if len(self._specs) == 1:
-            return MARGIN_TOP
-        return LEGEND_TOP + LEGEND_ROW * len(self._specs) + 2
+        return MARGIN_TOP
 
     def _traces(self) -> list[tuple[GraphSpec, str, list[float], list[float]]]:
         traces = []
@@ -179,81 +172,99 @@ class TimeGraph(tk.Canvas):
         self.configure(bg=palette.canvas)
         self._redraw()
 
-    def _range_text(self) -> str:
-        if any(spec.y_min is None or spec.y_max is None for spec in self._specs):
-            return "auto"
-        return format_range(min(spec.y_min for spec in self._specs), max(spec.y_max for spec in self._specs))
-
-    def _draw_range_box(self, left: float, bottom: float) -> None:
-        """Small clickable box in the bottom-left corner of the plot showing the current range."""
+    def _draw_range_box(self, left: float, top: float) -> None:
+        """Clickable button in the top-left corner of the plot that opens the range dialog."""
         self.delete("rangebox")
         if self._on_edit is None or not self._specs:
             return
-        x0, y1 = left + RANGE_BOX_PAD, bottom - RANGE_BOX_PAD
-        x1, y0 = x0 + RANGE_BOX_W, y1 - RANGE_BOX_H
-        self.create_rectangle(x0, y0, x1, y1, tags="rangebox", fill=self._palette.canvas,
-                              outline=self._palette.muted, width=1)
-        self.create_text((x0 + x1) / 2, (y0 + y1) / 2, text=self._range_text(), tags="rangebox",
-                         fill=self._palette.muted, font=("TkDefaultFont", 7))
+        x0, y0 = left + RANGE_BOX_PAD, top + RANGE_BOX_PAD
+        x1, y1 = x0 + RANGE_BOX_W, y0 + RANGE_BOX_H
+        self.create_rectangle(x0, y0, x1, y1, tags="rangebox", fill=self._palette.button,
+                              outline=self._palette.muted, width=2)
+        self.create_text((x0 + x1) / 2, (y0 + y1) / 2, text="Range", tags="rangebox",
+                         fill=self._palette.text, font=("TkDefaultFont", 8, "bold"))
 
     def _redraw(self) -> None:
         self.delete("all")
         width, height = self.winfo_width(), self.winfo_height()
         if width < 2 or height < 2:
             return
-        left, right = MARGIN_LEFT, width - MARGIN_RIGHT
+        left = MARGIN_LEFT
+        right = width - MARGIN_RIGHT
         top, bottom = self._top(), height - MARGIN_BOTTOM
         traces = self._traces()
-        self._draw_header(width, traces)
+        self._draw_title(width)
         self.create_rectangle(left, top, right, bottom, outline=self._palette.border)
-        self._draw_range_box(left, bottom)
+        self._draw_range_box(left, top)
         values = [v for _, _, _, vs in traces for v in vs]
         if self._data is None or not values:
             if self._data is not None:
                 self.create_text((left + right) / 2, (top + bottom) / 2, text="no data", fill=self._palette.faint)
+            self._draw_legend(left, top, right, traces)
             return
         _, end, span = self._data
         x_low = 0.0 if span is None else end - span
         x_high = end if end > x_low else x_low + 1.0
-        y_low, y_high = fixed_axis(resolve_specs(self._specs, self._data[0]))
+        ranges = unit_ranges(resolve_specs(self._specs, self._data[0]))
 
         def to_x(time: float) -> float:
             return left + (time - x_low) / (x_high - x_low) * (right - left)
 
-        def to_y(value: float) -> float:
-            clamped = min(max(value, y_low), y_high)
-            return bottom - (clamped - y_low) / (y_high - y_low) * (bottom - top)
-
-        for _, color, times, trace_values in traces:
+        for spec, color, times, trace_values in traces:
             if not trace_values:
                 continue
-            points = [c for time, value in zip(times, trace_values) for c in (to_x(time), to_y(value))]
+            low, high = ranges[spec.unit]
+            points = [c for time, value in zip(times, trace_values)
+                      for c in (to_x(time), _y_pixel(value, low, high, top, bottom))]
             if len(trace_values) >= 2:
                 self.create_line(*points, fill=color, width=1.5)
             else:
                 self.create_oval(points[0] - 2, points[1] - 2, points[0] + 2, points[1] + 2, fill=color, outline="")
-        digits = max(spec.decimals for spec in self._specs)
+        self._draw_legend(left, top, right, traces)
+        self._draw_y_axes(left, top, bottom, ranges, traces)
         axis = ("TkDefaultFont", 7)
         text = self._palette.text
-        self.create_text(left - 4, top, text=f"{y_high:.{digits}f}", anchor="e", font=axis, fill=text)
-        self.create_text(left - 4, bottom, text=f"{y_low:.{digits}f}", anchor="e", font=axis, fill=text)
-        self.create_text(left, bottom + 2, text=f"{x_low:.0f} s", anchor="nw", font=axis, fill=text)
-        self.create_text(right, bottom + 2, text=f"{x_high:.0f} s", anchor="ne", font=axis, fill=text)
+        time_y = bottom + 2 + AXIS_ROW_H
+        self.create_text(left, time_y, text=f"{x_low:.0f} s", anchor="nw", font=axis, fill=text)
+        self.create_text(right, time_y, text=f"{x_high:.0f} s", anchor="ne", font=axis, fill=text)
 
-    def _draw_header(self, width: int, traces: list[tuple[GraphSpec, str, list[float], list[float]]]) -> None:
+    def _draw_y_axes(self, left: float, top: float, bottom: float,
+                     ranges: dict[str, tuple[float, float]],
+                     traces: list[tuple[GraphSpec, str, list[float], list[float]]]) -> None:
+        """Y labels for each unit: high value above the plot, low value below it, both left-aligned.
+        Units sit side by side in columns. With several units each label takes its trace colour."""
+        axis = ("TkDefaultFont", 7)
+        colors: dict[str, str] = {}
+        for spec, color, _, _ in traces:
+            colors.setdefault(spec.unit, color)
+        for index, (unit, (low, high)) in enumerate(ranges.items()):
+            decimals = max(spec.decimals for spec, _, _, _ in traces if spec.unit == unit)
+            fill = colors[unit] if len(ranges) > 1 else self._palette.text
+            x = left + index * AXIS_COLUMN_W
+            self.create_text(x, top - AXIS_ROW_H - 2, text=f"{high:.{decimals}f}", anchor="nw", font=axis, fill=fill)
+            self.create_text(x, bottom + 2, text=f"{low:.{decimals}f}", anchor="nw", font=axis, fill=fill)
+
+    def _draw_title(self, width: int) -> None:
+        self.create_text(width / 2, 2, text=f"Graph {self._number}", anchor="n",
+                         font=("TkDefaultFont", 8, "bold"), fill=self._palette.muted)
+
+    def _draw_legend(self, left: float, top: float, right: float,
+                     traces: list[tuple[GraphSpec, str, list[float], list[float]]]) -> None:
+        """Drawn over the plot just below the Range box. One variable: its label, with the latest
+        value at the top right. Several variables: one coloured row per variable with its latest value."""
         bold = ("TkDefaultFont", 8, "bold")
         if len(self._specs) == 1:
             spec, _, _, values = traces[0]
-            self.create_text(MARGIN_LEFT, 4, text=spec.label, anchor="nw", font=bold, fill=self._palette.text,
-                             width=max(20, width - MARGIN_LEFT - 70))
+            self.create_text(left + RANGE_BOX_PAD, top + LEGEND_TOP, text=spec.label, anchor="nw", font=bold,
+                             fill=self._palette.text, width=max(20, right - left - 2 * RANGE_BOX_PAD - 60))
             if values:
-                self.create_text(width - MARGIN_RIGHT, 4, text=f"{values[-1]:.{spec.decimals}f}", anchor="ne",
-                                 font=bold, fill=self._palette.text)
+                self.create_text(right - RANGE_BOX_PAD, top + RANGE_BOX_PAD, text=f"{values[-1]:.{spec.decimals}f}",
+                                 anchor="ne", font=bold, fill=self._palette.text)
             return
         for row, (spec, color, _, values) in enumerate(traces):
             latest = f"{values[-1]:.{spec.decimals}f}" if values else "--"
-            self.create_text(MARGIN_LEFT, LEGEND_TOP + row * LEGEND_ROW, text=f"{spec.label}  {latest}",
-                             anchor="nw", fill=color, font=bold)
+            self.create_text(left + RANGE_BOX_PAD, top + LEGEND_TOP + row * LEGEND_ROW,
+                             text=f"{spec.label}  {latest}", anchor="nw", fill=color, font=bold)
 
 
 class GraphPanel(ttk.Frame):
@@ -267,30 +278,34 @@ class GraphPanel(ttk.Frame):
         self._groups: Groups = [list(group) for group in groups]
         self._window_s = window_s
         self._specs: dict[int, GraphSpec] = {}
+        self._base_order: list[int] = []
         self._order: list[int] = []
         self._built: list[list[GraphSpec]] = []
         self._graphs: list[TimeGraph] = []
-        self._combine_next = False
         self._build_controls()
 
     def _build_controls(self) -> None:
         side = ttk.Frame(self)
         side.pack(side="left", fill="y", padx=(0, 8))
-        ttk.Label(side, text="Variables:").pack(anchor="w")
+        header = ttk.Frame(side)
+        header.pack(fill="x")
+        ttk.Label(header, text="Variables:").pack(side="left")
+        self._select_all = tk.BooleanVar(value=False)
+        self._select_none = tk.BooleanVar(value=False)
+        ttk.Checkbutton(header, text="All", variable=self._select_all,
+                        command=lambda: self._set_all_selected(True)).pack(side="right")
+        ttk.Checkbutton(header, text="None", variable=self._select_none,
+                        command=lambda: self._set_all_selected(False)).pack(side="right", padx=(0, 6))
         self._list = tk.Listbox(side, selectmode="multiple", exportselection=False, width=LIST_WIDTH,
                                 bg=self._palette.canvas, fg=self._palette.text)
         self._list.pack(fill="y", expand=True)
         buttons = ttk.Frame(side)
         buttons.pack(fill="x", pady=(6, 0))
-        ttk.Button(buttons, text="Combine selected", command=lambda: self._set_mode(True)).pack(side="left")
-        ttk.Button(buttons, text="Separate", command=lambda: self._set_mode(False)).pack(side="left", padx=(6, 0))
-        self._mode_label = ttk.Label(side)
-        self._mode_label.pack(anchor="w", pady=(4, 0))
-        self._set_mode(False)
+        ttk.Button(buttons, text="Combine selected", command=lambda: self._apply_layout(True)).pack(side="left")
+        ttk.Button(buttons, text="Separate", command=lambda: self._apply_layout(False)).pack(side="left", padx=(6, 0))
         actions = ttk.Frame(side)
         actions.pack(fill="x", pady=(4, 0))
-        ttk.Button(actions, text="Graph", command=self._graph).pack(side="left")
-        ttk.Button(actions, text="Ungraph", command=self._ungraph).pack(side="left", padx=(6, 0))
+        ttk.Button(actions, text="Ungraph", command=self._ungraph).pack(side="left")
         main = ttk.Frame(self)
         main.pack(side="left", fill="both", expand=True)
         bar = ttk.Frame(main)
@@ -322,29 +337,38 @@ class GraphPanel(ttk.Frame):
 
     def set_variables(self, specs: list[GraphSpec]) -> None:
         self._specs = {spec.address: spec for spec in specs}
-        self._order = [spec.address for spec in specs]
-        self._groups = split_mixed_units(self._groups, {spec.address: spec.unit for spec in specs})
-        self._list.delete(0, tk.END)
-        grouped = {a for group in self._groups for a in group}
-        for spec in specs:
-            self._list.insert(tk.END, self._list_label(spec, spec.address in grouped))
-            if spec.address in grouped:
-                self._list.selection_set(self._list.size() - 1)
+        self._base_order = [spec.address for spec in specs]
+        self._refresh_list_marks(selected={a for group in self._groups for a in group})
         self._rebuild()
 
     @staticmethod
-    def _list_label(spec: GraphSpec, graphed: bool) -> str:
-        mark = GRAPHED_MARK if graphed else UNGRAPHED_MARK
-        return f"{mark} {spec.title} (0x{spec.address:04X})"
+    def _list_label(spec: GraphSpec, number: int | None) -> str:
+        mark = UNGRAPHED_MARK if number is None else f"{GRAPHED_MARK} #{number}"
+        return f"{mark}  {spec.title} (0x{spec.address:04X})"
 
-    def _refresh_list_marks(self) -> None:
-        grouped = {a for group in self._groups for a in group}
-        selected = self._list.curselection()
+    def _shown_groups(self) -> list[list[int]]:
+        groups = [[a for a in group if a in self._specs] for group in self._groups]
+        return [group for group in groups if group]
+
+    def _graph_numbers(self) -> dict[int, int]:
+        return {a: number for number, group in enumerate(self._shown_groups(), start=1) for a in group}
+
+    def _display_order(self) -> list[int]:
+        """Graphed variables first, each graph's variables together in graph order; then the rest."""
+        graphed = list(dict.fromkeys(a for group in self._groups for a in group if a in self._specs))
+        graphed_set = set(graphed)
+        return graphed + [a for a in self._base_order if a not in graphed_set]
+
+    def _refresh_list_marks(self, selected: set[int] | None = None) -> None:
+        if selected is None:
+            selected = {self._order[i] for i in self._list.curselection()}
+        numbers = self._graph_numbers()
+        self._order = self._display_order()
         self._list.delete(0, tk.END)
         for address in self._order:
-            self._list.insert(tk.END, self._list_label(self._specs[address], address in grouped))
-        for index in selected:
-            self._list.selection_set(index)
+            self._list.insert(tk.END, self._list_label(self._specs[address], numbers.get(address)))
+            if address in selected:
+                self._list.selection_set(self._list.size() - 1)
 
     def set_range(self, address: int, spec: GraphSpec) -> None:
         """Replace one variable's spec (e.g. after a range edit) and redraw its graph."""
@@ -355,23 +379,25 @@ class GraphPanel(ttk.Frame):
         for graph in self._graphs:
             graph.show(source, end, self._window_s)
 
+    def _set_all_selected(self, selected: bool) -> None:
+        if selected:
+            self._list.selection_set(0, tk.END)
+        else:
+            self._list.selection_clear(0, tk.END)
+        self._select_all.set(False)
+        self._select_none.set(False)
+
     def _chosen(self) -> list[int]:
         return [self._order[i] for i in self._list.curselection()]
 
-    def _set_mode(self, combine: bool) -> None:
-        self._combine_next = combine
-        self._mode_label.configure(text="Next Graph: " + ("combined" if combine else "separate"))
-
-    def _graph(self) -> None:
+    def _apply_layout(self, combine: bool) -> None:
         chosen = self._chosen()
         if not chosen:
             return
-        combine = self._combine_next and len(chosen) > 1
-        if combine and not same_unit([self._specs[a] for a in chosen]):
-            messagebox.showinfo("Combine", "Only variables with the same unit can share a graph.", parent=self)
-            return
-        layout = combine_groups if combine else separate_groups
-        self._groups = layout(self._groups, chosen)
+        if combine:
+            self._groups = combine_groups(self._groups, chosen)
+        else:
+            self._groups = separate_groups(self._groups, chosen)
         self._regroup()
 
     def _ungraph(self) -> None:
@@ -395,8 +421,7 @@ class GraphPanel(ttk.Frame):
         self._on_change()
 
     def _rebuild(self) -> None:
-        shown = [[self._specs[a] for a in group if a in self._specs] for group in self._groups]
-        shown = [group for group in shown if group]
+        shown = [[self._specs[a] for a in group] for group in self._shown_groups()]
         if shown == self._built:
             return
         self._built = shown
@@ -407,6 +432,6 @@ class GraphPanel(ttk.Frame):
         for index, specs in enumerate(shown):
             addresses = [spec.address for spec in specs]
             on_edit = (lambda group=addresses: self._on_edit(group)) if self._on_edit is not None else None
-            graph = TimeGraph(self._grid, specs, self._zoom, self._palette, on_edit=on_edit)
+            graph = TimeGraph(self._grid, index + 1, specs, self._zoom, self._palette, on_edit=on_edit)
             graph.grid(row=index // GRAPH_COLUMNS, column=index % GRAPH_COLUMNS, padx=4, pady=4, sticky="nsew")
             self._graphs.append(graph)
