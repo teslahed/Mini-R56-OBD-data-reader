@@ -6,317 +6,317 @@ address,length,name,label,unit,scale,bias,decimals,gauge_min,gauge_max,poll,veri
 0x000d,2,VSSCD_vSensVal,Vehicle Speed,km/h,0.999024,0,1,,,no,yes,ISTA BETRIEBSWTAB
 0x000f,2,IATSCD_tAir_Carb,Intake Air Temperature,deg C,1.000244,-41.083355,1,,,no,yes,ISTA BETRIEBSWTAB
 0x0010,2,AFSCD_dmAirRawPerTime,Air mass flow (raw),Kg/h,0.036001,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x0021,2,DSMDur_ctDfctDur1_Carb,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x0024,2,AFSCD_rAirNormHiEOBD,Air Mass Flow Plausibility Error high,,0.000061,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x0025,2,AFSCD_rAirNormLoEOBD,Air Mass Flow Plausibility Error low,,0.000061,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x0026,2,AFSCD_rAirThrHiEOBD,,,0.000061,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x0027,2,AFSCD_rAirThrLoEOBD,,,0.000061,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x0037,2,IATSCD_uRawCats_Carb,,mV,0.610958,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x0051,2,AFSCD_uRaw,Air Mass Flow sensor raw Voltage,mV,0.610958,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x006c,2,PFlt_lLstRgnAvrg,Average distance between DPF regens,km,8192.000839,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x0021,2,DSMDur_ctDfctDur1_Carb,OBD: Travelled Distance with MIL on,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x0024,2,AFSCD_rAirNormHiEOBD,Reference value of AFS sensitivity drift high test,,0.000061,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x0025,2,AFSCD_rAirNormLoEOBD,Limit value of AFS sensitivity drift low test,,0.000061,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x0026,2,AFSCD_rAirThrHiEOBD,Reference value of AFS sensitivity drift high test,,0.000061,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x0027,2,AFSCD_rAirThrLoEOBD,Reference value of AFS sensitivity drift low test,,0.000061,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x0037,2,IATSCD_uRawCats_Carb,charge air temperature raw value,mV,0.610958,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x0051,2,AFSCD_uRaw,Air Mass Flow sensor raw Volts,mV,0.610958,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x006c,2,PFlt_lLstRgnAvrg,Average distance 5 DPF regens,km,8192.000839,0,1,,,no,yes,ISTA BETRIEBSWTAB
 0x006d,2,PFlt_lLstRgn,Distance since last DPF regen,km,8192.000839,0,1,,,no,yes,ISTA BETRIEBSWTAB
 0x006e,2,PFltCD_stPresDiffOfsLrn,DPF differential pressure sensor offset learning,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x006f,2,St_ngang,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x0079,2,FMTC_trqInrLimSmk,smoke-limited inner engine torque,Nm,0.114445,-2500.059225,1,,,no,yes,ISTA BETRIEBSWTAB
+0x006f,2,St_ngang,neutral gear status,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x0079,2,FMTC_trqInrLimSmk,torque smoke limit,Nm,0.114445,-2500.059225,1,,,no,yes,ISTA BETRIEBSWTAB
 0x007b,2,AirCtl_rEGR,EGR ratio,%,0.003052,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x007c,2,AirCtl_rTVA,relative TVA position,%,0.003052,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x007c,2,AirCtl_rTVA,Throttle Value ratio,%,0.003052,0,1,,,no,yes,ISTA BETRIEBSWTAB
 0x0080,2,AFSCD_dmAirPerTime,Air mass flow,Kg/h,0.048829,-1599.971484,1,,,no,yes,ISTA BETRIEBSWTAB
 0x0081,2,AFSCD_mAirPerCyl,Air mass per cylinder stroke,mg/Hub,0.048829,-1599.971484,1,0,1200,no,yes,ISTA BETRIEBSWTAB
-0x0082,2,CoEng_stEng,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x0083,2,AFSCD_rAir,,%,0.01,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x0082,2,CoEng_stEng,Current engine status,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x0083,2,AFSCD_rAir,duty cycle of the air temparature signal,%,0.01,0,1,,,no,yes,ISTA BETRIEBSWTAB
 0x0084,2,CoDT_trqDTInDes,Desired drivetrain torque,Nm,0.114445,-2500.059225,1,,,no,yes,ISTA BETRIEBSWTAB
-0x0085,2,AOHtCD_rOut_mp,,%,0.01,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x0086,2,APPCD_rFlt,,%,0.003052,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x0087,2,GlwCtl_stLogic,Glow Control state logic,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x0088,2,GlwCtl_stActrOut,Glow Control Actuator Output state,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x0089,2,APPCD_uRawAPP1,,V,0.000611,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x008a,2,APPCD_uRawAPP2,,V,0.000611,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x008b,2,APSCD_pVal,processed atmospheric (ambient) pressure signal,hPa,0.125002,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x008c,2,APSCD_uRaw,accelerator pedal position sensor,mV,0.610958,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x0085,2,AOHtCD_rOut_mp,auxiliary heater control duty cycle correction,%,0.01,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x0086,2,APPCD_rFlt,Filtered accelerator pedal sensor signal,%,0.003052,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x0087,2,GlwCtl_stLogic,Glow control status,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x0088,2,GlwCtl_stActrOut,Glow control actuator relay output,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x0089,2,APPCD_uRawAPP1,Accelerator pedal 1 position raw value,V,0.000611,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x008a,2,APPCD_uRawAPP2,Accelerator pedal 2 position raw value,V,0.000611,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x008b,2,APSCD_pVal,Atmospheric pressure,hPa,0.125002,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x008c,2,APSCD_uRaw,Atmospheric pressure ADC signal raw voltage,mV,0.610958,0,1,,,no,yes,ISTA BETRIEBSWTAB
 0x008d,2,AirCtl_mDesVal,Desired air mass,mg/Hub,0.048829,-1599.971484,1,0,1200,no,yes,ISTA BETRIEBSWTAB
 0x008e,2,AltCD_rAltLoad,alternator load,%,0.097659,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x008f,2,BPACD_rOut,Boost actuator output,%,0.01,0,1,0,100,no,yes,ISTA BETRIEBSWTAB
+0x008f,2,BPACD_rOut,Duty cycle for power-stage control – BPA,%,0.01,0,1,0,100,no,yes,ISTA BETRIEBSWTAB
 0x0090,2,CoDT_trqGbx,Torque to gearbox,Nm,0.114445,-2500.059225,1,,,no,yes,ISTA BETRIEBSWTAB
 0x0091,2,BPSCD_pOutVal,Intake boost pressure (absolute),hPa,0.125002,0,1,800,3000,no,yes,ISTA BETRIEBSWTAB
 0x0092,2,BPSCD_uRawVal,Boost pressure sensor voltage,mV,0.610958,0,1,,,no,yes,ISTA BETRIEBSWTAB
 0x0093,2,BattCD_u,Battery voltage,V,0.002456,0,1,8,16,no,yes,ISTA BETRIEBSWTAB
 0x0095,2,CTSCD_tClnt,Coolant Temperature,deg C,0.016787,-50.13844,1,,,no,yes,ISTA BETRIEBSWTAB
 0x0096,2,CTSCD_uRaw,Coolant Temperature raw voltage,mV,0.610958,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x0097,2,CoEng_trq,Engine torque coordination,Nm,0.114445,-2500.059225,1,0,250,no,yes,ISTA BETRIEBSWTAB
+0x0097,2,CoEng_trq,Engine torque desired,Nm,0.114445,-2500.059225,1,0,250,no,yes,ISTA BETRIEBSWTAB
 0x0099,2,EGRCD_rOut,EGR valve position,%,0.01,0,1,0,100,no,yes,ISTA BETRIEBSWTAB
-0x009b,2,EGT_st,Exhaust Gas Temp flag,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x009b,2,EGT_st,Request for exhaust aftertreatment regeneration ,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
 0x009d,2,EngM_stSync,Engine Management Synchronization Status,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
 0x009e,2,Eng_nAvrg,Engine speed,rpm,0.125002,0,1,0,5000,no,yes,ISTA BETRIEBSWTAB
-0x009f,2,FMTC_trqInr,inner engine torque,Nm,0.114445,-2500.059225,1,,,no,yes,ISTA BETRIEBSWTAB
+0x009f,2,FMTC_trqInr,Internal engine torque,Nm,0.114445,-2500.059225,1,,,no,yes,ISTA BETRIEBSWTAB
 0x00a0,2,FTSCD_tFuel,Fuel Temperature,deg C,0.016787,-50.13844,1,,,no,yes,ISTA BETRIEBSWTAB
 0x00a1,2,FTSCD_uRaw,Fuel Temp raw voltage,mV,0.610958,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x00a7,2,GlwCtl_stLampOut,glow plug indicator lamp,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x00a8,2,HWEMon_numRecovery,ECU recovery reset count,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x00a9,2,HWEMon_numRecovery1,ECU recovery reset count secondary,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x00aa,2,HWEMon_recLocLow_mp,Low voltage reset,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x00ab,2,HWEMon_recLocLow_mp1,secondary low voltage reset,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x00ac,2,HWEMon_recLocHigh_mp,high voltage reset,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x00ad,2,IATSCD_tAir,Intake Air Temperature Sensor Conditioning,deg C,0.016787,-50.13844,1,,,no,yes,ISTA BETRIEBSWTAB
-0x00ae,2,IATSCD_tAirCats,catalytic converter heating,deg C,0.016787,-50.13844,1,,,no,yes,ISTA BETRIEBSWTAB
-0x00af,2,AFSCD_tAir,Intake Air Temperature,deg C,3.531035,-1.250321,1,,,no,yes,ISTA BETRIEBSWTAB
-0x00b0,2,IATSCD_uRawCats,,mV,0.610958,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x00b2,2,Tn_abstell,,,240.941155,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x00a7,2,GlwCtl_stLampOut,Glow indicator status,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x00a8,2,HWEMon_numRecovery,Source of last reset (>0 = recovery) - low byte,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x00a9,2,HWEMon_numRecovery1,Source of last reset (>0 = recovery) - high byte,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x00aa,2,HWEMon_recLocLow_mp,Recovery location address - low word - low byte,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x00ab,2,HWEMon_recLocLow_mp1,Recovery location address - low word - high byte,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x00ac,2,HWEMon_recLocHigh_mp,Recovery location address - high word - low byte,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x00ad,2,IATSCD_tAir,Intake air temperature,deg C,0.016787,-50.13844,1,,,no,yes,ISTA BETRIEBSWTAB
+0x00ae,2,IATSCD_tAirCats,Charge air temperature downstream of charge-air cooler,deg C,0.016787,-50.13844,1,,,no,yes,ISTA BETRIEBSWTAB
+0x00af,2,AFSCD_tAir,Temperature at air mass sensor,deg C,3.531035,-1.250321,1,,,no,yes,ISTA BETRIEBSWTAB
+0x00b0,2,IATSCD_uRawCats,charge air temperature raw value,mV,0.610958,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x00b2,2,Tn_abstell,Engine-off time,,240.941155,0,1,,,no,yes,ISTA BETRIEBSWTAB
 0x00b3,2,U_gen,Alternator Output Voltage,V,0.1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x00b4,2,HWEMon_numEEPBlockfailed,memory block read/write/checksum fails,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x00b4,2,HWEMon_numEEPBlockfailed,Battery current value,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
 0x00b5,2,InjCtl_qCurr,Injected fuel quantity (actual),mg/cyc,0.003052,-99.998993,1,0,70,no,yes,yes
-0x00b6,2,InjCtl_qSetUnBal,setpoint fuel mass flow rate,mg/cyc,0.003052,-99.998993,1,,,no,yes,ISTA BETRIEBSWTAB
+0x00b6,2,InjCtl_qSetUnBal,Injection quantity desired without quantity balancing control,mg/cyc,0.003052,-99.998993,1,,,no,yes,ISTA BETRIEBSWTAB
 0x00b7,2,LIGov_nSetpoint,target idle engine speed,rpm,0.125002,0,1,,,no,yes,ISTA BETRIEBSWTAB
 0x00b8,2,LIGov_trq,Low Idle Governor Torque,Nm,0.114445,-2500.059225,1,,,no,yes,ISTA BETRIEBSWTAB
-0x00bd,2,PFltCD_uPresDiff,DPF pressure sensor raw volts,mV,0.610958,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x00bd,2,PFltCD_uPresDiff,DPF differential pressure raw volts,mV,0.610958,0,1,,,no,yes,ISTA BETRIEBSWTAB
 0x00be,2,MeUnCD_dcycOut_mp,Fuel metering unit duty cycle,%,0.01,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x00bf,2,PFlt_rSotChrg_mp,DPF soot mass percentage,%,0.478469,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x00c2,2,OxiCCD_tPre,Oxidation Cat Temp,deg C,1.000244,-51.085797,1,,,no,yes,ISTA BETRIEBSWTAB
-0x00c4,2,OxiCCD_uRawTempPre,Exhaust temp sensor voltage (pre-cat),mV,0.610958,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x00c5,2,PFltCD_pDiff,DPF pressure difference,hPa,3.921493,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x00bf,2,PFlt_rSotChrg_mp,soot charge ratio,%,0.478469,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x00c2,2,OxiCCD_tPre,EGT temp pre cat,deg C,1.000244,-51.085797,1,,,no,yes,ISTA BETRIEBSWTAB
+0x00c4,2,OxiCCD_uRawTempPre,EGT temp raw voltage pre cat,mV,0.610958,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x00c5,2,PFltCD_pDiff,DPF differential pressure,hPa,3.921493,0,1,,,no,yes,ISTA BETRIEBSWTAB
 0x00c6,2,PCR_pDesVal,Boost Pressure Desired,hPa,0.125002,0,1,800,3000,no,yes,ISTA BETRIEBSWTAB
 0x00ca,2,PFltCD_tPre,EGT temp pre DPF,deg C,1.000244,-51.085797,1,,,no,yes,ISTA BETRIEBSWTAB
-0x00ce,2,PFltCD_uRawTempPre,EGT temp pre DPF raw volts,mV,0.610958,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x00ce,2,PFltCD_uRawTempPre,EGT temp raw volts re DPF,mV,0.610958,0,1,,,no,yes,ISTA BETRIEBSWTAB
 0x00d0,2,PFlt_dvol,Particulate Filter Flow Rate,l/h,400,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x00d3,2,PFlt_volOilAsh,DPF oil ash calc,l,0.01,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x00d4,2,PFlt_mSot_mp,DPF calculated soot ash,g,0.0001,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x00d7,2,CABCD_rOut,,%,0.391962,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x00d8,2,ArHtCD_rOut,,%,0.391962,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x00d9,2,AirCtl_rCAB,,%,0.003052,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x00da,2,TVASCD_uRaw,TVA raw volts,mV,0.610958,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x00dd,2,CABSCD_uRaw,,mV,0.610958,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x00de,2,CABSCD_rRelPos,,%,0.391962,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x00df,2,RailCD_pPeak,Rail pressure (peak),hPa,30.518202,0,1,0,1600000,no,yes,ISTA BETRIEBSWTAB
+0x00d3,2,PFlt_volOilAsh,DPF Ash mass,l,0.01,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x00d4,2,PFlt_mSot_mp,DPF Soot mass,g,0.0001,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x00d7,2,CABCD_rOut,Charge air cooling bypass output,%,0.391962,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x00d8,2,ArHtCD_rOut,Air warming actuator output,%,0.391962,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x00d9,2,AirCtl_rCAB,Bypass actuator setpoint,%,0.003052,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x00da,2,TVASCD_uRaw,Throttle valve sensor raw value,mV,0.610958,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x00dd,2,CABSCD_uRaw,Charge air cooling bypass sensor raw value,mV,0.610958,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x00de,2,CABSCD_rRelPos,Charge air cooling bypass sensor relative position,%,0.391962,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x00df,2,RailCD_pPeak,Rail pressure (peak) over 10 mins,hPa,30.518202,0,1,0,1600000,no,yes,ISTA BETRIEBSWTAB
 0x00e0,2,RailCD_uPeakRaw,Rail pressure sensor voltage (peak),mV,0.610958,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x00e1,2,Rail_pSetPoint,Rail pressure target,hPa,30.518202,0,1,,1600000,no,yes,ISTA BETRIEBSWTAB
-0x00e2,2,TVACD_rOut,,%,0.01,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x00e3,2,TVASCD_rRelPos,,%,0.391962,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x00e4,2,VSACD_rOut,,%,0.01,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x00e5,2,VSSCD_v,,km/h,0.003815,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x00e6,2,VehDa_tiEngOn,,s,99.902395,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x00e1,2,Rail_pSetPoint,Rail pressure desired,hPa,30.518202,0,1,,1600000,no,yes,ISTA BETRIEBSWTAB
+0x00e2,2,TVACD_rOut,Duty cycle for power-stage control,%,0.01,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x00e3,2,TVASCD_rRelPos,Throttle valve sensor relative position,%,0.391962,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x00e4,2,VSACD_rOut,Duty cycle for power-stage control,%,0.01,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x00e5,2,VSSCD_v,Vehicle speed,km/h,0.003815,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x00e6,2,VehDa_tiEngOn,Current operating time recording,s,99.902395,0,1,,,no,yes,ISTA BETRIEBSWTAB
 0x00e7,2,EGRSCD_uRaw,EGR valve raw voltage,mV,0.610958,0,1,,,no,yes,ISTA BETRIEBSWTAB
 0x00e8,2,EGRSCD_rRelPos,EGR valve relative pos,%,0.391962,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x00e9,2,BPACD_rOut1,boost pressure actuator contro,%,0.391962,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x00e9,2,BPACD_rOut1,Duty cycle for power-stage control - BPA,%,0.391962,0,1,,,no,yes,ISTA BETRIEBSWTAB
 0x00ec,2,OvRMon_tiTDCAvrg,Engine Overrun Monitoring,us,0.152594,-5000.041963,1,,,no,yes,ISTA BETRIEBSWTAB
-0x00ed,2,OvRMon_tiOvRMonActive_mp,,ms,10,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x00ed,2,OvRMon_tiOvRMonActive_mp,Time after activation of monitoring,ms,10,0,1,,,no,yes,ISTA BETRIEBSWTAB
 0x00ee,2,CoEng_trqInrSet,Torque setpoint,Nm,0.114445,-2500.059225,1,,,no,yes,ISTA BETRIEBSWTAB
-0x00ef,2,InjCtl_qSet,Injected fuel quantity (target),mg/cyc,0.003052,-99.998993,1,0,70,no,yes,yes
-0x00f0,2,Absch_korr,shut off correction,,0.004579,-100.02288,1,,,no,yes,ISTA BETRIEBSWTAB
-0x00f1,2,D_soc,Delta state of charge,,0.004578,-100.004574,1,,,no,yes,ISTA BETRIEBSWTAB
+0x00ef,2,InjCtl_qSet,Injected fuel quantity desired,mg/cyc,0.003052,-99.998993,1,0,70,no,yes,yes
+0x00f0,2,Absch_korr,Correction value shut off,,0.004579,-100.02288,1,,,no,yes,ISTA BETRIEBSWTAB
+0x00f1,2,D_soc,Battery load state,,0.004578,-100.004574,1,,,no,yes,ISTA BETRIEBSWTAB
 0x00f2,2,I_batt,battery current,A,0.015259,-200,1,,,no,yes,ISTA BETRIEBSWTAB
-0x00f3,2,Oz_oelkm,,km,10,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x00f3,2,Oz_oelkm,Oil mileage,km,10,0,1,,,no,yes,ISTA BETRIEBSWTAB
 0x00f7,2,Pm_klemmstat,ignition/power terminal status,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
 0x00f8,2,Stat_sv_reg1,Solenoid Valve Status,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
 0x00f9,2,Stat_sv_reg2,Solenoid Valve Status 2,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x00fa,2,T2histshort,,min,14.933333,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x00fb,2,T3histshort,,min,14.933333,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x00fc,2,T4histshort,,min,14.933333,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x00fa,2,T2histshort,T2 histogram as environmental condition during quiescent-current violation,min,14.933333,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x00fb,2,T3histshort,T3 histogram as environmental condition during quiescent-current violation,min,14.933333,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x00fc,2,T4histshort,T3 histogram as environmental condition during quiescent-current violation,min,14.933333,0,1,,,no,yes,ISTA BETRIEBSWTAB
 0x00fe,2,T_batt,Battery temperature,°C,0.1,-60,1,,,no,yes,ISTA BETRIEBSWTAB
 0x00ff,2,U_batt,battery voltage,V,0.00025,6,1,,,no,yes,ISTA BETRIEBSWTAB
 0x1392,2,ACCD_stACPresent,Air conditioning present,,1,0,1,,,yes,yes,ISTA BETRIEBSWTAB
-0x139c,2,AddPmp_stFrstAdd,Additional water pump,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x139c,2,AddPmp_stFrstAdd,Status of initial additive dosing,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
 0x13a6,2,AFSCD_dmAirNorm,Air mass flow (normalised),Kg/h,0.048829,-1599.971484,1,,,no,yes,ISTA BETRIEBSWTAB
-0x13a7,2,AFSCD_tiRaw,raw injection duration,us,0.035714,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x13a7,2,AFSCD_tiRaw,Raw period duration value of air mass sensor,us,0.035714,0,1,,,no,yes,ISTA BETRIEBSWTAB
 0x13a9,2,AFSCD_dmAirSens,Air mass flow (sensor),Kg/h,0.048829,-1599.971484,1,,,no,yes,ISTA BETRIEBSWTAB
-0x13b0,2,AOHt_stShutOff_mp,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x13ba,2,APPCD_stKickDown,Accelerator pedal kickdown switch,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x13b0,2,AOHt_stShutOff_mp,Overview of all shutdown conditions,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x13ba,2,APPCD_stKickDown,Accel Kickdown switch,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
 0x13c4,2,ASDdc_trq,Anti-Jerk torque,Nm,0.114445,-2500.059225,1,,,no,yes,ISTA BETRIEBSWTAB
-0x13c9,2,ASMod_dmIndAirRef,modeled reference air mass flow,Kg/h,0.048829,-1599.971484,1,,,no,yes,ISTA BETRIEBSWTAB
-0x13ce,2,AccPed_trqDes,Accelerator Pedal Desired Torque,Nm,0.114445,-2500.058653,1,-200,600,no,yes,ISTA BETRIEBSWTAB
+0x13c9,2,ASMod_dmIndAirRef,reference of gas mass flow into the engine,Kg/h,0.048829,-1599.971484,1,,,no,yes,ISTA BETRIEBSWTAB
+0x13ce,2,AccPed_trqDes,Driver demand torque,Nm,0.114445,-2500.058653,1,-200,600,no,yes,ISTA BETRIEBSWTAB
 0x13e2,2,AirCtl_mGvnrDvt,Air Mass Controller Deviation,mg/Hub,0.048829,-1599.971484,1,,,no,yes,ISTA BETRIEBSWTAB
 0x13e4,2,AirCtl_stMonitor,Air Control status Monitor,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
 0x13e7,2,AirCtl_mMaxDvt_mp,maximum air mass control deviation,mg/Hub,0.048829,-1599.971484,1,,,no,yes,ISTA BETRIEBSWTAB
 0x13e8,2,AirCtl_mMinDvt_mp,minimum air mass control deviation,mg/Hub,0.048829,-1599.971484,1,,,no,yes,ISTA BETRIEBSWTAB
 0x13e9,2,AirCtl_stAirCtl,intake air mass state,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x13ea,2,AirSys_stLrn,Air Intake adaption state,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x13eb,2,AirSys_stLrn1,Air Intake adaption state 2,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x13ec,2,BrkCD_stMnSwtRawVal,brake switch state,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x13ed,2,BrkCD_stRedSwtRawVal,brake light state,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x13ea,2,AirSys_stLrn,"Signal for reading different learning states of EGRSCD, CABSCD and TVASCD",,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x13eb,2,AirSys_stLrn1,"Signal for reading different learning states of EGRSCD, CABSCD and TVASCD",,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x13ec,2,BrkCD_stMnSwtRawVal,"Signal for reading different learning states of EGRSCD, CABSCD and TVASCD",,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x13ed,2,BrkCD_stRedSwtRawVal,"Signal for reading different learning states of EGRSCD, CABSCD and TVASCD",,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
 0x13ee,2,BrkCD_ctUnPlaus_mp,Brake Pedal Switch Plausibility Counter fault,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x13f1,2,Layer_b_fapmmess,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x13fc,2,Clg_tiDynTst,,s,0.999024,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x13fd,2,Clg_dtDynTst,,K,0.0125,-50.000763,1,,,no,yes,ISTA BETRIEBSWTAB
-0x13ff,2,Clg_tEndDynTst,,deg C,0.016787,-50.13844,1,,,no,yes,ISTA BETRIEBSWTAB
+0x13f1,2,Layer_b_fapmmess,Quiescent current measurement status,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x13fc,2,Clg_tiDynTst,actual time of test,s,0.999024,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x13fd,2,Clg_dtDynTst,rise in temperature since start of test,K,0.0125,-50.000763,1,,,no,yes,ISTA BETRIEBSWTAB
+0x13ff,2,Clg_tEndDynTst,CTSCD_tClnt at the end of test,deg C,0.016787,-50.13844,1,,,no,yes,ISTA BETRIEBSWTAB
 0x1450,2,CoEng_stShutOff,Engine shut off command,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
 0x1451,2,CoEng_trqInrLtd,torque intervention limitation,Nm,0.114445,-2500.059225,1,,,no,yes,ISTA BETRIEBSWTAB
-0x1453,2,CoEng_trqLimMin_mp,,Nm,0.114445,-2500.059225,1,,,no,yes,ISTA BETRIEBSWTAB
-0x1454,2,CoEng_stTrqLimErr,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x1455,2,CoEng_stRevShutOff,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x1456,2,CoEng_stRevShutOff1,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x1457,2,CoEng_stRevShutOff2,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x1458,2,CoEng_stRevShutOff3,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x1459,2,CoEng_volFlConsum,,ul/20ms,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x145a,2,CoEng_stIRevShutOff,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x145b,2,CoEng_stIRevShutOff1,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x145c,2,CoEng_stIRevShutOff2,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x145d,2,CoEng_stIRevShutOff3,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x1464,2,CoVM_trqPrpDes,Powertrain desired torque,Nm,0.114445,-2500.058653,1,,,no,yes,ISTA BETRIEBSWTAB
-0x146e,2,ConvCD_stRawVal,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x1482,2,CrCCD_stKey,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x148c,2,CrCtl_numGear,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x148d,2,CrCtl_stLampOut,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x148e,2,CrCtl_stShutOffCode1_mp,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x148f,2,CrCtl_stShutOffCode2_mp,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x1490,2,CrCtl_stShutOffFrz1_mp,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x1491,2,CrCtl_stShutOffFrz2_mp,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x1453,2,CoEng_trqLimMin_mp,Limiting torque if no torque-limiting system fault is present (minimum of smoke limit and engine mechanical protection),Nm,0.114445,-2500.059225,1,,,no,yes,ISTA BETRIEBSWTAB
+0x1454,2,CoEng_stTrqLimErr,state ramp for torque limitation in case of system error,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x1455,2,CoEng_stRevShutOff,"reversible, activated shut off requests byte 1",,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x1456,2,CoEng_stRevShutOff1,"reversible, activated shut off requests byte 2",,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x1457,2,CoEng_stRevShutOff2,"reversible, activated shut off requests byte 3",,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x1458,2,CoEng_stRevShutOff3,"reversible, activated shut off requests byte 4",,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x1459,2,CoEng_volFlConsum,fuel consumption integral [ul],ul/20ms,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x145a,2,CoEng_stIRevShutOff,"irreversible, activated shut off requests byte 1",,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x145b,2,CoEng_stIRevShutOff1,"irreversible, activated shut off requests byte 2",,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x145c,2,CoEng_stIRevShutOff2,"irreversible, activated shut off requests byte 3",,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x145d,2,CoEng_stIRevShutOff3,"irreversible, activated shut off requests byte 4",,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x1464,2,CoVM_trqPrpDes,Requested drive torque,Nm,0.114445,-2500.058653,1,,,no,yes,ISTA BETRIEBSWTAB
+0x146e,2,ConvCD_stRawVal,Clutch signal raw value,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x1482,2,CrCCD_stKey,Return value,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x148c,2,CrCtl_numGear,FGR gear,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x148d,2,CrCtl_stLampOut,CrCtl lamp status (transmitted via CAN),,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x148e,2,CrCtl_stShutOffCode1_mp,Low byte of CrCtl_shutOffCode (used as a signal),,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x148f,2,CrCtl_stShutOffCode2_mp,Low byte of CrCtl_shutOffCode (used as a signal),,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x1490,2,CrCtl_stShutOffFrz1_mp,latched shutoff reason,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x1491,2,CrCtl_stShutOffFrz2_mp,latched shutoff reason,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
 0x1492,2,CrCtl_trqDes,desired cruise control torque,Nm,0.114445,-2500.058653,1,,,no,yes,ISTA BETRIEBSWTAB
 0x1493,2,CrCtl_vDes,Desired cruise control velocity,km/h,0.003815,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x14a0,2,CrSCD_stIncErr_mp,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x14a1,2,CrSCD_stIncSyncInc_mp,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x14aa,2,PCR_stDfpPCRGvnrDvtMax,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x14ab,2,PCR_stDfpPCRGvnrDvtMin,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x14b4,2,DSMDur_ctDfctDur1,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x14b5,2,DSMDur_ctDfctDur2,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x14b6,2,DSMDur_stGlobalDefCnt_mp,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x14b7,2,DSM_ctOBDPath,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x14b8,2,DSM_ctRdyActCyc_mp,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x14b9,2,DSM_ctRdyTstCompr_mp,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x14ba,2,DSM_ctRdyTstEGR_mp,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x14bb,2,DSM_ctRdyTstFuel_mp,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x14bc,2,DSM_ctRdyTstMisf_mp,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x14bd,2,DSM_ctTstPath,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x14be,2,DSM_stCycles,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x14bf,2,DSM_stMIL,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x14c0,2,DSM_stRdyAB,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x14c1,2,DSM_stRdyCD,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x14c2,2,DSM_stSysLamp,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x14c3,2,DSM_tiDCDelay_mp,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x14a0,2,CrSCD_stIncErr_mp,error state of increment-system inclusive increment-speed buffer,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x14a1,2,CrSCD_stIncSyncInc_mp,sync.-state of increment signal related to the absolute engine position,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x14aa,2,PCR_stDfpPCRGvnrDvtMax,Status of fault path Dfp_PCRGvnrDvtMax_mp,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x14ab,2,PCR_stDfpPCRGvnrDvtMin,Status of fault path Dfp_PCRGvnrDvtMin_mp,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x14b4,2,DSMDur_ctDfctDur1,Fault duration counter value,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x14b5,2,DSMDur_ctDfctDur2,Fault duration counter value 2,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x14b6,2,DSMDur_stGlobalDefCnt_mp,Activation and reset status of the two global fault duration counters,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x14b7,2,DSM_ctOBDPath,Number of current OBD faults in fault memory,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x14b8,2,DSM_ctRdyActCyc_mp,Status of each readiness bit from the current driving cycle,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x14b9,2,DSM_ctRdyTstCompr_mp,Number of fault paths tested in this cycle belonging to the Comprehensive Components readiness bit,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x14ba,2,DSM_ctRdyTstEGR_mp,Number of fault paths tested in this cycle belonging to the EGR readiness bit,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x14bb,2,DSM_ctRdyTstFuel_mp,Number of fault paths tested in this cycle belonging to the Fuel System readiness bit,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x14bc,2,DSM_ctRdyTstMisf_mp,Number of fault paths tested in this cycle belonging to the Misfire readiness bit,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x14bd,2,DSM_ctTstPath,Number of tested fault paths,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x14be,2,DSM_stCycles,"DSM trigger cycle status (WUC, DC, ...)",,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x14bf,2,DSM_stMIL,"DSM MIL request status (1 = steady, 2 = flashing)",,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x14c0,2,DSM_stRdyAB,Readiness status for diagnostic interface according to SAE J1979 PID1 Byte A + B,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x14c1,2,DSM_stRdyCD,Readiness status for diagnostic interface according to SAE J1979 PID1 Byte C + D,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x14c2,2,DSM_stSysLamp,DSM system lamp request status (1 = steady),,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x14c3,2,DSM_tiDCDelay_mp,Current time for driving-cycle delay time,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
 0x14e6,2,EBTSCD_tECU,ECU temp,deg C,0.016787,-50.13844,1,,,no,yes,ISTA BETRIEBSWTAB
-0x1504,2,Eep_cntDefBlk,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x1505,2,Eep_cntReInitBlk,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x1554,2,EngM_trqFrc,Torque correction,Nm,0.114445,-2500.059225,1,,,no,yes,ISTA BETRIEBSWTAB
-0x155e,2,ErLpCD_stMil,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x1504,2,Eep_cntDefBlk,defect EEPROM Blocks counter,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x1505,2,Eep_cntReInitBlk,repaired EEPROM Blocks counter,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x1554,2,EngM_trqFrc,Current friction torque,Nm,0.114445,-2500.059225,1,,,no,yes,ISTA BETRIEBSWTAB
+0x155e,2,ErLpCD_stMil,Status of the MIL and source of activation,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
 0x1568,2,FlMng_qLimSmk,Smoke Limitation Fuel Quantity,mg/hub,0.003052,-99.998993,1,,,no,yes,ISTA BETRIEBSWTAB
-0x157c,2,FBC_DXSl_mp[0],,%,0.000036,-1.170332,1,,,no,yes,ISTA BETRIEBSWTAB
-0x157d,2,FBC_DXSl_mp[1],,%,0.000036,-1.170332,1,,,no,yes,ISTA BETRIEBSWTAB
-0x157e,2,FBC_DXSl_mp[2],,%,0.000036,-1.170332,1,,,no,yes,ISTA BETRIEBSWTAB
-0x157f,2,FBC_DXSl_mp[3],,%,0.000036,-1.170332,1,,,no,yes,ISTA BETRIEBSWTAB
-0x1580,2,FBC_DXSl_mp[4],,%,0.000036,-1.170332,1,,,no,yes,ISTA BETRIEBSWTAB
-0x1581,2,FBC_DXSl_mp[5],,%,0.000036,-1.170332,1,,,no,yes,ISTA BETRIEBSWTAB
-0x1582,2,FBC_DXSl_mp[6],,%,0.000036,-1.170332,1,,,no,yes,ISTA BETRIEBSWTAB
-0x1583,2,FBC_DXSl_mp[7],,%,0.000036,-1.170332,1,,,no,yes,ISTA BETRIEBSWTAB
-0x1584,2,FBC_DXSl_mp[8],,%,0.000036,-1.170332,1,,,no,yes,ISTA BETRIEBSWTAB
-0x1585,2,FBC_DXSl_mp[9],,%,0.000036,-1.170332,1,,,no,yes,ISTA BETRIEBSWTAB
-0x1586,2,FBC_DXSl_mp[10],,%,0.000036,Injection 1,1,,,no,yes,ISTA BETRIEBSWTAB
-0x1587,2,FBC_DXSl_mp[11],,%,0.000036,-1.170332,1,,,no,yes,ISTA BETRIEBSWTAB
-0x1588,2,FBC_q,,mg/hub,0.047053,-6.022838,1,,,no,yes,ISTA BETRIEBSWTAB
-0x1589,2,FBC_qDvtCyl[3],,mg/hub,0.047053,-6.022838,1,,,no,yes,ISTA BETRIEBSWTAB
-0x158a,2,FBC_qDvtCyl[2],,mg/hub,0.047053,-6.022838,1,,,no,yes,ISTA BETRIEBSWTAB
-0x158b,2,FBC_qDvtCyl[1],,mg/hub,0.047053,-6.022838,1,,,no,yes,ISTA BETRIEBSWTAB
-0x158c,2,FBC_qDvtCyl[0],,mg/hub,0.047053,-6.022838,1,,,no,yes,ISTA BETRIEBSWTAB
-0x1592,2,EGRSCD_stOfsLrnStMch_mp,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x1593,2,TVASCD_stOfsLrnStMch_mp,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x1594,2,CABSCD_stOfsLrnStMch_mp,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x159a,2,TVASCD_rOfsLrnFrst,,%,0.003052,-99.998993,1,,,no,yes,ISTA BETRIEBSWTAB
-0x159b,2,TVASCD_rOfsLrnLst,,%,0.003052,-99.998993,1,,,no,yes,ISTA BETRIEBSWTAB
-0x159c,2,TVASCD_rOfsLrnNew,,%,0.003052,-99.998993,1,,,no,yes,ISTA BETRIEBSWTAB
-0x159d,2,TVASCD_rOfsLrnVlv,,%,0.003052,-99.998993,1,,,no,yes,ISTA BETRIEBSWTAB
-0x15a4,2,EGRSCD_rOfsLrnFrst,,%,0.003052,-99.998993,1,,,no,yes,ISTA BETRIEBSWTAB
-0x15a5,2,EGRSCD_rOfsLrnLst,,%,0.003052,-99.998993,1,,,no,yes,ISTA BETRIEBSWTAB
-0x15a6,2,EGRSCD_rOfsLrnNew,,%,0.003052,-99.998993,1,,,no,yes,ISTA BETRIEBSWTAB
-0x15a7,2,EGRSCD_rOfsLrnVlv,,%,0.003052,-99.998993,1,,,no,yes,ISTA BETRIEBSWTAB
-0x15ae,2,CABSCD_rOfsLrnFrst,,%,0.003052,-99.998993,1,,,no,yes,ISTA BETRIEBSWTAB
-0x15af,2,CABSCD_rOfsLrnLst,,%,0.003052,-99.998993,1,,,no,yes,ISTA BETRIEBSWTAB
-0x15b0,2,CABSCD_rOfsLrnNew,,%,0.003052,-99.998993,1,,,no,yes,ISTA BETRIEBSWTAB
-0x15b1,2,CABSCD_rOfsLrnVlv,,%,0.003052,-99.998993,1,,,no,yes,ISTA BETRIEBSWTAB
-0x15d6,2,FMTC_qStrt,,mg/hub,0.003052,-99.998993,1,,,no,yes,ISTA BETRIEBSWTAB
-0x15e0,2,FrmMng_lSum,,km,8,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x15e4,2,FrmMng_swtAC_mp,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x15e5,2,FrmMng_tEnv,,deg C,0.016787,-50.13844,1,,,no,yes,ISTA BETRIEBSWTAB
-0x1611,2,FanCD_stOut1,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x1612,2,FanCD_stOut2,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x1613,2,FanCtl_rOutVal,,%,0.391962,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x1614,2,FanCtl_stOut,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x1644,2,Gearbx_stGear,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x1645,2,Gearbx_swtType,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x16a8,2,IATSCD_tAirLin,,deg C,3.531035,-1.250321,1,,,no,yes,ISTA BETRIEBSWTAB
-0x16a9,2,IATSCD_tAirLinCats,,deg C,0.016787,-50.13844,1,,,no,yes,ISTA BETRIEBSWTAB
-0x16b2,2,IndSys_rVSA,,%,0.01,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x16bc,2,InjCrv_phiMI1Des,,deg CrS,0.00293,-90.351389,1,,,no,yes,ISTA BETRIEBSWTAB
-0x16bd,2,InjCrv_phiPiI1Des,,deg CrS,0.00293,-90.351389,1,,,no,yes,ISTA BETRIEBSWTAB
-0x16be,2,InjCrv_phiPiI2Des,,deg CrS,0.00293,-90.351389,1,,,no,yes,ISTA BETRIEBSWTAB
-0x16bf,2,InjCrv_phiPiI3Des,,deg CrS,0.00293,-90.351389,1,,,no,yes,ISTA BETRIEBSWTAB
-0x16c0,2,InjCrv_phiPoI1Des,,deg CrS,0.00293,-90.351389,1,,,no,yes,ISTA BETRIEBSWTAB
-0x16c1,2,InjCrv_phiPoI2Des,,deg CrS,0.00293,-90.351389,1,,,no,yes,ISTA BETRIEBSWTAB
-0x16c2,2,InjCrv_qMI1Des,,mg/inj,0.001526,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x16c3,2,InjCrv_qPiI1Bas_mp,,mg/inj,0.001526,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x16c4,2,InjCrv_qPiI1Des,,mg/inj,0.001526,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x16c5,2,InjCrv_qPiI2Bas_mp,,mg/inj,0.001526,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x16c6,2,InjCrv_qPiI2Des,,mg/inj,0.001526,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x16c7,2,InjCrv_qPiI3Des,,mg/inj,0.001526,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x16c8,2,InjCrv_qPoI1Des,,mg/inj,0.001526,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x16c9,2,InjCrv_qPoI2Des,,mg/inj,0.001526,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x16ca,2,InjCrv_stPiI1_mp,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x16cb,2,InjCrv_stPiI2_mp,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x16cc,2,InjCrv_tiMI1ET,main injection 1 time,us,0.152594,-5000.041963,1,,,no,yes,ISTA BETRIEBSWTAB
-0x16cd,2,InjCrv_tiPiI1Bas_mp,,us,0.152594,-5000.041963,1,,,no,yes,ISTA BETRIEBSWTAB
-0x16ce,2,InjCrv_tiPiI1Des,,us,0.152594,-5000.041963,1,,,no,yes,ISTA BETRIEBSWTAB
-0x16cf,2,InjCrv_tiPiI2Des,,us,0.152594,-5000.041963,1,,,no,yes,ISTA BETRIEBSWTAB
-0x16d0,2,InjCrv_tiPoI2Des,,us,0.152594,-5000.041963,1,,,no,yes,ISTA BETRIEBSWTAB
-0x16d1,2,InjCrv_stPoI1_mp,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x16d2,2,InjCrv_phiPiI1Conv_mp,,deg CrS,1.411765,-180.70591,1,,,no,yes,ISTA BETRIEBSWTAB
-0x16d3,2,InjCrv_phiPoI2Conv_mp,,deg CrS,1.411765,-180.70591,1,,,no,yes,ISTA BETRIEBSWTAB
-0x16f8,2,InjCtl_qLim,,mg/cyc,0.003052,-99.998993,1,,,no,yes,ISTA BETRIEBSWTAB
-0x1720,2,InjVCD_tiMI1ET_mp,,us,0.152594,-5000.041963,1,,,no,yes,ISTA BETRIEBSWTAB
-0x1721,2,InjVCD_tiPiI1ET_mp,,us,0.152594,-5000.041963,1,,,no,yes,ISTA BETRIEBSWTAB
-0x1732,2,InjVCD_tiPiI2ET_mp,,us,0.152594,-5000.041963,1,,,no,yes,ISTA BETRIEBSWTAB
-0x1748,2,InjVCD_tiPoI1ET_mp,,us,Injection 1,-5000.041963,1,,,no,yes,ISTA BETRIEBSWTAB
-0x1749,2,InjVCD_tiPoI2ET_mp,,us,0.152594,-5000.041963,1,,,no,yes,ISTA BETRIEBSWTAB
-0x1770,2,InjVlv_nCyl4,,rpm,0.125002,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x1771,2,InjVlv_nCyl3,,rpm,0.125002,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x1772,2,InjVlv_nCyl2,,rpm,0.125002,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x1773,2,InjVlv_nCyl1,,rpm,0.125002,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x177a,2,InjVlv_qFBCCyl4,,mg/hub,0.047053,-6.022838,1,,,no,yes,ISTA BETRIEBSWTAB
-0x177b,2,InjVlv_qFBCCyl3,,mg/hub,0.047053,-6.022838,1,,,no,yes,ISTA BETRIEBSWTAB
-0x177c,2,InjVlv_qFBCCyl2,,mg/hub,0.047053,-6.022838,1,,,no,yes,ISTA BETRIEBSWTAB
-0x177d,2,InjVlv_qFBCCyl1,,mg/hub,0.047053,-6.022838,1,,,no,yes,ISTA BETRIEBSWTAB
-0x177e,2,InjVlv_stErrBnk1,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x177f,2,InjVlv_stErrBnk2,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x17d4,2,LIGov_st,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x182e,2,GearCD_ctNeutrGearUnPlausTot,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x1838,2,MeUnCD_iActFlt_mp,,mA,0.228891,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x1839,2,MeUnCD_uRawVal_mp,,mV,0.610958,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x1842,2,MeUn_iSet_mp,,mA,0.228891,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x186a,2,MRlyCD_stMon,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x187e,2,OPSCD_stSigOut,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x187f,2,OPSCD_stpOEL,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x189c,2,PCR_rBPA,,%,0.003052,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x189d,2,PCR_stMonitor,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x189e,2,PCR_rGvnr,,%,0.003052,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x1906,2,PFlt_lBefCln,Time between DPF regens,km,8192.000839,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x1907,2,PFlt_stSecAir,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x1908,2,PFlt_stExhGsChrg,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x1909,2,PFlt_stCritDrv,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x190a,2,PFlt_lFailLstRgn_mp,,km,8192.000839,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x190b,2,PFlt_tiRgnStrt_mp,,ms,10,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x190c,2,PFlt_stRgnDurStM,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x1964,2,Rail_dvolMeUnSet,Metering unit volume setpoint,mm3/s,10,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x1965,2,Rail_pSetPointZFC_mp,,hPa,30.518202,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x1966,2,Rail_stCtlLoop,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x19c8,2,StSys_trqStrt,Status of System: Torque Structure,Nm,0.114445,-2500.059225,1,,,no,yes,ISTA BETRIEBSWTAB
-0x19ca,2,StSys_stActrOut,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x19fa,2,St_msaaa,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x19fb,2,St_msaaad,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x19fc,2,St_msaanz,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x19fd,2,St_msaav,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x19ff,2,St_msaavd11,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x1a00,2,St_msaavd2,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x1a01,2,St_msaea,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x1a02,2,St_msaev,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x1a04,2,St_msabsd,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x1a05,2,St_msabsd1,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x1a06,2,St_msaavd,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x1a07,2,St_msaavd1,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x1a2c,2,T15CD_stWakeUpRawVal_mp,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x1a90,2,VSSCD_a,,m/s^2,0.000305,-9.999899,1,,,no,yes,ISTA BETRIEBSWTAB
-0x1af4,2,VehDa_lSum,odometer sum,km,8192.000839,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x157c,2,FBC_DXSl_mp[0],Relative filtered tooth-pitch error 00,%,0.000036,-1.170332,1,,,no,yes,ISTA BETRIEBSWTAB
+0x157d,2,FBC_DXSl_mp[1],Relative filtered tooth-pitch error 01,%,0.000036,-1.170332,1,,,no,yes,ISTA BETRIEBSWTAB
+0x157e,2,FBC_DXSl_mp[2],Relative filtered tooth-pitch error 02,%,0.000036,-1.170332,1,,,no,yes,ISTA BETRIEBSWTAB
+0x157f,2,FBC_DXSl_mp[3],Relative filtered tooth-pitch error 03,%,0.000036,-1.170332,1,,,no,yes,ISTA BETRIEBSWTAB
+0x1580,2,FBC_DXSl_mp[4],Relative filtered tooth-pitch error 04,%,0.000036,-1.170332,1,,,no,yes,ISTA BETRIEBSWTAB
+0x1581,2,FBC_DXSl_mp[5],Relative filtered tooth-pitch error 05,%,0.000036,-1.170332,1,,,no,yes,ISTA BETRIEBSWTAB
+0x1582,2,FBC_DXSl_mp[6],Relative filtered tooth-pitch error 06,%,0.000036,-1.170332,1,,,no,yes,ISTA BETRIEBSWTAB
+0x1583,2,FBC_DXSl_mp[7],Relative filtered tooth-pitch error 07,%,0.000036,-1.170332,1,,,no,yes,ISTA BETRIEBSWTAB
+0x1584,2,FBC_DXSl_mp[8],Relative filtered tooth-pitch error 08,%,0.000036,-1.170332,1,,,no,yes,ISTA BETRIEBSWTAB
+0x1585,2,FBC_DXSl_mp[9],Relative filtered tooth-pitch error 09,%,0.000036,-1.170332,1,,,no,yes,ISTA BETRIEBSWTAB
+0x1586,2,FBC_DXSl_mp[10],Relative filtered tooth-pitch error 10,%,0.000036,-1.170332,1,,,no,yes,ISTA BETRIEBSWTAB
+0x1587,2,FBC_DXSl_mp[11],Relative filtered tooth-pitch error 11,%,0.000036,-1.170332,1,,,no,yes,ISTA BETRIEBSWTAB
+0x1588,2,FBC_q,Quantity output of the FBC to InjCtl,mg/hub,0.047053,-6.022838,1,,,no,yes,ISTA BETRIEBSWTAB
+0x1589,2,FBC_qDvtCyl[3],Integrator value array of FBC 4,mg/hub,0.047053,-6.022838,1,,,no,yes,ISTA BETRIEBSWTAB
+0x158a,2,FBC_qDvtCyl[2],Integrator value array of FBC 3,mg/hub,0.047053,-6.022838,1,,,no,yes,ISTA BETRIEBSWTAB
+0x158b,2,FBC_qDvtCyl[1],Integrator value array of FBC 2,mg/hub,0.047053,-6.022838,1,,,no,yes,ISTA BETRIEBSWTAB
+0x158c,2,FBC_qDvtCyl[0],Integrator value array of FBC 1,mg/hub,0.047053,-6.022838,1,,,no,yes,ISTA BETRIEBSWTAB
+0x1592,2,EGRSCD_stOfsLrnStMch_mp,status of closed valve,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x1593,2,TVASCD_stOfsLrnStMch_mp,current state of state machine,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x1594,2,CABSCD_stOfsLrnStMch_mp,current state of state machine,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x159a,2,TVASCD_rOfsLrnFrst,First learnt offset value of TVASCD,%,0.003052,-99.998993,1,,,no,yes,ISTA BETRIEBSWTAB
+0x159b,2,TVASCD_rOfsLrnLst,Last learnt offset value of TVASCD,%,0.003052,-99.998993,1,,,no,yes,ISTA BETRIEBSWTAB
+0x159c,2,TVASCD_rOfsLrnNew,New adaption value of TVASCD,%,0.003052,-99.998993,1,,,no,yes,ISTA BETRIEBSWTAB
+0x159d,2,TVASCD_rOfsLrnVlv,Duty cycle of offset learnt value of TVASCD,%,0.003052,-99.998993,1,,,no,yes,ISTA BETRIEBSWTAB
+0x15a4,2,EGRSCD_rOfsLrnFrst,First learned offset value of EGRSCD,%,0.003052,-99.998993,1,,,no,yes,ISTA BETRIEBSWTAB
+0x15a5,2,EGRSCD_rOfsLrnLst,Last learned offset value of EGRSCD,%,0.003052,-99.998993,1,,,no,yes,ISTA BETRIEBSWTAB
+0x15a6,2,EGRSCD_rOfsLrnNew,New adaption value of EGRSCD,%,0.003052,-99.998993,1,,,no,yes,ISTA BETRIEBSWTAB
+0x15a7,2,EGRSCD_rOfsLrnVlv,Duty cycle of Offset learnt value of EGRSCD,%,0.003052,-99.998993,1,,,no,yes,ISTA BETRIEBSWTAB
+0x15ae,2,CABSCD_rOfsLrnFrst,First learned offset value of CABSCD,%,0.003052,-99.998993,1,,,no,yes,ISTA BETRIEBSWTAB
+0x15af,2,CABSCD_rOfsLrnLst,Last learned offset value of CABSCD,%,0.003052,-99.998993,1,,,no,yes,ISTA BETRIEBSWTAB
+0x15b0,2,CABSCD_rOfsLrnNew,New adaption value of CABSCD,%,0.003052,-99.998993,1,,,no,yes,ISTA BETRIEBSWTAB
+0x15b1,2,CABSCD_rOfsLrnVlv,Duty cycle of Offset learnt value of CABSCD,%,0.003052,-99.998993,1,,,no,yes,ISTA BETRIEBSWTAB
+0x15d6,2,FMTC_qStrt,Fuel mass during engine start,mg/hub,0.003052,-99.998993,1,,,no,yes,ISTA BETRIEBSWTAB
+0x15e0,2,FrmMng_lSum,Vehicle odometer reading,km,8,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x15e4,2,FrmMng_swtAC_mp,Air-conditioning compressor switch,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x15e5,2,FrmMng_tEnv,Ambient temperature,deg C,0.016787,-50.13844,1,,,no,yes,ISTA BETRIEBSWTAB
+0x1611,2,FanCD_stOut1,Fan control at output 1,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x1612,2,FanCD_stOut2,Fan control at output 2,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x1613,2,FanCtl_rOutVal,duty cycle output to the component driver,%,0.391962,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x1614,2,FanCtl_stOut,Active Status of Fan Control in Afterrun mode,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x1644,2,Gearbx_stGear,Gear information,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x1645,2,Gearbx_swtType,Gearbox type,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x16a8,2,IATSCD_tAirLin,Linearised air temperature,deg C,3.531035,-1.250321,1,,,no,yes,ISTA BETRIEBSWTAB
+0x16a9,2,IATSCD_tAirLinCats,Charge air temperature without substitute value,deg C,0.016787,-50.13844,1,,,no,yes,ISTA BETRIEBSWTAB
+0x16b2,2,IndSys_rVSA,Intake port shutoff target position,%,0.01,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x16bc,2,InjCrv_phiMI1Des,Desired reference angle for start of MI1,deg CrS,0.00293,-90.351389,1,,,no,yes,ISTA BETRIEBSWTAB
+0x16bd,2,InjCrv_phiPiI1Des,Desired angle component for PiI1 start of actuation,deg CrS,0.00293,-90.351389,1,,,no,yes,ISTA BETRIEBSWTAB
+0x16be,2,InjCrv_phiPiI2Des,Desired angle component for PiI2 start of actuation,deg CrS,0.00293,-90.351389,1,,,no,yes,ISTA BETRIEBSWTAB
+0x16bf,2,InjCrv_phiPiI3Des,Desired angle component for PiI3 start of actuation,deg CrS,0.00293,-90.351389,1,,,no,yes,ISTA BETRIEBSWTAB
+0x16c0,2,InjCrv_phiPoI1Des,Desired reference angle for start of PoI1,deg CrS,0.00293,-90.351389,1,,,no,yes,ISTA BETRIEBSWTAB
+0x16c1,2,InjCrv_phiPoI2Des,Desired reference angle for start of PoI2,deg CrS,0.00293,-90.351389,1,,,no,yes,ISTA BETRIEBSWTAB
+0x16c2,2,InjCrv_qMI1Des,Main injection target quantity,mg/inj,0.001526,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x16c3,2,InjCrv_qPiI1Bas_mp,PiI1 injection quantity base value,mg/inj,0.001526,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x16c4,2,InjCrv_qPiI1Des,Desired injection quantity PiI 1,mg/inj,0.001526,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x16c5,2,InjCrv_qPiI2Bas_mp,PiI2 injection quantity base value,mg/inj,0.001526,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x16c6,2,InjCrv_qPiI2Des,Desired injection quantity PiI 2,mg/inj,0.001526,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x16c7,2,InjCrv_qPiI3Des,Desired injection quantity PiI 3,mg/inj,0.001526,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x16c8,2,InjCrv_qPoI1Des,Desired injection quantity PoI 1,mg/inj,0.001526,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x16c9,2,InjCrv_qPoI2Des,Desired injection quantity PoI 2,mg/inj,0.001526,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x16ca,2,InjCrv_stPiI1_mp,PiI1 enable status,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x16cb,2,InjCrv_stPiI2_mp,PiI2 enable status,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x16cc,2,InjCrv_tiMI1ET,Estimated actuation duration of MI1,us,0.152594,-5000.041963,1,,,no,yes,ISTA BETRIEBSWTAB
+0x16cd,2,InjCrv_tiPiI1Bas_mp,injection quantity PiI1 base value,us,0.152594,-5000.041963,1,,,no,yes,ISTA BETRIEBSWTAB
+0x16ce,2,InjCrv_tiPiI1Des,Desired time component for PiI1 start of actuation,us,0.152594,-5000.041963,1,,,no,yes,ISTA BETRIEBSWTAB
+0x16cf,2,InjCrv_tiPiI2Des,Desired time component for PiI2 start of actuation,us,0.152594,-5000.041963,1,,,no,yes,ISTA BETRIEBSWTAB
+0x16d0,2,InjCrv_tiPoI2Des,Desired reference time component for PoI2 start,us,0.152594,-5000.041963,1,,,no,yes,ISTA BETRIEBSWTAB
+0x16d1,2,InjCrv_stPoI1_mp,bitfield of PoI1 release conditions,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x16d2,2,InjCrv_phiPiI1Conv_mp,converted InjCrv_tiPiI1Des to an angle,deg CrS,1.411765,-180.70591,1,,,no,yes,ISTA BETRIEBSWTAB
+0x16d3,2,InjCrv_phiPoI2Conv_mp,converted InjCrv_tiPoI2Des to an angle,deg CrS,1.411765,-180.70591,1,,,no,yes,ISTA BETRIEBSWTAB
+0x16f8,2,InjCtl_qLim,fuel mass limitation value,mg/cyc,0.003052,-99.998993,1,,,no,yes,ISTA BETRIEBSWTAB
+0x1720,2,InjVCD_tiMI1ET_mp,Main injection 1 actuation duration,us,0.152594,-5000.041963,1,,,no,yes,ISTA BETRIEBSWTAB
+0x1721,2,InjVCD_tiPiI1ET_mp,Pre-injection 1 actuation duration,us,0.152594,-5000.041963,1,,,no,yes,ISTA BETRIEBSWTAB
+0x1732,2,InjVCD_tiPiI2ET_mp,Pre-injection 2 actuation duration,us,0.152594,-5000.041963,1,,,no,yes,ISTA BETRIEBSWTAB
+0x1748,2,InjVCD_tiPoI1ET_mp,Post-injection 1 actuation duration,us,0.152594,-5000.041963,1,,,no,yes,ISTA BETRIEBSWTAB
+0x1749,2,InjVCD_tiPoI2ET_mp,Post-injection 2 actuation duration,us,0.152594,-5000.041963,1,,,no,yes,ISTA BETRIEBSWTAB
+0x1770,2,InjVlv_nCyl4,Cylinder-specific engine speed for cylinder 4,rpm,0.125002,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x1771,2,InjVlv_nCyl3,Cylinder-specific engine speed for cylinder 3,rpm,0.125002,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x1772,2,InjVlv_nCyl2,Cylinder-specific engine speed for cylinder 2,rpm,0.125002,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x1773,2,InjVlv_nCyl1,Cylinder-specific engine speed for cylinder 1,rpm,0.125002,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x177a,2,InjVlv_qFBCCyl4,Cylinder-selective FBC quantity correction for cylinder 4,mg/hub,0.047053,-6.022838,1,,,no,yes,ISTA BETRIEBSWTAB
+0x177b,2,InjVlv_qFBCCyl3,Cylinder-selective FBC quantity correction for cylinder 3,mg/hub,0.047053,-6.022838,1,,,no,yes,ISTA BETRIEBSWTAB
+0x177c,2,InjVlv_qFBCCyl2,Cylinder-selective FBC quantity correction for cylinder 2,mg/hub,0.047053,-6.022838,1,,,no,yes,ISTA BETRIEBSWTAB
+0x177d,2,InjVlv_qFBCCyl1,Cylinder-selective FBC quantity correction for cylinder 1,mg/hub,0.047053,-6.022838,1,,,no,yes,ISTA BETRIEBSWTAB
+0x177e,2,InjVlv_stErrBnk1,low level error message for bank 1,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x177f,2,InjVlv_stErrBnk2,low level error message for bank 2,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x17d4,2,LIGov_st,Idle speed controller state,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x182e,2,GearCD_ctNeutrGearUnPlausTot,"Counter value of neutral gear sensor inplausibility check, total value",,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x1838,2,MeUnCD_iActFlt_mp,Metering unit current control - filtered actual current value,mA,0.228891,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x1839,2,MeUnCD_uRawVal_mp,metering unit current physical value,mV,0.610958,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x1842,2,MeUn_iSet_mp,Target current for the metering unit,mA,0.228891,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x186a,2,MRlyCD_stMon,reason/condition for previous opening of main relay,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x187e,2,OPSCD_stSigOut,Oil warning lamp control signal,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x187f,2,OPSCD_stpOEL,Oil pressure sensor signal,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x189c,2,PCR_rBPA,Ratio O/P from PCR to BPACD,%,0.003052,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x189d,2,PCR_stMonitor,Status indication when control is switched off,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x189e,2,PCR_rGvnr,Duty Cycle O/P from Boost pressure Governor,%,0.003052,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x1906,2,PFlt_lBefCln,Total distance driven during the last successful regeneration,km,8192.000839,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x1907,2,PFlt_stSecAir,Secondary air status,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x1908,2,PFlt_stExhGsChrg,particle filter charge status depending on exhaust gas volume flow,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x1909,2,PFlt_stCritDrv,critical driving flag,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x190a,2,PFlt_lFailLstRgn_mp,Flow resistance converted into particulate mass,km,8192.000839,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x190b,2,PFlt_tiRgnStrt_mp,Measurement point of time since the regeneration aid demand start,ms,10,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x190c,2,PFlt_stRgnDurStM,Maximum engine protection pressure,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x1964,2,Rail_dvolMeUnSet,Rail pressure control volume-flow setpoint,mm3/s,10,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x1965,2,Rail_pSetPointZFC_mp,rail pressure setpoint value after ZFC intervention,hPa,30.518202,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x1966,2,Rail_stCtlLoop,Rail pressure controller control state,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x19c8,2,StSys_trqStrt,Internal torque initial value,Nm,0.114445,-2500.059225,1,,,no,yes,ISTA BETRIEBSWTAB
+0x19ca,2,StSys_stActrOut,control state of starter power stage,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x19fa,2,St_msaaa,MSA - shutdown request source,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x19fb,2,St_msaaad,MSA - shutdown request source (diagnostic),,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x19fc,2,St_msaanz,St_msaanz,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x19fd,2,St_msaav,MSA - shutdown inhibit source,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x19ff,2,St_msaavd11,MSA - shutdown inhibit source (diagnostic) - low word,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x1a00,2,St_msaavd2,MSA - shutdown inhibit source (diagnostic) - high word,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x1a01,2,St_msaea,MSA - activation request source,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x1a02,2,St_msaev,MSA - activation inhibit source,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x1a04,2,St_msabsd,MSA - operating system (diagnostic) - low word,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x1a05,2,St_msabsd1,MSA - operating system (diagnostic) - high word,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x1a06,2,St_msaavd,MSA - shutdown inhibit source (diagnostic) - low word,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x1a07,2,St_msaavd1,MSA - shutdown inhibit source (diagnostic) - high word,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x1a2c,2,T15CD_stWakeUpRawVal_mp,Raw value of wake-up signal from HWE,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x1a90,2,VSSCD_a,Vehicle acceleration,m/s^2,0.000305,-9.999899,1,,,no,yes,ISTA BETRIEBSWTAB
+0x1af4,2,VehDa_lSum,Odometer,km,8192.000839,0,1,,,no,yes,ISTA BETRIEBSWTAB
 0x1af5,2,VehDa_rVn,Vehicle Speed to Engine Speed,(km/h)/rpm,0.000002,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x1b6c,2,CoEng_stAftRun,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x1b6d,2,CoEng_stCurrLimActive,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x1b6c,2,CoEng_stAftRun,State variable of the afterrun state machine,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x1b6d,2,CoEng_stCurrLimActive,status word for type of lowest active torque limitation,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
 0x1f3f,2,Oz_kvbmw,,,0.000122,0,1,,,no,yes,ISTA BETRIEBSWTAB
 0x1f40,2,I_gen,Alternator current,A,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x1f41,2,Oz_kvbog,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x1f41,2,Oz_kvbog,Allocated bonus fuel quantity,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
 0x1f42,2,Oz_kvbsm_ul,,,0.000122,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x1f43,2,Oz_oelzeit,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x1f43,2,Oz_oelzeit,Oil age in months,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
 0x1f48,2,Oz_rwkvb,,km,10,0,1,,,no,yes,ISTA BETRIEBSWTAB
 0x1f4c,2,Tw,,%,0.001526,0,1,,,no,yes,ISTA BETRIEBSWTAB
 0x1f4d,2,Twhydr,,%,0.001526,0,1,,,no,yes,ISTA BETRIEBSWTAB
@@ -325,7 +325,7 @@ address,length,name,label,unit,scale,bias,decimals,gauge_min,gauge_max,poll,veri
 0x1f50,2,Twluftcntg,,,1,0,1,,,no,yes,ISTA BETRIEBSWTAB
 0x1f51,2,Twhydrmax,,%,0.001526,0,1,,,no,yes,ISTA BETRIEBSWTAB
 0x1f52,2,Twluftmax,,%,0.001526,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x1f54,2,BrkCD_pLinsubpress,,hPa,0.125002,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x1f54,2,BrkCD_pLinsubpress,Brake vacuum sensor pressure (filtered),hPa,0.125002,0,1,,,no,yes,ISTA BETRIEBSWTAB
 0x1f55,2,BrkCD_uRawsubpress,Brake vacuum pressure sensor raw volts,mV,0.610958,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x1f56,2,BrkCD_psubpress,Brake vacuum pressure sensor,hPa,0.125002,0,1,,,no,yes,ISTA BETRIEBSWTAB
-0x1f57,2,Pbremsu,,hPa,0.125002,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x1f56,2,BrkCD_psubpress,Brake vacuum sensor pressure (unfiltered),hPa,0.125002,0,1,,,no,yes,ISTA BETRIEBSWTAB
+0x1f57,2,Pbremsu,Brake vacuum,hPa,0.125002,0,1,,,no,yes,ISTA BETRIEBSWTAB
