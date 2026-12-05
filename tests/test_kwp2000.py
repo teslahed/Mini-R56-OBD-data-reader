@@ -88,3 +88,28 @@ def test_decode_rejects_reply_from_unexpected_source():
     assert decode_response(raw, expected_source=0x29).source == 0x29
     with pytest.raises(ValueError):
         decode_response(raw, expected_source=0x12)
+
+
+def test_clear_dtc_is_allowed_only_as_exact_request_to_dde():
+    from obd_reader.kwp2000 import CLEAR_DTC_REQUEST
+
+    assert encode_request(0x12, 0xF1, CLEAR_DTC_REQUEST)[3] == 0x14
+    for target in (0x60, 0x29, 0x40, 0x72):
+        assert encode_request(target, 0xF1, CLEAR_DTC_REQUEST)[3] == 0x14
+    with pytest.raises(ReadOnlyViolation):
+        encode_request(0x13, 0xF1, CLEAR_DTC_REQUEST)
+    for data in (bytes([0x14, 0xFF, 0x00]), bytes([0x14, 0x00, 0x00]), bytes([0x14, 0xFF]), bytes([0x14])):
+        with pytest.raises(ReadOnlyViolation):
+            encode_request(0x12, 0xF1, data)
+
+
+def test_every_clear_module_is_allowed_and_new_read_modules_are_not_clear_targets():
+    from obd_reader.dtc import CLEAR_MODULES, DTC_MODULES
+    from obd_reader.kwp2000 import CLEAR_DTC_REQUEST, CLEAR_DTC_TARGETS
+
+    assert {address for address, _name in CLEAR_MODULES} == set(CLEAR_DTC_TARGETS)
+    assert {0x00, 0x01, 0x02, 0x18, 0x20, 0x30, 0x36, 0x37, 0x41, 0x45, 0x56, 0x62, 0x63, 0x64, 0x67, 0x71, 0x73, 0x78} <= {address for address, _name in DTC_MODULES}
+    for address, _name in CLEAR_MODULES:
+        assert encode_request(address, 0xF1, CLEAR_DTC_REQUEST)[3] == 0x14
+    with pytest.raises(ReadOnlyViolation):
+        encode_request(0x78, 0xF1, CLEAR_DTC_REQUEST)

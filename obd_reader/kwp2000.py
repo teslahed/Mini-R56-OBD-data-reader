@@ -9,6 +9,8 @@ START_COMMUNICATION = 0x81
 READ_DATA_BY_LOCAL_ID = 0x21
 DYNAMIC_DEFINE = 0x2C
 DYNAMIC_LIST_ID = 0x10
+CLEAR_DTC_REQUEST = bytes([0x14, 0xFF, 0xFF])  # ClearDiagnosticInformation, all groups
+CLEAR_DTC_TARGETS = frozenset({DDE_ADDRESS, 0x29, 0x60, 0x40, 0x72})  # DTC modules listed in dtc.DTC_MODULES
 
 READ_ONLY_SERVICES = frozenset(
     {
@@ -36,6 +38,8 @@ def is_allowed(data: bytes) -> bool:
         return data == DEFAULT_SESSION
     if data[0] == TESTER_PRESENT:
         return len(data) == 1 or data[1:] in TESTER_PRESENT_SUBFUNCTIONS
+    if data == CLEAR_DTC_REQUEST:
+        return True
     return len(data) == 4 and data[0] == DYNAMIC_DEFINE and data[1] == DYNAMIC_LIST_ID
 
 
@@ -61,6 +65,8 @@ def encode_request(target: int, source: int, data: bytes) -> bytes:
         raise ValueError("request data must not be empty")
     if not is_allowed(data):
         raise ReadOnlyViolation(f"request {data.hex(' ')} is not on the read-only allowlist")
+    if data == CLEAR_DTC_REQUEST and target not in CLEAR_DTC_TARGETS:
+        raise ReadOnlyViolation(f"clear DTC is only allowed to DTC modules, not 0x{target:02X}")
     if len(data) > 0x3F:
         raise ValueError("payload too long for short-form KWP2000 header")
     body = bytes([0x80 | len(data), target, source]) + data

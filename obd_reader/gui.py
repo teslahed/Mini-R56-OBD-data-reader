@@ -13,8 +13,8 @@ from PIL import Image, ImageTk
 from serial.tools import list_ports
 
 from .dde_link import find_cable_port
-from .dialogs import DtcDescriptionDialog, IdentifyDialog, RangeDialog, RenameDialog, SessionNotesDialog
-from .dtc import ModuleDtcs, describe_code, describe_status, load_notes, save_notes
+from .dialogs import ClearDtcsDialog, DtcDescriptionDialog, IdentifyDialog, RangeDialog, ReadDtcsDialog, RenameDialog, SessionNotesDialog
+from .dtc import CLEAR_MODULES, ModuleDtcs, describe_code, describe_status, load_notes, read_dtc_log, save_notes, write_dtc_log
 from .gauges import Gauge, best_columns, fill_grid
 from .graphs import GraphPanel, GraphSpec, resolve_specs
 from .logger import CsvLogger, format_elapsed
@@ -374,10 +374,14 @@ class ReaderApp(tk.Tk):
         bar.pack(anchor="w", pady=(0, 6))
         self._dtc_btn = ttk.Button(bar, text="Read DTCs", command=self._read_dtcs, state="disabled")
         self._dtc_btn.pack(side="left")
+        self._clear_dtc_btn = ttk.Button(bar, text="Clear DTCs", command=self._clear_dtcs, state="disabled")
+        self._clear_dtc_btn.pack(side="left", padx=(6, 0))
         ttk.Button(bar, text="Describe selected...", command=self._describe_selected).pack(side="left", padx=(6, 0))
         ttk.Button(bar, text="Look up codes (bmwfault.codes)", command=self._lookup_selected).pack(
             side="left", padx=(6, 0)
         )
+        ttk.Button(bar, text="Log DTCs", command=self._log_dtcs).pack(side="left", padx=(6, 0))
+        ttk.Button(bar, text="Open DTC log", command=self._open_dtc_log).pack(side="left", padx=(6, 0))
         self._dtc_msg = tk.StringVar(master=self, value="Connect to the DDE, then click Read DTCs.")
         ttk.Label(bar, textvariable=self._dtc_msg).pack(side="left", padx=(12, 0))
         self._dtc_tree = self._make_tree(frame, DTC_COLUMNS)
@@ -686,11 +690,33 @@ class ReaderApp(tk.Tk):
         self._poller.start()
         self._connect_btn.configure(text="Disconnect")
         self._dtc_btn.configure(state="normal")
+        self._clear_dtc_btn.configure(state="normal")
         self._status.set(f"Connecting to {port}...")
 
     def _read_dtcs(self) -> None:
-        if self._poller is not None:
-            self._poller.request_dtcs()
+        if self._poller is None:
+            return
+        dialog = ReadDtcsDialog(self)
+        self.wait_window(dialog)
+        if dialog.result is not None:
+            self._poller.request_dtcs(dialog.result)
+
+    def _clear_dtcs(self) -> None:
+        if self._poller is None:
+            return
+        dialog = ClearDtcsDialog(self)
+        self.wait_window(dialog)
+        if dialog.result is None:
+            return
+        scope = "all modules" if len(dialog.result) > 1 else dict(CLEAR_MODULES)[dialog.result[0]]
+        confirmed = messagebox.askyesno(
+            "Clear DTCs",
+            f"Erase stored fault codes and freeze-frame data from {scope}?\n\n"
+            "This cannot be undone. The codes will be read again afterwards to confirm.",
+            icon="warning", parent=self,
+        )
+        if confirmed:
+            self._poller.request_clear_dtcs(dialog.result)
 
     def _toggle_logging(self) -> None:
         if self._logger is not None:
@@ -934,6 +960,37 @@ class ReaderApp(tk.Tk):
             self._dtc_msg.set(f"Copied {code} to the clipboard. Paste it into the bmwfault.codes search box.")
         webbrowser.open(DTC_LOOKUP_URL)
 
+    def _log_dtcs(self) -> None:
+        if not self._dtc_modules:
+            self._dtc_msg.set("Read DTCs first, then log them.")
+            return
+        path = write_dtc_log(self._dtc_modules, self._dtc_notes, LOG_DIR, datetime.now())
+        self._dtc_msg.set(f"Saved DTCs to {path.name}")
+
+    def _open_dtc_log(self) -> None:
+        path = filedialog.askopenfilename(
+            parent=self, title="Open DTC log", initialdir=LOG_DIR,
+            filetypes=[("DTC logs", "dtc_log_*.csv"), ("All files", "*.*")],
+        )
+        if not path:
+            return
+        try:
+            stamp, rows = read_dtc_log(Path(path))
+        except (OSError, ValueError, KeyError) as exc:
+            messagebox.showerror("Open DTC log", f"Could not open {Path(path).name}: {exc}", parent=self)
+            return
+        self._show_dtc_rows(rows)
+        self._dtc_msg.set(f"DTC log {Path(path).name} from {stamp}: {len(rows)} row(s).")
+
+    def _show_dtc_rows(self, rows: list[dict[str, str]]) -> None:
+        self._dtc_tree.delete(*self._dtc_tree.get_children())
+        for row in rows:
+            if row["Code"]:
+                status = f"{row['Status meaning']} ({row['Status']})"
+            else:
+                status = row["Description"]
+            self._dtc_tree.insert("", "end", values=(row["Module"], row["Code"], row["Description"], status))
+
     def _describe_selected(self) -> None:
         selection = self._dtc_tree.selection()
         if not selection:
@@ -997,6 +1054,7 @@ class ReaderApp(tk.Tk):
         self._stop_logging()
         self._connect_btn.configure(text="Connect")
         self._dtc_btn.configure(state="disabled")
+        self._clear_dtc_btn.configure(state="disabled")
         self._status.set("Disconnected")
 
     def _on_close(self) -> None:

@@ -1,6 +1,6 @@
 # MINI R56 DDE live reader
 
-A read-only Tkinter app that reads live engine variables from the DDE (EDC16C35) of a 2007–2011 MINI R56 Cooper D through a BMW K+DCAN cable. It shows the values as gauges and graphs and logs them to human-readable CSV files.
+A mostly read-only Tkinter app (its only write is the user-confirmed clear of stored DTCs in the DTC modules) that reads live engine variables from the DDE (EDC16C35) of a 2007–2011 MINI R56 Cooper D through a BMW K+DCAN cable. It shows the values as gauges and graphs and logs them to human-readable CSV files.
 
 The app never writes to the ECU. It only sends read and identification services, plus one dynamic-list define (service 0x2C 0x10) that changes the ECU's RAM read list and nothing else.
 
@@ -95,6 +95,12 @@ Click **Start logging** while connected. Each session writes one CSV file to `lo
 - Identified variables have headers like `Name [unit] (0xADDR)`. Unidentified ones have headers like `Unidentified 0xADDR (raw)`.
 - When a file reaches the **Max file (MB)** limit (default 10 MB), logging continues in a new file with `_part2`, `_part3` and so on.
 - Click **Stop logging** to end the session.
+
+### DTC logs
+
+On the **DTCs** tab, **Clear DTCs** opens a chooser: all modules, or one module (DDE, DSC, CAS, KOMBI or FRM). After a confirm step it erases the stored fault codes and freeze-frame data of the chosen modules. This is permanent. The list is read again afterwards. It is only enabled while connected.
+
+On the **DTCs** tab, **Log DTCs** saves the codes currently listed (after **Read DTCs**) to `logs/dtc_log_YYYYMMDD_HHMMSS.csv`, one row per code. Modules with no codes or a failed read still get a row. **Open DTC log** loads one of these files into the table. It only reads files and does not contact the car.
 
 ## Playback
 

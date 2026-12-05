@@ -237,3 +237,40 @@ def test_gauge_without_explicit_range_fits_recording_during_playback(app: gui.Re
     assert (gauge._lo, gauge._hi) == (lo, hi)
     app._close_playback()
     assert app._gauge_range(RPM.address) == (0.0, 100.0)
+
+
+def test_read_dialog_selects_all_by_default_and_returns_ticked_modules(app: gui.ReaderApp, monkeypatch):
+    from obd_reader import dialogs
+    from obd_reader.dialogs import ReadDtcsDialog
+    from obd_reader.dtc import DTC_MODULES
+
+    dialog = ReadDtcsDialog(app)
+    dialog._on_read()
+    assert dialog.result == tuple(address for address, _name in DTC_MODULES)
+
+    dialog = ReadDtcsDialog(app)
+    dialog._set_all(False)
+    dialog._vars[0x12].set(True)
+    dialog._vars[0x60].set(True)
+    dialog._on_read()
+    assert dialog.result == (0x12, 0x60)
+
+    dialog = ReadDtcsDialog(app)
+    dialog._set_all(False)
+    shown = []
+    monkeypatch.setattr(dialogs.messagebox, "showinfo", lambda *a, **k: shown.append(a))
+    dialog._on_read()
+    assert dialog.result is None and shown
+
+
+def test_clear_dialog_returns_all_modules_or_the_single_chosen_one(app: gui.ReaderApp):
+    from obd_reader.dialogs import ClearDtcsDialog
+    from obd_reader.dtc import CLEAR_MODULES
+
+    dialog = ClearDtcsDialog(app)
+    dialog._on_clear("all")
+    assert dialog.result == tuple(address for address, _name in CLEAR_MODULES)
+
+    dialog = ClearDtcsDialog(app)
+    dialog._on_clear("96")
+    assert dialog.result == (0x60,)

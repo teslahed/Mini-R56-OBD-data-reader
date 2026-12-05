@@ -6,7 +6,7 @@ import time
 from dataclasses import dataclass
 
 from .dde_link import CableError, DdeLink, NegativeResponse
-from .dtc import ModuleDtcs, read_all_dtcs
+from .dtc import ModuleDtcs, clear_dtcs, read_dtcs
 from .kwp2000 import (
     DYNAMIC_LIST_ID,
     READ_DATA_BY_LOCAL_ID,
@@ -46,14 +46,18 @@ class Poller(threading.Thread):
         self._watch: tuple[int, ...] = ()
         self._lock = threading.Lock()
         self._stop_requested = threading.Event()
-        self._dtc_requested = threading.Event()
+        self._dtc_request: tuple[int, ...] | None = None
+        self._clear_requested: tuple[int, ...] | None = None
 
     def set_watch(self, addresses: list[int]) -> None:
         with self._lock:
             self._watch = tuple(addresses)
 
-    def request_dtcs(self) -> None:
-        self._dtc_requested.set()
+    def request_dtcs(self, addresses: tuple[int, ...]) -> None:
+        self._dtc_request = addresses
+
+    def request_clear_dtcs(self, addresses: tuple[int, ...]) -> None:
+        self._clear_requested = addresses
 
     def stop(self) -> None:
         self._stop_requested.set()
@@ -64,9 +68,13 @@ class Poller(threading.Thread):
                 link.request(bytes([START_COMMUNICATION]))
                 self._events.put(ReadEvent("status", text="connected to DDE"))
                 while not self._stop_requested.is_set():
-                    if self._dtc_requested.is_set():
-                        self._dtc_requested.clear()
-                        self._read_dtcs(link)
+                    addresses, self._dtc_request = self._dtc_request, None
+                    if addresses is not None:
+                        self._read_dtcs(link, addresses)
+                        continue
+                    addresses, self._clear_requested = self._clear_requested, None
+                    if addresses is not None:
+                        self._clear_dtcs(link, addresses)
                         continue
                     with self._lock:
                         watch = self._watch
@@ -79,8 +87,16 @@ class Poller(threading.Thread):
         finally:
             self._events.put(ReadEvent("closed"))
 
-    def _read_dtcs(self, link: DdeLink) -> None:
-        self._events.put(ReadEvent("dtcs", modules=read_all_dtcs(link)))
+    def _read_dtcs(self, link: DdeLink, addresses: tuple[int, ...]) -> None:
+        self._events.put(ReadEvent("dtcs", modules=read_dtcs(link, addresses)))
+
+    def _clear_dtcs(self, link: DdeLink, addresses: tuple[int, ...]) -> None:
+        failures = clear_dtcs(link, addresses)
+        if failures:
+            self._events.put(ReadEvent("status", text="Clear DTCs failed: " + "; ".join(failures)))
+        else:
+            self._events.put(ReadEvent("status", text=f"DTCs cleared in {len(addresses)} module(s)"))
+        self._read_dtcs(link, addresses)
 
     def _run_cycle(self, link: DdeLink, watch: tuple[int, ...]) -> None:
         started = time.monotonic()

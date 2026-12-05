@@ -50,9 +50,9 @@
 
 ## Code layout
 - `obd_reader/dde_link.py`: BMW-FAST serial transport (115200 8N1), echo check, response-pending handling.
-- `obd_reader/kwp2000.py`: framing + read-only allowlist. Allowed: 0x81, 0x10, 0x18, 0x1A, 0x21, 0x3E, plus 0x2C 0x10 <addr16> (dynamic define only, user-approved exception). `encode_request` enforces it.
+- `obd_reader/kwp2000.py`: framing + read-only allowlist. Allowed: 0x81, 0x10, 0x18, 0x1A, 0x21, 0x3E, plus 0x2C 0x10 <addr16> (dynamic define only, user-approved exception), plus the exact request `14 FF FF` to the DTC modules only (`kwp2000.CLEAR_DTC_TARGETS`: DDE 0x12, DSC 0x29, CAS 0x40, KOMBI 0x60, FRM 0x72). This is a user-approved exception for clearing DTCs, chosen per module or all at once, behind a chooser dialog and confirm step. `encode_request` enforces it.
 - `obd_reader/reader.py`: `Poller` thread; per address: define via 0x2C 0x10, then read 0x21 0x10.
-- `obd_reader/dtc.py`: stored DTC read (`18 02 FF FF`) and raw parse (code hex + status). Runs in the Poller thread via `Poller.request_dtcs()`. Raw codes only, no text lookup yet. Status is decoded with the UDS bit meanings (`describe_status`, `STATUS_FLAGS`); the bit meanings are not yet checked against the DDE's ISTA tables. The DTCs tab (after Graphs) has the "Read DTCs" button, enabled while connected, and a list of raw codes with decoded status.
+- `obd_reader/dtc.py`: `DTC_MODULES` lists the modules read for DTCs (23 addresses, see the tuple in dtc.py; includes DDE 0x12, JBE 0x00, ACSM 0x01, CAS 0x40, KOMBI 0x60, FRM 0x72, IHKA 0x78 and the audio, nav, PDC and trailer modules). `CLEAR_MODULES` is the subset in `kwp2000.CLEAR_DTC_TARGETS` (the only modules Clear DTCs can reach). The six new addresses are read-only; they are not clear targets. Stored DTC read (`18 02 FF FF`) and raw parse (code hex + status). Read DTCs opens `ReadDtcsDialog` (checkboxes, all ticked by default, Select all/none); the chosen addresses go to `Poller.request_dtcs(addresses)` and are read by `dtc.read_dtcs`, so partial reads save time. Runs in the Poller thread. Raw codes only, no text lookup yet. Status is decoded with the UDS bit meanings (`describe_status`, `STATUS_FLAGS`); the bit meanings are not yet checked against the DDE's ISTA tables. The DTCs tab (after Graphs) has the "Read DTCs" button, enabled while connected, and a list of raw codes with decoded status. "Log DTCs" writes `logs/dtc_log_YYYYMMDD_HHMMSS.csv` (`write_dtc_log`); "Open DTC log" reads one back (`read_dtc_log`) into the table. Both are file-only and never send to the car.
 - `assets/icon.png`: user-supplied app icon (copy of `MiniIcon.png`, 200x120, unmodified). Used as the window icon and toolbar logo in `gui.py` (`ICON_PATH`).
 - `assets/icon.ico`: built from `assets/MiniR56.png` by `tools/make_ico.py` (standard library only). Crops to the non-white car pixels, scales with nearest-neighbour sampling (hard edges, no blending), and writes uncompressed 16/32/48/256 px entries. Use for the Windows shortcut icon. Rerun the script after changing the source PNG.
 - `obd_reader/variables.py`: `Variable` model and `variables.csv` load/save. Empty `name` = unidentified.
@@ -76,7 +76,7 @@
 ## Decisions
 - GUI: Tkinter (python3-tk installed on host)
 - Logging: CSV with timestamp column and labelled headers, one file per session in `logs/`
-- Scope: READ-ONLY. `kwp2000.encode_request` rejects any service outside the allowlist (0x81, 0x10, 0x18, 0x1A, 0x21, 0x3E), plus 0x2C 0x10 `<addr16>` (dynamic define only, user-approved exception). Do not add write services (0x2E, 0x31, 0x34-0x37, 0x11, etc.).
+- Scope: READ-ONLY. `kwp2000.encode_request` rejects any service outside the allowlist (0x81, 0x10, 0x18, 0x1A, 0x21, 0x3E), plus 0x2C 0x10 `<addr16>` (dynamic define only, user-approved exception) and `14 FF FF` to the DTC modules in `CLEAR_DTC_TARGETS` only (clear DTCs, user-approved exception). Do not add other write services (0x2E, 0x31, 0x34-0x37, 0x11, etc.).
 
 ## Layout
 - `main.py` entry point; modules in `obd_reader/` (see Code layout above)

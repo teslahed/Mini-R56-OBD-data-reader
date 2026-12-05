@@ -4,6 +4,7 @@ import dataclasses
 import tkinter as tk
 from tkinter import messagebox, ttk
 
+from .dtc import CLEAR_MODULES, DTC_MODULES
 from .variables import Variable, parse_range
 
 
@@ -161,3 +162,76 @@ class RangeDialog(_FormDialog):
     def _build(self, values: dict[str, str]) -> tuple[float | None, float | None]:
         return parse_range(values["min"], values["max"])
 
+
+class ReadDtcsDialog(tk.Toplevel):
+    """Tick the modules to read; result is the tuple of selected addresses, or None if cancelled."""
+
+    def __init__(self, parent: tk.Misc, modules: tuple[tuple[int, str], ...] = DTC_MODULES) -> None:
+        super().__init__(parent)
+        self.title("Read DTCs")
+        self.transient(parent)
+        self.resizable(False, False)
+        self.result: tuple[int, ...] | None = None
+        self._modules = modules
+        self._vars = {address: tk.BooleanVar(master=self, value=True) for address, _name in modules}
+        frame = ttk.Frame(self, padding=12)
+        frame.pack(fill="both", expand=True)
+        ttk.Label(frame, text="Read stored fault codes from:").grid(row=0, column=0, columnspan=2, sticky="w", pady=(0, 6))
+        per_column = (len(modules) + 1) // 2
+        for index, (address, name) in enumerate(modules):
+            ttk.Checkbutton(
+                frame, text=f"{name}  (0x{address:02X})", variable=self._vars[address],
+            ).grid(row=1 + index % per_column, column=index // per_column, sticky="w", padx=(0, 16))
+        buttons = ttk.Frame(frame)
+        buttons.grid(row=per_column + 1, column=0, columnspan=2, sticky="ew", pady=(10, 0))
+        ttk.Button(buttons, text="Select all", command=lambda: self._set_all(True)).pack(side="left")
+        ttk.Button(buttons, text="Select none", command=lambda: self._set_all(False)).pack(side="left", padx=(6, 0))
+        ttk.Button(buttons, text="Cancel", command=self.destroy).pack(side="right", padx=(6, 0))
+        ttk.Button(buttons, text="Read", command=self._on_read).pack(side="right")
+        self.bind("<Escape>", lambda _e: self.destroy())
+        _grab_once_mapped(self)
+
+    def _set_all(self, value: bool) -> None:
+        for var in self._vars.values():
+            var.set(value)
+
+    def _on_read(self) -> None:
+        selected = tuple(address for address, _name in self._modules if self._vars[address].get())
+        if not selected:
+            messagebox.showinfo("Read DTCs", "Select at least one module.", parent=self)
+            return
+        self.result = selected
+        self.destroy()
+
+
+class ClearDtcsDialog(tk.Toplevel):
+    """Pick all DTC modules or one module; result is the tuple of addresses, or None if cancelled."""
+
+    def __init__(self, parent: tk.Misc) -> None:
+        super().__init__(parent)
+        self.title("Clear DTCs")
+        self.transient(parent)
+        self.resizable(False, False)
+        self.result: tuple[int, ...] | None = None
+        choice = tk.StringVar(value="all")
+        frame = ttk.Frame(self, padding=12)
+        frame.pack(fill="both", expand=True)
+        ttk.Label(frame, text="Clear stored fault codes from:").grid(row=0, column=0, sticky="w", pady=(0, 6))
+        ttk.Radiobutton(frame, text="All modules", value="all", variable=choice).grid(row=1, column=0, sticky="w")
+        for row, (address, name) in enumerate(CLEAR_MODULES, start=2):
+            ttk.Radiobutton(
+                frame, text=f"{name}  (0x{address:02X})", value=f"{address}", variable=choice,
+            ).grid(row=row, column=0, sticky="w", padx=(16, 0))
+        buttons = ttk.Frame(frame)
+        buttons.grid(row=len(CLEAR_MODULES) + 2, column=0, sticky="e", pady=(10, 0))
+        ttk.Button(buttons, text="Cancel", command=self.destroy).pack(side="right", padx=(6, 0))
+        ttk.Button(buttons, text="Clear", command=lambda: self._on_clear(choice.get())).pack(side="right")
+        self.bind("<Escape>", lambda _e: self.destroy())
+        _grab_once_mapped(self)
+
+    def _on_clear(self, choice: str) -> None:
+        if choice == "all":
+            self.result = tuple(address for address, _name in CLEAR_MODULES)
+        else:
+            self.result = (int(choice),)
+        self.destroy()
