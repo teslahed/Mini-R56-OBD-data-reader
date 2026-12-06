@@ -96,6 +96,7 @@ class ReaderApp(tk.Tk):
         self._settings = load_settings(SETTINGS_PATH)
         self._dtc_notes = load_notes(DTC_NOTES_PATH)
         self._dtc_modules: tuple[ModuleDtcs, ...] = ()
+        self._dtc_log_open = False
         self.geometry(self._settings.geometry)
         self._variables: dict[int, Variable] = {v.address: v for v in load_variables(DEFAULT_PATH)}
         self._latest: dict[int, bytes] = {}
@@ -382,6 +383,9 @@ class ReaderApp(tk.Tk):
         )
         ttk.Button(bar, text="Log DTCs", command=self._log_dtcs).pack(side="left", padx=(6, 0))
         ttk.Button(bar, text="Open DTC log", command=self._open_dtc_log).pack(side="left", padx=(6, 0))
+        self._close_dtc_log_btn = ttk.Button(bar, text="Close DTC log", command=self._close_dtc_log,
+                                            state="disabled")
+        self._close_dtc_log_btn.pack(side="left", padx=(6, 0))
         self._dtc_msg = tk.StringVar(master=self, value="Connect to the DDE, then click Read DTCs.")
         ttk.Label(bar, textvariable=self._dtc_msg).pack(side="left", padx=(12, 0))
         self._dtc_tree = self._make_tree(frame, DTC_COLUMNS)
@@ -933,6 +937,8 @@ class ReaderApp(tk.Tk):
             self._on_closed()
 
     def _show_dtcs(self, modules: tuple[ModuleDtcs, ...]) -> None:
+        self._dtc_log_open = False
+        self._close_dtc_log_btn.configure(state="disabled")
         self._dtc_tree.delete(*self._dtc_tree.get_children())
         self._dtc_modules = tuple(modules)
         count = 0
@@ -980,7 +986,18 @@ class ReaderApp(tk.Tk):
             messagebox.showerror("Open DTC log", f"Could not open {Path(path).name}: {exc}", parent=self)
             return
         self._show_dtc_rows(rows)
+        self._dtc_log_open = True
+        self._close_dtc_log_btn.configure(state="normal")
         self._dtc_msg.set(f"DTC log {Path(path).name} from {stamp}: {len(rows)} row(s).")
+
+    def _close_dtc_log(self) -> None:
+        if not self._dtc_log_open:
+            return
+        self._dtc_log_open = False
+        self._dtc_modules = ()
+        self._dtc_tree.delete(*self._dtc_tree.get_children())
+        self._close_dtc_log_btn.configure(state="disabled")
+        self._dtc_msg.set("Connect to the DDE, then click Read DTCs.")
 
     def _show_dtc_rows(self, rows: list[dict[str, str]]) -> None:
         self._dtc_tree.delete(*self._dtc_tree.get_children())
