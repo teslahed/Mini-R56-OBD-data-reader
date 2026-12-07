@@ -1,5 +1,5 @@
 address,length,name,label,unit,scale,bias,decimals,gauge_min,gauge_max,poll,verified,notes
-0x0004,2,CoEng_rTrq,Engine torque (relative to max),%,0.393701,0,1,,,no,yes,
+0x0004,2,CoEng_rTrq,Engine torque (relative to max),%,0.393701,0,1,,,yes,yes,
 0x0005,2,CTSCD_tClntLin,linearized engine coolant temperature,deg C,1.000244,-41.083355,1,,,no,yes,
 0x000b,2,BPSCD_pLin,average linearized boost pressure,hPa,10.002442,0,1,,,yes,yes,
 0x000c,2,Eng_nAvrg_Carb,Engine RPM smoothed,rpm,0.25,0,1,,,no,yes,
@@ -46,7 +46,7 @@ address,length,name,label,unit,scale,bias,decimals,gauge_min,gauge_max,poll,veri
 0x0099,2,EGRCD_rOut,EGR valve position,%,0.01,0,1,0,100,no,yes,
 0x009b,2,EGT_st,Request for exhaust aftertreatment regeneration,,1,0,1,,,no,yes,
 0x009d,2,EngM_stSync,Engine Management Synchronization Status,,1,0,1,,,no,yes,
-0x009e,2,Eng_nAvrg,Engine speed,rpm,0.125002,0,1,0,5000,no,yes,
+0x009e,2,Eng_nAvrg,Engine speed,rpm,0.125002,0,1,0,5000,yes,yes,
 0x009f,2,FMTC_trqInr,Internal engine torque,Nm,0.114445,-2500.059225,1,,,no,yes,
 0x00a0,2,FTSCD_tFuel,Fuel Temperature,deg C,0.016787,-50.13844,1,,,no,yes,
 0x00a1,2,FTSCD_uRaw,Fuel Temp raw voltage,mV,0.610958,0,1,,,no,yes,
