@@ -83,40 +83,64 @@ def _optional_float(text: str | None) -> float | None:
 
 
 def _format_optional(value: float | None) -> str:
-    return "" if value is None else f"{value:g}"
+    return "" if value is None else f"{value:.10g}"
 
 
-def load_variables(path: Path = DEFAULT_PATH) -> list[Variable]:
+def _read_rows(path: Path) -> list[dict[str, str]]:
     if not path.exists():
         return []
     with path.open(newline="", encoding="utf-8") as fh:
-        return [
-            Variable(
-                address=int(row["address"], 16),
-                length=int(row["length"]),
-                name=row["name"].strip(),
-                label=row["label"].strip(),
-                unit=row["unit"].strip(),
-                scale=float(row["scale"]),
-                bias=float(row["bias"]),
-                decimals=int(row["decimals"]),
-                gauge_min=_optional_float(row.get("gauge_min")),
-                gauge_max=_optional_float(row.get("gauge_max")),
-                poll=row["poll"].strip().lower() == "yes",
-                verified=row["verified"].strip().lower() == "yes",
-                notes=row["notes"].strip(),
-            )
-            for row in csv.DictReader(fh)
-        ]
+        return list(csv.DictReader(fh))
+
+
+def _parse_row(row: dict[str, str]) -> Variable:
+    return Variable(
+        address=int(row["address"], 16),
+        length=int(row["length"]),
+        name=row["name"].strip(),
+        label=row["label"].strip(),
+        unit=row["unit"].strip(),
+        scale=float(row["scale"]),
+        bias=float(row["bias"]),
+        decimals=int(row["decimals"]),
+        gauge_min=_optional_float(row.get("gauge_min")),
+        gauge_max=_optional_float(row.get("gauge_max")),
+        poll=row["poll"].strip().lower() == "yes",
+        verified=row["verified"].strip().lower() == "yes",
+        notes=row["notes"].strip(),
+    )
+
+
+def load_variables(path: Path = DEFAULT_PATH) -> list[Variable]:
+    return [_parse_row(row) for row in _read_rows(path)]
+
+
+def _encode_row(v: Variable) -> list[str]:
+    return [
+        v.address_label.lower(), str(v.length), v.name, v.label, v.unit, f"{v.scale:.6f}", f"{v.bias:.6f}",
+        str(v.decimals), _format_optional(v.gauge_min), _format_optional(v.gauge_max),
+        "yes" if v.poll else "no", "yes" if v.verified else "no", v.notes,
+    ]
+
+
+def _merge_row(cells: list[str], old: Variable, new: Variable) -> list[str]:
+    """Each field keeps its original text unless its value changed."""
+    encoded = _encode_row(new)
+    return [
+        cell if field == "address" or getattr(old, field) == getattr(new, field) else fresh
+        for field, cell, fresh in zip(COLUMNS, cells, encoded)
+    ]
 
 
 def save_variables(variables: list[Variable], path: Path = DEFAULT_PATH) -> None:
+    """Fields whose values did not change keep their original file text."""
+    original = {}
+    for row in _read_rows(path):
+        parsed = _parse_row(row)
+        original[parsed.address] = ([row.get(column, "") for column in COLUMNS], parsed)
     with path.open("w", newline="", encoding="utf-8") as fh:
-        writer = csv.writer(fh)
+        writer = csv.writer(fh, lineterminator="\n")
         writer.writerow(COLUMNS)
         for v in sorted(variables, key=lambda var: var.address):
-            writer.writerow([
-                v.address_label.lower(), v.length, v.name, v.label, v.unit, f"{v.scale:.6f}", f"{v.bias:.6f}",
-                v.decimals, _format_optional(v.gauge_min), _format_optional(v.gauge_max),
-                "yes" if v.poll else "no", "yes" if v.verified else "no", v.notes,
-            ])
+            kept = original.get(v.address)
+            writer.writerow(_encode_row(v) if kept is None else _merge_row(kept[0], kept[1], v))

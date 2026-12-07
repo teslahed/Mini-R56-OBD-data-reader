@@ -1,4 +1,5 @@
 import csv
+import dataclasses
 from datetime import datetime
 from pathlib import Path
 
@@ -92,6 +93,40 @@ def test_logger_refuses_double_start_and_write_before_start(tmp_path: Path):
             logger.start()
     finally:
         logger.stop()
+
+
+def test_save_keeps_unchanged_rows_byte_identical_and_only_rewrites_edited_row(tmp_path: Path):
+    shipped = Path(__file__).resolve().parent.parent / "variables.csv"
+    path = tmp_path / "variables.csv"
+    path.write_bytes(shipped.read_bytes())
+    variables = load_variables(path)
+    save_variables(variables, path)
+    assert path.read_bytes() == shipped.read_bytes()
+
+    renamed = [dataclasses.replace(v, label="Test label") if v.address == 0x008F else v for v in variables]
+    save_variables(renamed, path)
+    before = shipped.read_text(encoding="utf-8").splitlines()
+    after = path.read_text(encoding="utf-8").splitlines()
+    changed = [(a, b) for a, b in zip(before, after) if a != b]
+    assert len(before) == len(after)
+    assert len(changed) == 1 and changed[0][1].startswith("0x008f,2,BPACD_rOut,Test label,")
+    assert "0x00e1,2,Rail_pSetPoint," in "\n".join(after) and ",1600000,no,yes," in "\n".join(after)
+
+
+def test_poll_toggle_changes_only_poll_cell(tmp_path: Path):
+    shipped = Path(__file__).resolve().parent.parent / "variables.csv"
+    path = tmp_path / "variables.csv"
+    path.write_bytes(shipped.read_bytes())
+    variables = load_variables(path)
+    toggled = [dataclasses.replace(v, poll=not v.poll) if v.address == 0x0004 else v for v in variables]
+    save_variables(toggled, path)
+    before = shipped.read_text(encoding="utf-8").splitlines()
+    after = path.read_text(encoding="utf-8").splitlines()
+    changed = [(a, b) for a, b in zip(before, after) if a != b]
+    assert len(changed) == 1
+    old_cells, new_cells = changed[0][0].split(","), changed[0][1].split(",")
+    assert [i for i, (x, y) in enumerate(zip(old_cells, new_cells)) if x != y] == [10]
+    assert new_cells[10] == "no"
 
 
 def test_shipped_variables_file_is_loadable():
