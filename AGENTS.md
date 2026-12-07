@@ -70,6 +70,7 @@
 - Physical bus (K-line vs D-CAN) is not separately confirmed. The working code does not depend on it.
 
 ## Unverified / open
+- Boost (VNT, not wastegate): per the user, higher `PCR_rGvnr` duty closes the vanes and raises boost; lower duty opens them. Not yet confirmed on the car.
 - DTC read returns one code (`43DF`, status `68`) that has not been decoded yet.
 - OBD basic info (`09 02` VIN, `09 0A`, `01 00`) returns NRC 0x22 on DDE 0x12 even with the engine running.
 
