@@ -3,7 +3,7 @@ address,length,name,label,unit,scale,bias,decimals,gauge_min,gauge_max,poll,veri
 0x0005,2,CTSCD_tClntLin,linearized engine coolant temperature,deg C,1.000244,-41.083355,1,,,no,yes,
 0x000b,2,BPSCD_pLin,average linearized boost pressure,hPa,10.002442,0,1,,,no,yes,
 0x000c,2,Eng_nAvrg_Carb,Engine RPM smoothed,rpm,0.25,0,1,,,no,yes,
-0x000d,2,VSSCD_vSensVal,Vehicle Speed,km/h,0.999024,0,1,,,no,yes,
+0x000d,2,VSSCD_vSensVal,Vehicle Speed,km/h,0.999024,0,1,,,yes,yes,
 0x000f,2,IATSCD_tAir_Carb,Intake Air Temperature,deg C,1.000244,-41.083355,1,,,no,yes,
 0x0010,2,AFSCD_dmAirRawPerTime,Air mass flow (raw),Kg/h,0.036001,0,1,,,no,yes,
 0x0021,2,DSMDur_ctDfctDur1_Carb,OBD: Travelled Distance with MIL on,,1,0,1,,,no,yes,
