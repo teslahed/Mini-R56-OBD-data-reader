@@ -300,10 +300,12 @@ class GraphPanel(ttk.Frame):
         ttk.Label(header, text="Variables:").pack(side="left")
         self._select_all = tk.BooleanVar(value=False)
         self._select_none = tk.BooleanVar(value=False)
-        ttk.Checkbutton(header, text="All", variable=self._select_all,
-                        command=lambda: self._set_all_selected(True)).pack(side="right")
-        ttk.Checkbutton(header, text="None", variable=self._select_none,
-                        command=lambda: self._set_all_selected(False)).pack(side="right", padx=(0, 6))
+        toggles = ttk.Frame(header)
+        toggles.place(relx=0.5, rely=0.5, anchor="center")
+        ttk.Checkbutton(toggles, text="All", variable=self._select_all,
+                        command=lambda: self._set_all_selected(True)).pack(side="left")
+        ttk.Checkbutton(toggles, text="None", variable=self._select_none,
+                        command=lambda: self._set_all_selected(False)).pack(side="left", padx=(6, 0))
         self._list = tk.Listbox(side, selectmode="multiple", exportselection=False, width=LIST_WIDTH,
                                 bg=self._palette.canvas, fg=self._palette.text)
         self._list.pack(fill="y", expand=True)
