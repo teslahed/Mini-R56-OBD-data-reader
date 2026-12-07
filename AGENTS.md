@@ -138,3 +138,41 @@
 
 ## Tooling rules
 - Every `file_editor` call (view, str_replace, insert, create, undo_edit) must include the `security_risk` field (e.g. LOW for view, MEDIUM for edits). Calls without it fail validation with "Failed to provide security_risk field", and the edit is not applied. Check that an edit landed (grep or git diff) before reporting it done.
+
+## Handover: current status (Dec 2026)
+
+Read this first. It describes where work stopped and what is next.
+
+### Repo state
+- Branch `main`, local commits ahead of `origin/main` (not pushed):
+  - `d66caeb` Turbo tab (session-only poll override, log analysis).
+  - `26c32aa` save fix in `variables.py`: `save_variables` keeps each unchanged field's original text and rewrites only changed fields. Rows are LF-terminated.
+- `variables.csv` in `26c32aa` has two intentional changes: `0x008f` BPACD_rOut label is "Boost Pressure Actuator output duty cycle", and `0x007b` AirCtl_rEGR poll is `yes`. Its label is still "EGR ratio".
+- Tests: 147 passed (`python3 -m pytest -q`).
+- `logs/` does not exist yet in the repo. The app creates it.
+
+### Things that went wrong and were fixed (keep in mind)
+- Old `save_variables` reformatted every row (`0` became `0.000000`, `1600000` became `1.6e+06`, CRLF line endings). That caused the 496-line diff. Fixed in `26c32aa`.
+- A GUI rename test briefly left a test label ("EGR rR") on `0x007b`. It was restored to "EGR ratio". Do not reuse test labels in `variables.csv`.
+- Turbo-set polling is session-only (`_saved_variables` restores the pre-turbo poll flags when saving). Only the user's intentional poll changes persist.
+
+### Car test status
+- The user is about to run the turbo tests on the car (plan: Enable/Disable turbo set, live graphs at idle, duty direction hold at about 2000 and 3000 rpm, logged steady holds at 1500/2000/2500/3000 rpm, then Analyse log, optional short cruise).
+- Results not yet received. When they come back, check the logged CSVs in `logs/` against the analysis output, and confirm the duty direction and the idle boost reading.
+- Open questions for the turbo tests:
+  - Whether `PCR_pDesVal` (`0x00C6`) is target boost and `BPSCD_pOutVal` (`0x0091`) is actual boost. Confirmed only as a candidate.
+  - Whether governor duty (`0x189E`) and BPA duty (`0x008F`) move in the expected direction. The user's understanding is that higher duty closes the VNT vanes and raises boost. Not yet confirmed.
+  - Whether the steady-state filter (speed within 2 km/h and rpm within 100 over 10 s) keeps enough samples.
+
+### Safety rules (unchanged)
+- Read-only. Only the allowlisted KWP2000 services in `kwp2000.py` may be sent. Do not add write services.
+- Do not run any `*_SCHREIBEN`, `*_PROG`, `FS_LOESCHEN`, `CBS_RESET`, `STEUERN_*` or `LERNWERTE_RUECKSETZEN` job from ediabasx.
+- Do not change the car's state from the app during tests, other than the already-approved narrow exceptions (dynamic define `2C 10 <addr16>` and DTC clear `14 FF FF` to the modules in `CLEAR_DTC_TARGETS`).
+
+### Next steps
+1. Get the user's car test results (CSV file names, what they saw in Tests 2 and 3, idle boost reading).
+2. Verify the Analyse log output against those numbers. Fix any analysis issue as a bug with a test.
+3. Ask before pushing `main` to `origin` or committing anything else.
+4. Decode DTC `43DF` (status `68`) using the ISTA tables, or the `dtc.py` in the previous project. Not started.
+5. Resolve the OBD basic info NRC 0x22 issue (`09 02`, `09 0A`, `01 00` to DDE 0x12). Not started.
+
