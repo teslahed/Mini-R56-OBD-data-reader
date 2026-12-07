@@ -42,3 +42,16 @@ Email christophertelford@yahoo.com
 WARNING - do not use this software while driving. People have crashed their cars paying attention to laptops instead of driving. The safer way to use it for live logging while driving is to pull over and set it to record, drive, then pull over again to stop recording. Or better yet take a passenger with you who can press the buttons on your behalf. I accept no responsibility if this goes wrong for you. 
 
 
+
+
+
+Still reading?
+
+Here's some bonus fun stuff for you.
+
+Here's a design for a 3d printable mobile phone and gauge holder. It screws onto the back of the tachometer. It's designed to fit a A205 OBD gauge which I use to monitor water and oil temp and battery voltage. It also has a standard mobile phone ball attachment point on the other side that takes a phone holder. 
+https://www.thingiverse.com/thing:7446861
+
+
+
+
