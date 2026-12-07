@@ -24,6 +24,8 @@ from .series import Series
 from .session_notes import SessionNote, add_session_note
 from .settings import SETTINGS_PATH, load_settings, save_settings, Settings
 from .theme import DARK, LIGHT, Palette, apply_ttk_theme
+from .turbo import TURBO_ADDRESSES
+from .turbo_tab import TurboTab
 from .variables import DEFAULT_PATH, Variable, load_variables, save_variables
 
 LOG_DIR = Path(__file__).resolve().parent.parent / "logs"
@@ -97,6 +99,7 @@ class ReaderApp(tk.Tk):
         self._dtc_notes = load_notes(DTC_NOTES_PATH)
         self._dtc_modules: tuple[ModuleDtcs, ...] = ()
         self._dtc_log_open = False
+        self._turbo_prev: dict[int, bool] | None = None
         self.geometry(self._settings.geometry)
         self._variables: dict[int, Variable] = {v.address: v for v in load_variables(DEFAULT_PATH)}
         self._latest: dict[int, bytes] = {}
@@ -268,6 +271,9 @@ class ReaderApp(tk.Tk):
                                   self._settings.graph_window_s, self._palette, on_edit=self._edit_graph_range)
         self._graphs.pack(fill="both", expand=True)
 
+        self._turbo = TurboTab(notebook, self._palette, self._toggle_turbo, LOG_DIR)
+        notebook.add(self._turbo, text="Turbo")
+
         dtc_tab = ttk.Frame(notebook, padding=6)
         notebook.add(dtc_tab, text="DTCs")
         self._build_dtc_tab(dtc_tab)
@@ -369,6 +375,7 @@ class ReaderApp(tk.Tk):
         for gauge in self._gauges.values():
             gauge.set_palette(palette)
         self._graphs.set_palette(palette)
+        self._turbo.set_palette(palette)
 
     def _build_dtc_tab(self, frame: ttk.Frame) -> None:
         bar = ttk.Frame(frame)
@@ -591,7 +598,32 @@ class ReaderApp(tk.Tk):
                 "yes" if var.verified else "no")
 
     def _save(self) -> None:
-        save_variables(list(self._variables.values()))
+        save_variables(self._saved_variables())
+
+    def _saved_variables(self) -> list[Variable]:
+        """Variables as written to variables.csv: turbo-set polling is session-only."""
+        if self._turbo_prev is None:
+            return list(self._variables.values())
+        return [dataclasses.replace(v, poll=self._turbo_prev.get(v.address, v.poll))
+                for v in self._variables.values()]
+
+    def _toggle_turbo(self) -> None:
+        if self._logger is not None:
+            messagebox.showinfo("Turbo", "Stop the log before changing the turbo set, so the logged columns stay consistent.",
+                                parent=self)
+            return
+        if self._turbo_prev is None:
+            addresses = [a for a in TURBO_ADDRESSES if a in self._variables]
+            self._turbo_prev = {a: self._variables[a].poll for a in addresses}
+            for address in addresses:
+                self._variables[address] = dataclasses.replace(self._variables[address], poll=True)
+        else:
+            for address, poll in self._turbo_prev.items():
+                self._variables[address] = dataclasses.replace(self._variables[address], poll=poll)
+            self._turbo_prev = None
+        self._turbo.set_enabled(self._turbo_prev is not None)
+        self._populate()
+        self._apply_watch()
 
     def _selected_addresses(self, tree: ttk.Treeview) -> list[int]:
         return [int(iid) for iid in tree.selection()]
@@ -688,6 +720,7 @@ class ReaderApp(tk.Tk):
             messagebox.showerror("Connect", "No serial port selected.", parent=self)
             return
         self._history.clear()
+        self._turbo.clear()
         self._session_start = time.monotonic()
         self._poller = Poller(port, self._events)
         self._apply_watch()
@@ -1040,8 +1073,12 @@ class ReaderApp(tk.Tk):
 
     def _record_samples(self) -> None:
         elapsed = time.monotonic() - self._session_start
+        decoded: dict[int, float] = {}
         for address, raw in self._latest.items():
-            self._history.setdefault(address, Series()).append(elapsed, self._variables[address].decode(raw))
+            value = self._variables[address].decode(raw)
+            self._history.setdefault(address, Series()).append(elapsed, value)
+            decoded[address] = value
+        self._turbo.record(elapsed, decoded)
 
     def _refresh_graphs(self) -> None:
         if self._playback is not None:
@@ -1049,6 +1086,7 @@ class ReaderApp(tk.Tk):
         else:
             end = max((s.times[-1] for s in self._history.values() if s.times), default=0.0)
             self._graphs.draw(self._history.get, end)
+        self._turbo.draw()
         self.after(GRAPH_INTERVAL_MS, self._refresh_graphs)
 
     def _save_settings(self) -> None:
