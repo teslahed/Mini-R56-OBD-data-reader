@@ -1,7 +1,7 @@
 address,length,name,label,unit,scale,bias,decimals,gauge_min,gauge_max,poll,verified,notes
 0x0004,2,CoEng_rTrq,Engine torque (relative to max),%,0.393701,0,1,,,yes,yes,
 0x0005,2,CTSCD_tClntLin,linearized engine coolant temperature,deg C,1.000244,-41.083355,1,,,no,yes,
-0x000b,2,BPSCD_pLin,average linearized boost pressure,hPa,10.002442,0,1,,,yes,yes,
+0x000b,2,BPSCD_pLin,average linearized boost pressure,hPa,10.002442,0,1,,,no,yes,
 0x000c,2,Eng_nAvrg_Carb,Engine RPM smoothed,rpm,0.25,0,1,,,no,yes,
 0x000d,2,VSSCD_vSensVal,Vehicle Speed,km/h,0.999024,0,1,,,no,yes,
 0x000f,2,IATSCD_tAir_Carb,Intake Air Temperature,deg C,1.000244,-41.083355,1,,,no,yes,
@@ -112,7 +112,7 @@ address,length,name,label,unit,scale,bias,decimals,gauge_min,gauge_max,poll,veri
 0x00fc,2,T4histshort,T3 histogram as environmental condition during quiescent-current violation,min,14.933333,0,1,,,no,yes,
 0x00fe,2,T_batt,Battery temperature,°C,0.1,-60,1,,,no,yes,
 0x00ff,2,U_batt,battery voltage,V,0.00025,6,1,,,no,yes,
-0x1392,2,ACCD_stACPresent,Air conditioning present,,1,0,1,,,yes,yes,
+0x1392,2,ACCD_stACPresent,Air conditioning present,,1,0,1,,,no,yes,
 0x139c,2,AddPmp_stFrstAdd,Status of initial additive dosing,0/1,1,0,1,,,no,yes,
 0x13a6,2,AFSCD_dmAirNorm,Air mass flow (normalised),Kg/h,0.048829,-1599.971484,1,,,no,yes,
 0x13a7,2,AFSCD_tiRaw,Raw period duration value of air mass sensor,us,0.035714,0,1,,,no,yes,
