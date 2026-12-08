@@ -1,6 +1,6 @@
 # OBD data reader - project notes
 
-> **READ FIRST - `file_editor`, `terminal` and `security_preview` calls:** every call must include the `security_risk` field (`"LOW"` for reads and normal project edits, `"MEDIUM"` for running tests or project scripts). This has been missed repeatedly and each miss rejects the call. Before sending any `file_editor` or `terminal` call, check that `security_risk` is present. After a rejected edit, re-send it with the field and confirm the change with grep or `cat`. Do not assume it applied.
+> **MUST follow at all times:** every `file_editor`, `terminal` and `security_preview` call includes the `security_risk` field (`"LOW"` for reads and normal edits, `"MEDIUM"` for running tests or scripts).
 
 ## Target vehicle
 - MINI R56 Cooper D (2007-2011), engine W16D16 (PSA DV6 1.6 HDi family, 1.6 L common-rail turbo diesel)
@@ -16,7 +16,6 @@
 - Programming date: 15/02/2010
 
 ## Tooling
-- Every `file_editor` call (view, str_replace, insert, create) must include the `security_risk` field (e.g. `"LOW"`). Calls without it fail with "Failed to provide security_risk field". Check this before each call.
 - Node.js 22 (NodeSource apt). Node 18 cannot load ediabasx (ESM chalk).
 - ediabasx CLI installed locally: `tools/ediabasx/node_modules/.bin/ediabasx` (not global).
 - ediabasx needs BMW .prg description files (e.g. D_MOTOR.prg). Not in repo; supply your own legally obtained copy. Do not download ECU bundles from third-party sites.
@@ -109,10 +108,6 @@
 - Graphs: when `gauge_min`/`gauge_max` are both empty the Y axis is auto-fitted to the recorded data (5% headroom, stable across the whole series, not per-window). With a range set the axis is fixed and out-of-range values clamp to the edge.
 - `pytest.ini` limits test collection to `tests/` (the `versions/` snapshot would otherwise be collected).
 
-## Tool usage
-- Every `file_editor` call (`str_replace`, `insert`, `create`, `view`, `undo_edit`) MUST include the `security_risk` field, e.g. `"security_risk": "LOW"` for a normal project-file edit. Omitting it makes the call fail. Check this before sending each edit.
-- When an edit fails, check the error and re-send it with the field. Do not assume the edit was applied: after a failed edit, grep for the names it should have added.
-
 ## Testing by OS
 - `tests/test_launcher.py` is Linux-only (`.desktop` entry, POSIX file mode 0o755, `/` paths). It fails on Windows. Do not run it on Windows, and do not treat its failures there as regressions.
 - On Windows, run: `.venv\Scripts\python.exe -m pytest --ignore tests/test_launcher.py`.
@@ -135,9 +130,6 @@
 - `obd_reader/playback.py`: pure module. `load_recording(path)` reads a session CSV from `logs/` (needs "Elapsed [s]" as column 2; every value column header must contain its `0x....` address). `Playback` holds position, speed, play state; `advance(wall_seconds)` moves time; `text`/`numeric` return the row at the current position.
 - GUI: "Open log..." loads a CSV (refused with a message while connected), Play/Pause, "Close log", and a speed slider (x0.25 to x4, default x1). While a log is open, gauges and the variables table show playback values. Connecting is blocked until the log is closed.
 - Tests: `tests/test_playback.py` (real temp CSV files, no mocks).
-
-## Tooling rules
-- Every `file_editor` call (view, str_replace, insert, create, undo_edit) must include the `security_risk` field (e.g. LOW for view, MEDIUM for edits). Calls without it fail validation with "Failed to provide security_risk field", and the edit is not applied. Check that an edit landed (grep or git diff) before reporting it done.
 
 ## Handover: current status (Dec 2026)
 
