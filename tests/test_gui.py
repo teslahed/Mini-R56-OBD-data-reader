@@ -7,6 +7,7 @@ import pytest
 
 from obd_reader import gui
 from obd_reader.dtc import DtcRecord, ModuleDtcs
+from obd_reader.ecu_info import InfoItem
 from obd_reader.variables import Variable, save_variables
 
 VARIABLES = [
@@ -341,3 +342,24 @@ def test_clear_dialog_returns_all_modules_or_the_single_chosen_one(app: gui.Read
     dialog = ClearDtcsDialog(app)
     dialog._on_clear("96")
     assert dialog.result == (0x60,)
+
+
+def test_info_tab_shows_each_item_with_raw_reply_and_count(app: gui.ReaderApp):
+    items = (
+        InfoItem("Software ID", "1A 87", raw=bytes.fromhex("30 37 37 39 38 37 34")),
+        InfoItem("Identification option 0x88", "1A 88", error="not supported (NRC 0x12)"),
+    )
+    app._show_info(items)
+    rows = [app._info_tree.item(iid, "values") for iid in app._info_tree.get_children()]
+    assert rows == [
+        ("Software ID", "1A 87", "0779874", "30 37 37 39 38 37 34"),
+        ("Identification option 0x88", "1A 88", "not supported (NRC 0x12)", ""),
+    ]
+    assert app._info_msg.get() == "Read 1 of 2 items."
+
+
+def test_info_button_is_enabled_only_while_connected(app: gui.ReaderApp):
+    assert str(app._info_btn.cget("state")) == "disabled"
+    app._info_btn.configure(state="normal")
+    app._on_closed()
+    assert str(app._info_btn.cget("state")) == "disabled"

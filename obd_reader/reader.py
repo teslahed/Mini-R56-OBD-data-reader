@@ -6,6 +6,7 @@ import time
 from dataclasses import dataclass
 
 from .dde_link import CableError, DdeLink, NegativeResponse
+from .ecu_info import InfoItem, read_ecu_info
 from .dtc import ModuleDtcs, clear_dtcs, read_dtcs
 from .kwp2000 import (
     DYNAMIC_LIST_ID,
@@ -26,6 +27,7 @@ class ReadEvent:
     raw: bytes = b""
     text: str = ""
     modules: tuple[ModuleDtcs, ...] = ()
+    info: tuple[InfoItem, ...] = ()
 
 
 def read_address(link: DdeLink, address: int) -> bytes:
@@ -48,6 +50,7 @@ class Poller(threading.Thread):
         self._stop_requested = threading.Event()
         self._dtc_request: tuple[int, ...] | None = None
         self._clear_requested: tuple[int, ...] | None = None
+        self._info_requested = False
 
     def set_watch(self, addresses: list[int]) -> None:
         with self._lock:
@@ -58,6 +61,9 @@ class Poller(threading.Thread):
 
     def request_clear_dtcs(self, addresses: tuple[int, ...]) -> None:
         self._clear_requested = addresses
+
+    def request_info(self) -> None:
+        self._info_requested = True
 
     def stop(self) -> None:
         self._stop_requested.set()
@@ -71,6 +77,10 @@ class Poller(threading.Thread):
                     addresses, self._dtc_request = self._dtc_request, None
                     if addresses is not None:
                         self._read_dtcs(link, addresses)
+                        continue
+                    if self._info_requested:
+                        self._info_requested = False
+                        self._events.put(ReadEvent("info", info=read_ecu_info(link)))
                         continue
                     addresses, self._clear_requested = self._clear_requested, None
                     if addresses is not None:

@@ -15,6 +15,7 @@ from serial.tools import list_ports
 from .dde_link import find_cable_port
 from .dialogs import ClearDtcsDialog, DtcDescriptionDialog, IdentifyDialog, RangeDialog, ReadDtcsDialog, RenameDialog, SessionNotesDialog
 from .dtc import CLEAR_MODULES, ModuleDtcs, describe_code, describe_status, load_notes, order_for_display, read_dtc_log, save_notes, write_dtc_log
+from .ecu_info import InfoItem
 from .gauges import Gauge, best_columns, fill_grid
 from .graphs import GraphPanel, GraphSpec, resolve_specs
 from .logger import CsvLogger, format_elapsed
@@ -69,6 +70,12 @@ COLUMNS = (
     ("gauge_min", "Min", 90),
     ("gauge_max", "Max", 90),
 )
+INFO_COLUMNS = (
+    ("label", "Item", 300),
+    ("request", "Request", 90),
+    ("text", "Value (text)", 260),
+    ("hex", "Raw reply", 360),
+)
 DTC_COLUMNS = (
     ("module", "Module", 70),
     ("code", "Code (raw)", 100),
@@ -112,7 +119,7 @@ def set_heading_arrows(tree: ttk.Treeview, columns: tuple[tuple[str, str, int], 
 class ReaderApp(tk.Tk):
     def __init__(self) -> None:
         super().__init__()
-        self.title("MINI R56 DDE live reader (read-only)")
+        self.title("Mini R56 OBD data reader")
         self._logo = tk.PhotoImage(master=self, file=str(ICON_PATH))
         self._logo_small = self._logo.subsample(4)
         self.iconphoto(True, self._logo)
@@ -165,7 +172,7 @@ class ReaderApp(tk.Tk):
         ttk.Checkbutton(bar, text="Dark mode", variable=self._dark_mode,
                         command=self._on_dark_mode).pack(side="right")
         ttk.Label(bar, image=self._logo_small).pack(side="left", padx=(0, 6))
-        ttk.Label(bar, text="MINI R56 DDE reader", font=("TkDefaultFont", 12, "bold")).pack(side="left", padx=(0, 18))
+        ttk.Label(bar, text="Mini R56 OBD reader", font=("TkDefaultFont", 12, "bold")).pack(side="left", padx=(0, 18))
         ttk.Label(bar, text="Port:").pack(side="left")
         self._port_box = ttk.Combobox(bar, textvariable=self._port, width=18, state="readonly")
         self._port_box.pack(side="left", padx=(4, 4))
@@ -303,6 +310,10 @@ class ReaderApp(tk.Tk):
         notebook.add(dtc_tab, text="DTCs")
         self._build_dtc_tab(dtc_tab)
 
+        info_tab = ttk.Frame(notebook, padding=6)
+        notebook.add(info_tab, text="Info")
+        self._build_info_tab(info_tab)
+
         notes_tab = ttk.Frame(notebook, padding=6)
         notebook.add(notes_tab, text="Notes")
         self._build_notes_tab(notes_tab)
@@ -425,6 +436,30 @@ class ReaderApp(tk.Tk):
         self._dtc_default: tuple[str, ...] = ()
         for key, _heading, _width in DTC_COLUMNS:
             self._dtc_tree.heading(key, command=lambda k=key: self._sort_dtc_tree(k))
+
+    def _build_info_tab(self, frame: ttk.Frame) -> None:
+        bar = ttk.Frame(frame)
+        bar.pack(anchor="w", pady=(0, 6))
+        self._info_btn = ttk.Button(bar, text="Read ECU info", command=self._read_info, state="disabled")
+        self._info_btn.pack(side="left")
+        self._info_msg = tk.StringVar(master=self, value="Connect to the DDE, then click Read ECU info.")
+        ttk.Label(bar, textvariable=self._info_msg).pack(side="left", padx=(12, 0))
+        self._info_tree = self._make_tree(frame, INFO_COLUMNS)
+
+    def _read_info(self) -> None:
+        if self._poller is None:
+            return
+        self._info_msg.set("Reading ECU info...")
+        self._poller.request_info()
+
+    def _show_info(self, items: tuple[InfoItem, ...]) -> None:
+        tree = self._info_tree
+        tree.delete(*tree.get_children())
+        for item in items:
+            hex_text = item.raw.hex(" ").upper() if item.raw else ""
+            tree.insert("", "end", values=(item.label, item.request, item.text, hex_text))
+        readable = sum(1 for item in items if item.raw)
+        self._info_msg.set(f"Read {readable} of {len(items)} items.")
 
     def _build_search(self, frame: ttk.Frame) -> ttk.Frame:
         bar = ttk.Frame(frame)
@@ -784,6 +819,7 @@ class ReaderApp(tk.Tk):
         self._connect_btn.configure(text="Disconnect")
         self._dtc_btn.configure(state="normal")
         self._clear_dtc_btn.configure(state="normal")
+        self._info_btn.configure(state="normal")
         self._status.set(f"Connecting to {port}...")
 
     def _read_dtcs(self) -> None:
@@ -1024,6 +1060,8 @@ class ReaderApp(tk.Tk):
             messagebox.showerror("DDE link", event.text, parent=self)
         elif event.kind == "dtcs":
             self._show_dtcs(event.modules)
+        elif event.kind == "info":
+            self._show_info(event.info)
         elif event.kind == "closed":
             self._on_closed()
 
@@ -1192,6 +1230,7 @@ class ReaderApp(tk.Tk):
         self._connect_btn.configure(text="Connect")
         self._dtc_btn.configure(state="disabled")
         self._clear_dtc_btn.configure(state="disabled")
+        self._info_btn.configure(state="disabled")
         self._status.set("Disconnected")
 
     def _on_close(self) -> None:
