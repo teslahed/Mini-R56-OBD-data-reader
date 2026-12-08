@@ -227,6 +227,61 @@ def test_dtc_tab_lists_codes_per_module_and_reports_empty_and_error(app):
     assert app._dtc_msg.get() == "No stored DTCs."
 
 
+def test_clicking_dtc_heading_cycles_ascending_descending_and_default(app):
+    app._show_dtcs((
+        ModuleDtcs(name="DSC", address=0x29, records=(DtcRecord(code="012A", status=0x10),)),
+        ModuleDtcs(name="DDE", address=0x12, records=(DtcRecord(code="43DF", status=0x68),)),
+        ModuleDtcs(name="KOMBI", address=0x60, records=(DtcRecord(code="0AAA", status=0x10),)),
+    ))
+    tree = app._dtc_tree
+
+    def modules():
+        return [tree.item(iid, "values")[0] for iid in tree.get_children()]
+
+    assert modules() == ["DSC", "DDE", "KOMBI"]
+    app._sort_dtc_tree("module")
+    assert modules() == ["DDE", "DSC", "KOMBI"]
+    assert tree.heading("module", "text") == "Module ▲"
+    app._sort_dtc_tree("module")
+    assert modules() == ["KOMBI", "DSC", "DDE"]
+    assert tree.heading("module", "text") == "Module ▼"
+    app._sort_dtc_tree("module")
+    assert modules() == ["DSC", "DDE", "KOMBI"]
+    assert tree.heading("module", "text") == "Module"
+
+
+def test_clicking_variable_heading_sorts_by_column_and_cycles_back_to_default(app):
+    tree = app._tree
+
+    def names():
+        return [tree.set(iid, "name") for iid in tree.get_children()]
+
+    default = names()
+    app._sort_variables("name")
+    assert names() == sorted(default, key=str.casefold)
+    assert tree.heading("name", "text") == "Name ▲"
+    app._sort_variables("name")
+    assert names() == sorted(default, key=str.casefold, reverse=True)
+    assert tree.heading("name", "text") == "Name ▼"
+    app._sort_variables("name")
+    assert names() == default
+    assert tree.heading("name", "text") == "Name"
+
+
+def test_refilling_dtc_table_resets_sort_to_default_order(app):
+    app._show_dtcs((
+        ModuleDtcs(name="DSC", address=0x29, records=(DtcRecord(code="012A", status=0x10),)),
+        ModuleDtcs(name="DDE", address=0x12, records=(DtcRecord(code="43DF", status=0x68),)),
+    ))
+    app._sort_dtc_tree("code")
+    app._show_dtcs((
+        ModuleDtcs(name="DSC", address=0x29, records=(DtcRecord(code="012A", status=0x10),)),
+        ModuleDtcs(name="DDE", address=0x12, records=(DtcRecord(code="43DF", status=0x68),)),
+    ))
+    assert [app._dtc_tree.item(i, "values")[0] for i in app._dtc_tree.get_children()] == ["DSC", "DDE"]
+    assert app._dtc_tree.heading("code", "text") == "Code (raw)"
+
+
 def test_gauge_without_explicit_range_fits_recording_during_playback(app: gui.ReaderApp, session_log: Path):
     assert app._gauge_range(RPM.address) == (0.0, 100.0)
     app._load_playback(session_log)

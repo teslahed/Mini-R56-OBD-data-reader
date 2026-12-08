@@ -64,6 +64,22 @@ def test_dtc_log_round_trip_keeps_codes_status_and_failed_reads(tmp_path):
     assert rows[2]["Description"] == "Read failed: no reply"
 
 
+def test_opened_log_lists_failed_rows_last_even_when_file_has_them_first(tmp_path):
+    from obd_reader.dtc import read_dtc_log
+
+    path = tmp_path / "dtc_log_20261207_121836.csv"
+    path.write_text(
+        "Time,Module,Code,Status,Status meaning,Description\n"
+        "2026-12-07T12:18:36,EGS,,,,\"Read failed: timeout: expected 3 bytes, got 0\"\n"
+        "2026-12-07T12:18:36,DDE,,,,No stored DTCs\n"
+        "2026-12-07T12:18:36,RDC,,,,\"Read failed: timeout: expected 3 bytes, got 0\"\n"
+        "2026-12-07T12:18:36,DSC,5E5C,F0,warning,DSC: Brake pad wear\n",
+        encoding="utf-8",
+    )
+    _, rows = read_dtc_log(path)
+    assert [r["Module"] for r in rows] == ["DDE", "DSC", "EGS", "RDC"]
+
+
 def test_reading_a_csv_that_is_not_a_dtc_log_is_rejected(tmp_path):
     from obd_reader.dtc import read_dtc_log
 
@@ -83,3 +99,32 @@ def test_clear_reply_must_be_positive_clear_response():
     with pytest.raises(CableError):
         check_clear_reply(b"")
 
+
+
+def test_failed_modules_are_listed_last_and_keep_read_order():
+    from obd_reader.dtc import ModuleDtcs, order_for_display
+
+    modules = (
+        ModuleDtcs(name="KOMBI", address=0x60, error="no reply"),
+        ModuleDtcs(name="DDE", address=0x12, records=(DtcRecord(code="43DF", status=0x68),)),
+        ModuleDtcs(name="RLS", address=0x0E, error="timeout"),
+        ModuleDtcs(name="DSC", address=0x29, records=()),
+    )
+    assert [m.name for m in order_for_display(modules)] == ["DDE", "DSC", "KOMBI", "RLS"]
+
+
+
+def test_dtc_log_lists_failed_modules_last(tmp_path):
+    from datetime import datetime
+
+    from obd_reader.dtc import ModuleDtcs, read_dtc_log, write_dtc_log
+
+    modules = (
+        ModuleDtcs(name="EGS", address=0x18, error="timeout"),
+        ModuleDtcs(name="DDE", address=0x12, records=(DtcRecord(code="43DF", status=0x68),)),
+        ModuleDtcs(name="RDC", address=0x40, error="timeout"),
+        ModuleDtcs(name="KOMBI", address=0x60, records=()),
+    )
+    path = write_dtc_log(modules, {}, tmp_path, datetime(2026, 12, 5, 9, 30, 15))
+    _, rows = read_dtc_log(path)
+    assert [r["Module"] for r in rows] == ["DDE", "KOMBI", "EGS", "RDC"]

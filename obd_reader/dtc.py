@@ -122,7 +122,7 @@ def write_dtc_log(modules: tuple[ModuleDtcs, ...], notes: dict[str, str], direct
     with path.open("w", newline="", encoding="utf-8") as handle:
         writer = csv.writer(handle)
         writer.writerow(DTC_LOG_COLUMNS)
-        for module in modules:
+        for module in order_for_display(modules):
             if module.error:
                 writer.writerow([stamp, module.name, "", "", "", f"Read failed: {module.error}"])
             elif not module.records:
@@ -143,6 +143,7 @@ def read_dtc_log(path: Path) -> tuple[str, list[dict[str, str]]]:
             raise ValueError("not a DTC log")
         rows = list(reader)
     stamp = rows[0]["Time"] if rows else ""
+    rows.sort(key=lambda row: row["Description"].startswith("Read failed"))
     return stamp, rows
 
 
@@ -180,6 +181,11 @@ def clear_dtcs(link: DdeLink, addresses: tuple[int, ...]) -> list[str]:
         except (NegativeResponse, CableError) as exc:
             failures.append(f"0x{address:02X}: {exc}")
     return failures
+
+
+def order_for_display(modules: tuple[ModuleDtcs, ...]) -> tuple[ModuleDtcs, ...]:
+    """Keep read order, but move modules whose read failed to the bottom."""
+    return tuple(m for m in modules if not m.error) + tuple(m for m in modules if m.error)
 
 
 def read_dtcs(link: DdeLink, addresses: tuple[int, ...]) -> tuple[ModuleDtcs, ...]:

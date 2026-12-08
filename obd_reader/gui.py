@@ -14,7 +14,7 @@ from serial.tools import list_ports
 
 from .dde_link import find_cable_port
 from .dialogs import ClearDtcsDialog, DtcDescriptionDialog, IdentifyDialog, RangeDialog, ReadDtcsDialog, RenameDialog, SessionNotesDialog
-from .dtc import CLEAR_MODULES, ModuleDtcs, describe_code, describe_status, load_notes, read_dtc_log, save_notes, write_dtc_log
+from .dtc import CLEAR_MODULES, ModuleDtcs, describe_code, describe_status, load_notes, order_for_display, read_dtc_log, save_notes, write_dtc_log
 from .gauges import Gauge, best_columns, fill_grid
 from .graphs import GraphPanel, GraphSpec, resolve_specs
 from .logger import CsvLogger, format_elapsed
@@ -86,6 +86,23 @@ def parse_log_size_mb(text: str) -> int:
     if not MIN_LOG_MB <= mb <= MAX_LOG_MB:
         raise ValueError(f"Max file size must be a number from {MIN_LOG_MB:g} to {MAX_LOG_MB:g} MB.")
     return int(mb * 1024 * 1024)
+
+
+def next_sort(current: tuple[str, bool] | None, key: str) -> tuple[str, bool] | None:
+    """Heading click cycle: ascending, then descending, then back to the default order."""
+    if current == (key, False):
+        return (key, True)
+    if current == (key, True):
+        return None
+    return (key, False)
+
+
+def set_heading_arrows(tree: ttk.Treeview, columns: tuple[tuple[str, str, int], ...], sort: tuple[str, bool] | None) -> None:
+    for key, heading, _width in columns:
+        arrow = ""
+        if sort is not None and sort[0] == key:
+            arrow = " ▼" if sort[1] else " ▲"
+        tree.heading(key, text=heading + arrow)
 
 
 class ReaderApp(tk.Tk):
@@ -232,6 +249,9 @@ class ReaderApp(tk.Tk):
         notebook.add(frame, text="Variables")
         bar = self._build_search(frame)
         self._tree = self._make_tree(frame, COLUMNS)
+        self._var_sort: tuple[str, bool] | None = None
+        for key, _heading, _width in COLUMNS:
+            self._tree.heading(key, command=lambda k=key: self._sort_variables(k))
         buttons = ttk.Frame(bar)
         buttons.pack(side="right")
         ttk.Button(buttons, text="Toggle poll", command=lambda: self._toggle_poll(self._tree)).pack(side="left")
@@ -396,6 +416,10 @@ class ReaderApp(tk.Tk):
         self._dtc_msg = tk.StringVar(master=self, value="Connect to the DDE, then click Read DTCs.")
         ttk.Label(bar, textvariable=self._dtc_msg).pack(side="left", padx=(12, 0))
         self._dtc_tree = self._make_tree(frame, DTC_COLUMNS)
+        self._dtc_sort: tuple[str, bool] | None = None
+        self._dtc_default: tuple[str, ...] = ()
+        for key, _heading, _width in DTC_COLUMNS:
+            self._dtc_tree.heading(key, command=lambda k=key: self._sort_dtc_tree(k))
 
     def _build_search(self, frame: ttk.Frame) -> ttk.Frame:
         bar = ttk.Frame(frame)
@@ -563,14 +587,25 @@ class ReaderApp(tk.Tk):
             self._tree.selection_remove(iid)
             self._tree.detach(iid)
             self._update_count()
-        if resort:
+        if resort or self._var_sort is not None:
             self._sort(self._tree)
         if address in self._gauges:
             self._gauges[address].set_target(self._gauge_value(address))
 
     def _sort(self, tree: ttk.Treeview) -> None:
-        for index, iid in enumerate(sorted(tree.get_children(), key=self._tree_sort_key)):
+        if tree is self._tree and self._var_sort is not None:
+            column, descending = self._var_sort
+            order = sorted(tree.get_children(),
+                           key=lambda iid: (str(tree.set(iid, column)).casefold(), int(iid)), reverse=descending)
+        else:
+            order = sorted(tree.get_children(), key=self._tree_sort_key)
+        for index, iid in enumerate(order):
             tree.move(iid, "", index)
+
+    def _sort_variables(self, key: str) -> None:
+        self._var_sort = next_sort(self._var_sort, key)
+        self._sort(self._tree)
+        set_heading_arrows(self._tree, COLUMNS, self._var_sort)
 
     def _tree_sort_key(self, iid: str) -> tuple:
         if self._playback is None:
@@ -975,19 +1010,19 @@ class ReaderApp(tk.Tk):
     def _show_dtcs(self, modules: tuple[ModuleDtcs, ...]) -> None:
         self._dtc_log_open = False
         self._close_dtc_log_btn.configure(state="disabled")
-        self._dtc_tree.delete(*self._dtc_tree.get_children())
         self._dtc_modules = tuple(modules)
-        count = 0
+        rows = []
         failed = []
-        for module in self._dtc_modules:
+        for module in order_for_display(self._dtc_modules):
             if module.error:
                 failed.append(f"{module.name}: {module.error}")
                 continue
             for record in module.records:
                 status = f"{describe_status(record.status)} ({record.status:02X})"
                 description = describe_code(record.code, self._dtc_notes)
-                self._dtc_tree.insert("", "end", values=(module.name, record.code, description, status))
-                count += 1
+                rows.append((module.name, record.code, description, status))
+        self._fill_dtc_tree(rows)
+        count = len(rows)
         message = f"{count} stored DTC(s)." if count else "No stored DTCs."
         if failed:
             message += " Read failed: " + "; ".join(failed)
@@ -1036,13 +1071,37 @@ class ReaderApp(tk.Tk):
         self._dtc_msg.set("Connect to the DDE, then click Read DTCs.")
 
     def _show_dtc_rows(self, rows: list[dict[str, str]]) -> None:
-        self._dtc_tree.delete(*self._dtc_tree.get_children())
+        values = []
         for row in rows:
             if row["Code"]:
                 status = f"{row['Status meaning']} ({row['Status']})"
             else:
                 status = row["Description"]
-            self._dtc_tree.insert("", "end", values=(row["Module"], row["Code"], row["Description"], status))
+            values.append((row["Module"], row["Code"], row["Description"], status))
+        self._fill_dtc_tree(values)
+
+    def _fill_dtc_tree(self, rows: list[tuple[str, ...]]) -> None:
+        tree = self._dtc_tree
+        tree.delete(*tree.get_children())
+        for values in rows:
+            tree.insert("", "end", values=values)
+        self._dtc_default = tuple(tree.get_children())
+        self._dtc_sort = None
+        set_heading_arrows(self._dtc_tree, DTC_COLUMNS, self._dtc_sort)
+
+
+    def _sort_dtc_tree(self, key: str) -> None:
+        self._dtc_sort = next_sort(self._dtc_sort, key)
+        column = [c[0] for c in DTC_COLUMNS].index(key)
+        tree = self._dtc_tree
+        if self._dtc_sort is None:
+            order = list(self._dtc_default)
+        else:
+            order = sorted(tree.get_children(), key=lambda iid: tree.item(iid, "values")[column].lower(),
+                           reverse=self._dtc_sort[1])
+        for index, iid in enumerate(order):
+            tree.move(iid, "", index)
+        set_heading_arrows(tree, DTC_COLUMNS, self._dtc_sort)
 
     def _describe_selected(self) -> None:
         selection = self._dtc_tree.selection()
