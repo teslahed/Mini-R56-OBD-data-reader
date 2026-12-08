@@ -26,6 +26,7 @@ from .turbo import (
     TurboSample,
     turbo_samples,
 )
+from .turbo_guide import TurboGuideDialog
 
 DEFAULT_SPAN_S = 120.0
 GRAPH_COLUMNS = 2
@@ -114,11 +115,15 @@ class TurboTab(ttk.Frame):
         ttk.Label(header, textvariable=self._analysis_title).pack(side="left")
         self._tables_btn = ttk.Button(header, text="Expand tables", command=self._toggle_tables)
         self._tables_btn.pack(side="right")
+        ttk.Button(header, text="Explanation", command=self._show_guide).pack(side="right", padx=(0, 6))
         self._bins = _bin_table(self._analysis_frame)
         ttk.Label(self._analysis_frame, text=GAP_LEGEND).pack(anchor="w", pady=(2, 0))
         ttk.Label(self._analysis_frame, textvariable=self._transient_title).pack(anchor="w", pady=(6, 0))
         self._transient_bins = _bin_table(self._analysis_frame)
         self._analysis_title.set("Open a log to see mean gap by rpm and torque.")
+
+    def _show_guide(self) -> None:
+        TurboGuideDialog(self)
 
     def _toggle_tables(self) -> None:
         self._tables_expanded = not self._tables_expanded

@@ -20,7 +20,7 @@
 - ediabasx CLI installed locally: `tools/ediabasx/node_modules/.bin/ediabasx` (not global).
 - ediabasx needs BMW .prg description files (e.g. D_MOTOR.prg). Not in repo; supply your own legally obtained copy. Do not download ECU bundles from third-party sites.
 - Run identification only: `ediabasx run <file.prg> IDENT --interface serial --serial-port /dev/ttyUSB0`. Offline check: add `--simulation`.
-- BMW description files (user's own ISTA install, external drive): `/media/christopher/OS/Car Mapping Stuff/ISTA_v4.29.15 - Sedoy Standalone/ISTA_4.29.1x/Rheingold/Ecu`
+- BMW description files: from the user's own ISTA install, in its `Rheingold/Ecu` folder.
 - Variant for this car: `d60psa0.prg` ("SGBD fuer DDE608 / R56-PSA - Mini", ADR codes `12 .DV. 0020`/`0021`/`0022` in `t_grtb.prg`).
 - Only `IDENT` (service 0x1A) is safe to run. d60psa0 has many write jobs (`*_SCHREIBEN`, `*_PROG`, `FS_LOESCHEN`, `CBS_RESET`, `STEUERN_*`, `LERNWERTE_RUECKSETZEN`): never run them.
 - `--simulation` cannot run d60psa0: INITIALISIERUNG uses `xsetpar`, which the simulator does not support.
@@ -40,7 +40,7 @@
   - Session control: `10 81` -> NRC 0x12, `10 92` -> NRC 0x12 (subfunction not supported). No session opened. Right session IDs unknown; check d60psa0.prg before trying others.
   - OBD basic info over D-CAN: `01 00`, `09 02` (VIN), `09 0A` to DDE 0x12 -> NRC 0x22 (conditions not correct; engine off may be the cause). Functional 0x33 requests: no reply, no echo.
   - Retested with engine running (user-confirmed): `01 00`, `01 0C` (RPM), `09 02`, `09 0A` -> still NRC 0x22. Engine state is not the blocker.
-  - ISTA `d60psa0.prg` (decoded with `tools/ediabasx decompile`; path under `/media/christopher/OS/Car Mapping Stuff/ISTA_v4.29.15 - Sedoy Standalone/ISTA_4.29.1x/Rheingold/Ecu/`):
+  - ISTA `d60psa0.prg` (decoded with `tools/ediabasx decompile`; file in the ISTA `Rheingold/Ecu` folder):
     - `FS_LESEN` (DTC read): sends `84 FF F1 18 02 FF FF` (target 0xFF, not 0x12). Our earlier `18 02 FF 00` to 0x12 differed in target and last byte. Works when sent to 0x12: `18 02 FF FF` -> `58 01 43 DF 68` (1 DTC: `43DF`, status `68`). Raw code; decode via ISTA tables (FOrtTexte/FArtTexte) or `dtc.py` in the previous project. The `0xFF` broadcast gets no reply.
     - `DIAGNOSE_AUFRECHT` (tester present): `82 FF F1 3E 01` (target 0xFF). No `10` session start in `INITIALISIERUNG`.
     - `STATUS_MOTORDREHZAHL` (RPM): `83 12 F1 2C 10` uses service 0x2C (dynamic local ID definition). Not read-only in spirit; do not use without confirming. Look for a 0x21 alternative.
