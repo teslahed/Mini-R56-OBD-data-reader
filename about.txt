@@ -35,13 +35,11 @@ Windows;
 Install Python 3.12+ from python.org and tick the tcl/tk option (it is on by default).
 Windows usually installs the FTDI driver automatically. The cable shows up under Ports (COM & LPT) in Device Manager.
 
-Mini icon taken from https://thenounproject.com/icon/mini-cooper-465120/ under CC BY-3.0 Attribution License
-
 Email christophertelford@yahoo.com
 
-WARNING - do not use this software while driving. People have crashed their cars paying attention to laptops instead of driving. The safer way to use it for live logging while driving is to pull over and set it to record, drive, then pull over again to stop recording. Or better yet take a passenger with you who can press the buttons on your behalf. I accept no responsibility if this goes wrong for you. 
+WARNING - Do not use this software while driving. People have crashed their cars paying attention to laptops instead of driving. The safer way to use it for live logging while driving is to pull over and set it to record, drive, then pull over again to stop recording. Or better yet take a passenger with you who can press the buttons on your behalf. I accept no responsibility if this goes wrong for you. 
 
-
+DONATE - Too much car software is massively overpriced in my opinion. That's why this (very limited) app is free. But if you like it enough and really want to, you can send me a few quid via paypal.me/teslahed suggested donation £5 or whatever you feel it's worth / you can afford.
 
 
 
@@ -52,6 +50,6 @@ Here's some bonus fun stuff for you.
 Here's a design for a 3d printable mobile phone and gauge holder. It screws onto the back of the tachometer. It's designed to fit a A205 OBD gauge which I use to monitor water and oil temp and battery voltage. It also has a standard mobile phone ball attachment point on the other side that takes a phone holder. 
 https://www.thingiverse.com/thing:7446861
 
-
+Mini icon taken from https://thenounproject.com/icon/mini-cooper-465120/ under CC BY-3.0 Attribution License
 
 
