@@ -9,9 +9,9 @@
 
 ## ECU (user-provided)
 - Bosch EDC16C35 / C (BMW)
-- Hardware ID: 07823934
-- Software ID: 07797639 (original, as recorded)
-- Current software ID: 07798774 (`1A 87` reply). The ECU has been reflashed with a remap since the original ID was recorded, so this is expected.
+- Hardware ID: (recorded locally)
+- Software ID: (original, recorded locally)
+- Current software ID: (recorded locally) (`1A 87` reply). The ECU has been reflashed with a remap since the original ID was recorded, so this is expected.
 - Bosch hardware no.: 1037390910
 - Programming date: 15/02/2010
 
@@ -33,10 +33,10 @@
   - Logs in `logs/ediabasx_ident_kdcan_*.txt`.
 - CORRECTION: the cable works. Echo is normal for this cable: the adapter echoes each TX, then the ECU reply follows. The earlier "echo-only = dead cable" conclusion was wrong.
   - Earlier ediabasx runs sent to ECU address 0x00 (hard-coded in job), and ediabasx mis-read the echo as the reply.
-  - Verified with the previous project's `DdeLink` (`/home/christopher/workik-apps/OBD mini R56 reader/src/r56_dde/transport.py`): TX `81 12 f1 81 05` at 115200 8N1, reply `81 f1 12` + `c1 45` (positive StartCommunication). Switch in current position works.
+  - Verified with the previous project's `DdeLink` (`<previous project>/src/r56_dde/transport.py`): TX `81 12 f1 81 05` at 115200 8N1, reply `81 f1 12` + `c1 45` (positive StartCommunication). Switch in current position works.
   - Reference: previous project `docs/protocol.md` (BMW-FAST framing, D-CAN concept 0x0110) and `probe-output.txt`.
   - DTC read after StartCommunication: `18 02 FF 00` -> NRC 0x12; fallback `19 02 0C` -> NRC 0x11. Same as previous hardware results. No DTCs readable yet.
-  - ECU identification works (read-only, after StartCommunication). `1A 80` -> `5A 80 ...`: hardware ID `07823934` (matches notes), programming date `15/02/2010`, calibration string `089S5000 89S50A8U3B`. `1A 87` -> `5A 87`: software ID reads `07798774`. This is expected: the ECU has a remap, so it no longer matches the original `07797639`. Not a fault in the app.
+  - ECU identification works (read-only, after StartCommunication). `1A 80` -> `5A 80 ...`: hardware ID (recorded locally) (matches notes), programming date `15/02/2010`, calibration string `089S5000 89S50A8U3B`. `1A 87` -> `5A 87`: software ID reads the current value. This is expected: the ECU has a remap, so it no longer matches the the original software ID. Not a fault in the app.
   - Session control: `10 81` -> NRC 0x12, `10 92` -> NRC 0x12 (subfunction not supported). No session opened. Right session IDs unknown; check d60psa0.prg before trying others.
   - OBD basic info over D-CAN: `01 00`, `09 02` (VIN), `09 0A` to DDE 0x12 -> NRC 0x22 (conditions not correct; engine off may be the cause). Functional 0x33 requests: no reply, no echo.
   - Retested with engine running (user-confirmed): `01 00`, `01 0C` (RPM), `09 02`, `09 0A` -> still NRC 0x22. Engine state is not the blocker.
