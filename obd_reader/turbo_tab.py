@@ -42,11 +42,12 @@ HINT_ON = "Turbo set is on for this session only. variables.csv is not changed."
 
 class TurboTab(ttk.Frame):
     def __init__(self, parent: tk.Misc, palette: Palette, on_toggle: Callable[[], None],
-                 spec_for: Callable[[int], GraphSpec | None]) -> None:
+                 spec_for: Callable[[int], GraphSpec | None], edit_range: Callable[[list[int]], None]) -> None:
         super().__init__(parent, padding=6)
         self._palette = palette
         self._on_toggle = on_toggle
         self._spec_for = spec_for
+        self._edit_range = edit_range
         self._series: dict[int, Series] = {}
         self._replay: dict[int, Series] | None = None
         self._replay_end = 0.0
@@ -80,7 +81,9 @@ class TurboTab(ttk.Frame):
         ]
         self._graphs: list[TimeGraph] = []
         for number, (row, column, defs) in enumerate(self._graph_defs, start=1):
-            graph = TimeGraph(self._grid, number, self._specs(defs), self._zoom, self._palette)
+            addresses = [address for address, _title in defs]
+            on_edit = None if GAP_KEY in addresses else (lambda group=addresses: self._edit_range(group))
+            graph = TimeGraph(self._grid, number, self._specs(defs), self._zoom, self._palette, on_edit=on_edit)
             graph.grid(row=row, column=column, padx=4, pady=4, sticky="nsew")
             self._graphs.append(graph)
         self._build_analysis(self._grid)

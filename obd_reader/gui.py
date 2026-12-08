@@ -303,7 +303,8 @@ class ReaderApp(tk.Tk):
                                   self._settings.graph_window_s, self._palette, on_edit=self._edit_graph_range)
         self._graphs.pack(fill="both", expand=True)
 
-        self._turbo = TurboTab(notebook, self._palette, self._toggle_turbo, self._turbo_spec)
+        self._turbo = TurboTab(notebook, self._palette, self._toggle_turbo, self._turbo_spec,
+                              self._edit_turbo_range)
         notebook.add(self._turbo, text="Turbo")
 
         dtc_tab = ttk.Frame(notebook, padding=6)
@@ -799,6 +800,11 @@ class ReaderApp(tk.Tk):
         addresses = self._selected_addresses(self._tree)
         if addresses:
             self._edit_graph_range(addresses)
+
+    def _edit_turbo_range(self, addresses: list[int]) -> None:
+        known = [a for a in addresses if a in self._variables]
+        if known:
+            self._edit_graph_range(known)
 
     def _edit_graph_range(self, addresses: list[int]) -> None:
         if len(addresses) == 1:
