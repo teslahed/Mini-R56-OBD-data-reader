@@ -14,3 +14,6 @@ mini-r56-obd-reader.desktop
 
 # Local reference files (ISTA/EDIABAS data, not for version control)
 reference/
+
+# Old README, superseded by README.md
+READMEold.md
