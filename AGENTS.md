@@ -77,7 +77,7 @@
 ## Decisions
 - GUI: Tkinter (python3-tk installed on host)
 - Logging: CSV with timestamp column and labelled headers, one file per session in `logs/`
-- Scope: READ-ONLY. `kwp2000.encode_request` rejects any service outside the allowlist (0x81, 0x10, 0x18, 0x1A, 0x21, 0x3E), plus 0x2C 0x10 `<addr16>` (dynamic define only, user-approved exception) and `14 FF FF` to the DTC modules in `CLEAR_DTC_TARGETS` only (clear DTCs, user-approved exception). Do not add other write services (0x2E, 0x31, 0x34-0x37, 0x11, etc.).
+- Scope: READ-ONLY. `kwp2000.encode_request` rejects any service outside the allowlist (0x81, 0x10, 0x18, 0x1A, 0x21, 0x3E), plus 0x2C 0x10 `<addr16>` (dynamic define only, user-approved exception) and `14 FF FF` to the DTC modules in `CLEAR_DTC_TARGETS` only (clear DTCs, user-approved exception; user reports it tested working on the car). Do not add other write services (0x2E, 0x31, 0x34-0x37, 0x11, etc.).
 
 ## Layout
 - `main.py` entry point; modules in `obd_reader/` (see Code layout above)

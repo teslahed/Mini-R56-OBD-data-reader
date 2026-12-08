@@ -2,6 +2,7 @@
 
 import tkinter as tk
 from collections.abc import Callable
+from dataclasses import replace
 from tkinter import ttk
 
 from .gauges import fill_grid
@@ -40,10 +41,12 @@ HINT_ON = "Turbo set is on for this session only. variables.csv is not changed."
 
 
 class TurboTab(ttk.Frame):
-    def __init__(self, parent: tk.Misc, palette: Palette, on_toggle: Callable[[], None]) -> None:
+    def __init__(self, parent: tk.Misc, palette: Palette, on_toggle: Callable[[], None],
+                 spec_for: Callable[[int], GraphSpec | None]) -> None:
         super().__init__(parent, padding=6)
         self._palette = palette
         self._on_toggle = on_toggle
+        self._spec_for = spec_for
         self._series: dict[int, Series] = {}
         self._replay: dict[int, Series] | None = None
         self._replay_end = 0.0
@@ -70,19 +73,32 @@ class TurboTab(ttk.Frame):
         self._grid = ttk.Frame(self)
         self._grid.pack(fill="both", expand=True)
         fill_grid(self._grid, rows=GRAPH_ROWS, columns=GRAPH_COLUMNS)
-        specs = [
-            (0, 0, [GraphSpec(ADDR_TARGET, "Boost target", "hPa", 0, None, None),
-                    GraphSpec(ADDR_ACTUAL, "Boost actual", "hPa", 0, None, None)]),
-            (0, 1, [GraphSpec(ADDR_DUTY, "Governor duty", "%", 1, 0, 100),
-                    GraphSpec(ADDR_BPA_DUTY, "BPA duty", "%", 1, 0, 100)]),
-            (1, 0, [GraphSpec(GAP_KEY, "Gap (target − actual)", "hPa", 0, None, None)]),
+        self._graph_defs = [
+            (0, 0, [(ADDR_TARGET, "Boost target"), (ADDR_ACTUAL, "Boost actual")]),
+            (0, 1, [(ADDR_DUTY, "Governor duty"), (ADDR_BPA_DUTY, "BPA duty")]),
+            (1, 0, [(GAP_KEY, "Gap (target − actual)")]),
         ]
         self._graphs: list[TimeGraph] = []
-        for number, (row, column, graph_specs) in enumerate(specs, start=1):
-            graph = TimeGraph(self._grid, number, graph_specs, self._zoom, self._palette)
+        for number, (row, column, defs) in enumerate(self._graph_defs, start=1):
+            graph = TimeGraph(self._grid, number, self._specs(defs), self._zoom, self._palette)
             graph.grid(row=row, column=column, padx=4, pady=4, sticky="nsew")
             self._graphs.append(graph)
         self._build_analysis(self._grid)
+
+    def _specs(self, defs: list[tuple[int, str]]) -> list[GraphSpec]:
+        return [self._spec(address, title) for address, title in defs]
+
+    def _spec(self, address: int, title: str) -> GraphSpec:
+        if address == GAP_KEY:
+            return GraphSpec(GAP_KEY, title, "hPa", 0, None, None)
+        spec = self._spec_for(address)
+        if spec is None:
+            return GraphSpec(address, title, "", 0, None, None)
+        return replace(spec, title=title)
+
+    def refresh_ranges(self) -> None:
+        for graph, (_row, _column, defs) in zip(self._graphs, self._graph_defs):
+            graph.set_range(self._specs(defs))
 
     def _build_analysis(self, parent: ttk.Frame) -> None:
         self._analysis_frame = ttk.Frame(parent)

@@ -1,6 +1,7 @@
 import pytest
 
 from obd_reader.kwp2000 import (
+    answers_request,
     dynamic_define_request,
     Frame,
     ReadOnlyViolation,
@@ -25,6 +26,13 @@ def test_encode_rejects_write_service():
 def test_encode_rejects_empty_payload():
     with pytest.raises(ValueError):
         encode_request(0x12, 0xF1, b"")
+
+
+def test_decode_long_form_response_reads_length_from_fourth_byte():
+    data = bytes.fromhex("5A 8E 42 4D 57 20 45 44 43 31 36 43 20 5B 50 5F 34 38 36 2E 38 2E 55 2E 33 5D")
+    body = bytes([0x80, 0xF1, 0x12, len(data)]) + data
+    frame = decode_response(body + bytes([checksum(body)]), expected_source=0x12)
+    assert frame.data == data
 
 
 def test_decode_round_trip_response():
@@ -52,6 +60,27 @@ def test_dynamic_define_request_builds_id_10_define():
 def test_dynamic_define_request_rejects_out_of_range_address():
     with pytest.raises(ValueError):
         dynamic_define_request(0x10000)
+
+
+def test_answers_request_rejects_stale_identifier_reply():
+    assert not answers_request(bytes([0x1A, 0x96]), bytes.fromhex("5A 90 54 5A 35 34 38 34 31"))
+
+
+def test_answers_request_accepts_matching_identifier_reply():
+    assert answers_request(bytes([0x1A, 0x96]), bytes.fromhex("5A 96 00 00 07 79 76 39"))
+
+
+def test_answers_request_matches_negative_reply_service():
+    assert answers_request(bytes([0x1A, 0x95]), bytes.fromhex("7F 1A 12"))
+    assert not answers_request(bytes([0x1A, 0x95]), bytes.fromhex("7F 21 12"))
+
+
+def test_answers_request_accepts_one_byte_start_communication_reply():
+    assert answers_request(bytes([0x81]), bytes.fromhex("C1"))
+
+
+def test_answers_request_accepts_dynamic_define_reply():
+    assert answers_request(bytes([0x2C, 0x10, 0x00, 0x9E]), bytes.fromhex("6C 10"))
 
 
 def test_encode_allows_only_dynamic_define_with_id_10():

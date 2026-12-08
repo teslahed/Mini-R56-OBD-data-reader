@@ -295,6 +295,29 @@ def test_refilling_dtc_table_resets_sort_to_default_order(app):
     assert app._dtc_tree.heading("code", "text") == "Code (raw)"
 
 
+def test_clicking_info_heading_sorts_rows_and_cycles_back_to_default(app):
+    app._show_info((
+        InfoItem("Serial number", "1A 89", raw=b"0317"),
+        InfoItem("Hardware ID", "1A 80", raw=b"\x00\x01"),
+        InfoItem("ECU ID", "21 20", raw=b"OX59"),
+    ))
+    tree = app._info_tree
+
+    def labels():
+        return [tree.item(iid, "values")[0] for iid in tree.get_children()]
+
+    assert labels() == ["Serial number", "Hardware ID", "ECU ID"]
+    app._sort_info_tree("label")
+    assert labels() == ["ECU ID", "Hardware ID", "Serial number"]
+    assert tree.heading("label", "text") == "Item ▲"
+    app._sort_info_tree("label")
+    assert labels() == ["Serial number", "Hardware ID", "ECU ID"]
+    assert tree.heading("label", "text") == "Item ▼"
+    app._sort_info_tree("label")
+    assert labels() == ["Serial number", "Hardware ID", "ECU ID"]
+    assert tree.heading("label", "text") == "Item"
+
+
 def test_gauge_without_explicit_range_fits_recording_during_playback(app: gui.ReaderApp, session_log: Path):
     assert app._gauge_range(RPM.address) == (0.0, 100.0)
     app._load_playback(session_log)
@@ -358,8 +381,93 @@ def test_info_tab_shows_each_item_with_raw_reply_and_count(app: gui.ReaderApp):
     assert app._info_msg.get() == "Read 1 of 2 items."
 
 
+def test_info_selection_copies_selected_rows_as_tab_separated_text(app: gui.ReaderApp):
+    items = (
+        InfoItem("Software ID", "1A 87", raw=bytes.fromhex("30 37 37 39 38 37 34")),
+        InfoItem("Identification option 0x88", "1A 88", error="not supported (NRC 0x12)"),
+    )
+    app._show_info(items)
+    first, second = app._info_tree.get_children()
+    app._info_tree.selection_set((first, second))
+    app._copy_info_selection()
+    assert app.clipboard_get() == (
+        "Software ID\t1A 87\t0779874\t30 37 37 39 38 37 34\n"
+        "Identification option 0x88\t1A 88\tnot supported (NRC 0x12)\t"
+    )
+
+
+def test_info_copy_with_no_selection_leaves_clipboard_alone(app: gui.ReaderApp):
+    app.clipboard_clear()
+    app.clipboard_append("unchanged")
+    app._info_tree.selection_remove(app._info_tree.selection())
+    app._copy_info_selection()
+    assert app.clipboard_get() == "unchanged"
+    assert app._info_msg.get() == "Select one or more rows to copy."
+
+
 def test_info_button_is_enabled_only_while_connected(app: gui.ReaderApp):
     assert str(app._info_btn.cget("state")) == "disabled"
     app._info_btn.configure(state="normal")
     app._on_closed()
     assert str(app._info_btn.cget("state")) == "disabled"
+
+
+def test_turbo_graphs_use_variables_csv_ranges(app: gui.ReaderApp):
+    from obd_reader.turbo import ADDR_ACTUAL, ADDR_BPA_DUTY
+    app._variables[ADDR_ACTUAL] = Variable(address=ADDR_ACTUAL, name="Boost", unit="hPa", scale=1.0,
+                                           gauge_min=800.0, gauge_max=3000.0)
+    app._variables[ADDR_BPA_DUTY] = Variable(address=ADDR_BPA_DUTY, name="BPA", unit="%", scale=1.0,
+                                             gauge_min=0.0, gauge_max=100.0)
+    app._turbo.refresh_ranges()
+    specs = {spec.address: spec for graph in app._turbo._graphs for spec in graph._specs}
+    assert (specs[ADDR_ACTUAL].y_min, specs[ADDR_ACTUAL].y_max) == (800.0, 3000.0)
+    assert (specs[ADDR_BPA_DUTY].y_min, specs[ADDR_BPA_DUTY].y_max) == (0.0, 100.0)
+
+
+def test_dtc_progress_events_update_bar_and_message_until_results_arrive(app):
+    from obd_reader.reader import ReadEvent
+
+    app._dtc_notes = {}
+    app._set_dtc_busy(True, "Reading DTCs...")
+    app._handle(ReadEvent("progress", text="Reading DTCs: DDE (1 of 4)", done=0, total=4))
+    assert app._dtc_progress["maximum"] == 4
+    assert app._dtc_progress["value"] == 0
+    assert app._dtc_msg.get() == "Reading DTCs: DDE (1 of 4)"
+
+    app._handle(ReadEvent("progress", text="Reading DTCs", done=4, total=4))
+    assert app._dtc_progress["value"] == 4
+    app._handle(ReadEvent("dtcs", modules=(ModuleDtcs(name="DDE", address=0x12),)))
+    assert app._dtc_progress["value"] == 0
+    assert app._dtc_msg.get() == "No stored DTCs."
+
+
+def test_dtc_buttons_follow_busy_state_only_while_connected(app):
+    import queue
+    from obd_reader.reader import Poller
+
+    app._poller = None
+    app._set_dtc_busy(False)
+    assert str(app._dtc_btn["state"]) == "disabled"
+    assert str(app._clear_dtc_btn["state"]) == "disabled"
+
+    app._poller = Poller("unused", queue.Queue())
+    app._set_dtc_busy(False)
+    assert str(app._dtc_btn["state"]) == "normal"
+    assert str(app._clear_dtc_btn["state"]) == "normal"
+    app._set_dtc_busy(True, "Clearing DTCs...")
+    assert str(app._dtc_btn["state"]) == "disabled"
+    assert str(app._clear_dtc_btn["state"]) == "disabled"
+    app._set_dtc_busy(False)
+    assert str(app._dtc_btn["state"]) == "normal"
+    app._poller = None
+
+
+@pytest.mark.parametrize("dark", [False, True])
+def test_dtc_progress_bar_is_green_in_both_themes(app, dark):
+    from obd_reader.theme import PROGRESS_COLOR, PROGRESS_STYLE
+
+    app._dark_mode.set(dark)
+    app._apply_theme()
+    style = ttk.Style(app)
+    assert str(app._dtc_progress.cget("style")) == PROGRESS_STYLE
+    assert style.lookup(PROGRESS_STYLE, "background") == PROGRESS_COLOR

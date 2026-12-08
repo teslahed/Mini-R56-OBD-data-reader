@@ -24,7 +24,7 @@ from .reader import Poller, ReadEvent
 from .series import Series
 from .session_notes import SessionNote, add_session_note
 from .settings import SETTINGS_PATH, load_settings, save_settings, Settings
-from .theme import DARK, LIGHT, Palette, apply_ttk_theme
+from .theme import DARK, LIGHT, PROGRESS_STYLE, Palette, apply_ttk_theme
 from .turbo import TURBO_ADDRESSES
 from .turbo_tab import TurboTab
 from .variables import DEFAULT_PATH, Variable, load_variables, save_variables
@@ -303,7 +303,7 @@ class ReaderApp(tk.Tk):
                                   self._settings.graph_window_s, self._palette, on_edit=self._edit_graph_range)
         self._graphs.pack(fill="both", expand=True)
 
-        self._turbo = TurboTab(notebook, self._palette, self._toggle_turbo)
+        self._turbo = TurboTab(notebook, self._palette, self._toggle_turbo, self._turbo_spec)
         notebook.add(self._turbo, text="Turbo")
 
         dtc_tab = ttk.Frame(notebook, padding=6)
@@ -431,6 +431,8 @@ class ReaderApp(tk.Tk):
         self._close_dtc_log_btn.pack(side="left", padx=(6, 0))
         self._dtc_msg = tk.StringVar(master=self, value="Connect to the DDE, then click Read DTCs.")
         ttk.Label(bar, textvariable=self._dtc_msg).pack(side="left", padx=(12, 0))
+        self._dtc_progress = ttk.Progressbar(frame, mode="determinate", style=PROGRESS_STYLE)
+        self._dtc_progress.pack(fill="x", pady=(0, 6))
         self._dtc_tree = self._make_tree(frame, DTC_COLUMNS)
         self._dtc_sort: tuple[str, bool] | None = None
         self._dtc_default: tuple[str, ...] = ()
@@ -443,8 +445,14 @@ class ReaderApp(tk.Tk):
         self._info_btn = ttk.Button(bar, text="Read ECU info", command=self._read_info, state="disabled")
         self._info_btn.pack(side="left")
         self._info_msg = tk.StringVar(master=self, value="Connect to the DDE, then click Read ECU info.")
+        ttk.Button(bar, text="Copy selected", command=self._copy_info_selection).pack(side="left", padx=(12, 0))
         ttk.Label(bar, textvariable=self._info_msg).pack(side="left", padx=(12, 0))
         self._info_tree = self._make_tree(frame, INFO_COLUMNS)
+        self._info_tree.bind("<Control-c>", self._copy_info_selection)
+        self._info_sort: tuple[str, bool] | None = None
+        self._info_default: tuple[str, ...] = ()
+        for key, _heading, _width in INFO_COLUMNS:
+            self._info_tree.heading(key, command=lambda k=key: self._sort_info_tree(k))
 
     def _read_info(self) -> None:
         if self._poller is None:
@@ -452,14 +460,40 @@ class ReaderApp(tk.Tk):
         self._info_msg.set("Reading ECU info...")
         self._poller.request_info()
 
+    def _copy_info_selection(self, event=None) -> None:
+        tree = self._info_tree
+        rows = [tree.item(iid, "values") for iid in tree.selection()]
+        if not rows:
+            self._info_msg.set("Select one or more rows to copy.")
+            return
+        self.clipboard_clear()
+        self.clipboard_append("\n".join("\t".join(str(value) for value in row) for row in rows))
+        self._info_msg.set(f"Copied {len(rows)} row(s) to the clipboard.")
+
     def _show_info(self, items: tuple[InfoItem, ...]) -> None:
         tree = self._info_tree
         tree.delete(*tree.get_children())
         for item in items:
             hex_text = item.raw.hex(" ").upper() if item.raw else ""
             tree.insert("", "end", values=(item.label, item.request, item.text, hex_text))
+        self._info_default = tuple(tree.get_children())
+        self._info_sort = None
+        set_heading_arrows(tree, INFO_COLUMNS, self._info_sort)
         readable = sum(1 for item in items if item.raw)
         self._info_msg.set(f"Read {readable} of {len(items)} items.")
+
+    def _sort_info_tree(self, key: str) -> None:
+        self._info_sort = next_sort(self._info_sort, key)
+        tree = self._info_tree
+        if self._info_sort is None:
+            order = list(self._info_default)
+        else:
+            column = [c[0] for c in INFO_COLUMNS].index(key)
+            order = sorted(tree.get_children(), key=lambda iid: tree.item(iid, "values")[column].lower(),
+                           reverse=self._info_sort[1])
+        for index, iid in enumerate(order):
+            tree.move(iid, "", index)
+        set_heading_arrows(tree, INFO_COLUMNS, self._info_sort)
 
     def _build_search(self, frame: ttk.Frame) -> ttk.Frame:
         bar = ttk.Frame(frame)
@@ -552,6 +586,9 @@ class ReaderApp(tk.Tk):
             spec = resolve_specs([self._graph_spec(address)], self._playback.series)[0]
             return spec.y_min, spec.y_max
         return scale_range(var)
+
+    def _turbo_spec(self, address: int) -> GraphSpec | None:
+        return self._graph_spec(address) if address in self._variables else None
 
     def _graph_spec(self, address: int) -> GraphSpec:
         var = self._variables[address]
@@ -785,6 +822,7 @@ class ReaderApp(tk.Tk):
         if address in self._gauges:
             self._gauges[address].set_range(*self._gauge_range(address))
         self._graphs.set_range(address, self._graph_spec(address))
+        self._turbo.refresh_ranges()
 
     def _apply_watch(self) -> None:
         self._refresh_gauges()
@@ -822,12 +860,25 @@ class ReaderApp(tk.Tk):
         self._info_btn.configure(state="normal")
         self._status.set(f"Connecting to {port}...")
 
+    def _set_dtc_busy(self, busy: bool, text: str = "") -> None:
+        state = "disabled" if busy else "normal"
+        self._dtc_btn.configure(state=state if self._poller is not None else "disabled")
+        self._clear_dtc_btn.configure(state=state if self._poller is not None else "disabled")
+        self._dtc_progress.configure(value=0, maximum=1)
+        if busy:
+            self._dtc_msg.set(text)
+
+    def _show_dtc_progress(self, event: ReadEvent) -> None:
+        self._dtc_progress.configure(maximum=max(event.total, 1), value=event.done)
+        self._dtc_msg.set(event.text)
+
     def _read_dtcs(self) -> None:
         if self._poller is None:
             return
         dialog = ReadDtcsDialog(self)
         self.wait_window(dialog)
         if dialog.result is not None:
+            self._set_dtc_busy(True, "Reading DTCs...")
             self._poller.request_dtcs(dialog.result)
 
     def _clear_dtcs(self) -> None:
@@ -845,6 +896,7 @@ class ReaderApp(tk.Tk):
             icon="warning", parent=self,
         )
         if confirmed:
+            self._set_dtc_busy(True, "Clearing DTCs...")
             self._poller.request_clear_dtcs(dialog.result)
 
     def _toggle_logging(self) -> None:
@@ -1058,7 +1110,10 @@ class ReaderApp(tk.Tk):
         elif event.kind == "fatal":
             self._status.set(f"Error: {event.text}")
             messagebox.showerror("DDE link", event.text, parent=self)
+        elif event.kind == "progress":
+            self._show_dtc_progress(event)
         elif event.kind == "dtcs":
+            self._set_dtc_busy(False)
             self._show_dtcs(event.modules)
         elif event.kind == "info":
             self._show_info(event.info)
@@ -1228,8 +1283,7 @@ class ReaderApp(tk.Tk):
         self._poller = None
         self._stop_logging()
         self._connect_btn.configure(text="Connect")
-        self._dtc_btn.configure(state="disabled")
-        self._clear_dtc_btn.configure(state="disabled")
+        self._set_dtc_busy(False)
         self._info_btn.configure(state="disabled")
         self._status.set("Disconnected")
 

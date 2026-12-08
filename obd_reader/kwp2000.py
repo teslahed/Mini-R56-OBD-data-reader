@@ -21,6 +21,7 @@ READ_ONLY_SERVICES = frozenset(
         READ_DATA_BY_LOCAL_ID,
     }
 )
+LOCAL_ID_ECHO_SERVICES = frozenset({0x10, READ_ECU_IDENTIFICATION, READ_DATA_BY_LOCAL_ID, DYNAMIC_DEFINE})
 DEFAULT_SESSION = bytes([0x10, 0x81])
 TESTER_PRESENT = 0x3E
 TESTER_PRESENT_SUBFUNCTIONS = (b"\x00", b"\x80")
@@ -78,16 +79,32 @@ def decode_response(raw: bytes, expected_source: int | None = None) -> Frame:
     if len(raw) < 4:
         raise ValueError("frame too short")
     length = raw[0] & 0x3F
+    body_start = 3
     if length == 0:
-        raise ValueError("long-form length not supported")
-    if len(raw) != 3 + length + 1:
-        raise ValueError(f"frame length mismatch: header says {length}, got {len(raw) - 4}")
+        if len(raw) < 5:
+            raise ValueError("long-form frame too short")
+        length = raw[3]
+        body_start = 4
+    if len(raw) != body_start + length + 1:
+        raise ValueError(f"frame length mismatch: header says {length}, got {len(raw) - body_start - 1}")
     if checksum(raw[:-1]) != raw[-1]:
         raise ValueError("checksum mismatch")
     if expected_source is not None and raw[2] != expected_source:
         raise ValueError(f"reply from 0x{raw[2]:02X}, expected 0x{expected_source:02X}")
-    return Frame(target=raw[1], source=raw[2], data=raw[3:3 + length])
+    return Frame(target=raw[1], source=raw[2], data=raw[body_start:body_start + length])
 
 
 def is_negative_response(frame: Frame) -> bool:
     return frame.data[:1] == b"\x7F"
+
+
+def answers_request(request: bytes, reply: bytes) -> bool:
+    if not reply:
+        return False
+    if reply[0] == 0x7F:
+        return len(reply) > 1 and reply[1] == request[0]
+    if reply[0] != request[0] + 0x40:
+        return False
+    if request[0] in LOCAL_ID_ECHO_SERVICES and len(request) > 1:
+        return len(reply) > 1 and reply[1] == request[1]
+    return True

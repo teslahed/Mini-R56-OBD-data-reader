@@ -1,16 +1,27 @@
 """Serial transport to the DDE through the K+DCAN adapter (BMW-FAST, 115200 8N1)."""
 
+import time
 from types import TracebackType
 
 import serial
 from serial.tools import list_ports
 
-from .kwp2000 import DDE_ADDRESS, TESTER_ADDRESS, decode_response, encode_request, is_negative_response
+from .kwp2000 import (
+    DDE_ADDRESS,
+    TESTER_ADDRESS,
+    Frame,
+    answers_request,
+    decode_response,
+    encode_request,
+    is_negative_response,
+)
 
 BAUD_RATE = 115200
 RESPONSE_PENDING_NRC = 0x78
 MAX_PENDING_RESPONSES = 20
+MAX_STALE_FRAMES = 5
 LONG_FORM_MARKER = 0x00
+DISCARD_SETTLE_S = 0.1
 FTDI_VENDOR_ID = 0x0403
 
 
@@ -62,14 +73,9 @@ class DdeLink:
         telegram = encode_request(target, TESTER_ADDRESS, data)
         self._serial.reset_input_buffer()
         self._serial.write(telegram)
-        echo = self._read_exact(len(telegram))
-        if echo != telegram:
-            raise CableError(f"cable echo mismatch: sent {telegram.hex(' ')}, got {echo.hex(' ')}")
+        self._read_echo(telegram)
         for _ in range(MAX_PENDING_RESPONSES):
-            try:
-                frame = decode_response(self._read_telegram(), expected_source=target)
-            except ValueError as exc:
-                raise CableError(f"bad reply from 0x{target:02X}: {exc}") from exc
+            frame = self._next_answer(data, target)
             if not is_negative_response(frame):
                 return frame.data
             nrc = frame.data[2] if len(frame.data) > 2 else 0
@@ -78,12 +84,43 @@ class DdeLink:
             raise NegativeResponse(frame.data[1] if len(frame.data) > 1 else 0, nrc)
         raise CableError("ECU kept answering with response-pending")
 
+    def _read_echo(self, telegram: bytes) -> None:
+        try:
+            echo = self._read_exact(len(telegram))
+        except CableError:
+            self._discard_pending()
+            raise
+        if echo != telegram:
+            self._discard_pending()
+            raise CableError(f"cable echo mismatch: sent {telegram.hex(' ')}, got {echo.hex(' ')}")
+
+    def _next_answer(self, data: bytes, target: int) -> Frame:
+        for _ in range(MAX_STALE_FRAMES):
+            frame = self._read_frame(target)
+            if answers_request(data, frame.data):
+                return frame
+        raise CableError(f"no reply to {data.hex(' ')} from 0x{target:02X}")
+
+    def _read_frame(self, target: int) -> Frame:
+        try:
+            return decode_response(self._read_telegram(), expected_source=target)
+        except ValueError as exc:
+            self._discard_pending()
+            raise CableError(f"bad reply from 0x{target:02X}: {exc}") from exc
+        except CableError:
+            self._discard_pending()
+            raise
+
+    def _discard_pending(self) -> None:
+        time.sleep(DISCARD_SETTLE_S)
+        self._serial.reset_input_buffer()
+
     def _read_telegram(self) -> bytes:
         header = self._read_exact(3)
-        length = header[0] & 0x3F
-        if length == LONG_FORM_MARKER:
-            raise CableError("long-form telegram not supported")
-        return header + self._read_exact(length + 1)
+        if header[0] & 0x3F == LONG_FORM_MARKER:
+            length = self._read_exact(1)
+            return header + length + self._read_exact(length[0] + 1)
+        return header + self._read_exact((header[0] & 0x3F) + 1)
 
     def _read_exact(self, count: int) -> bytes:
         data = self._serial.read(count)

@@ -2,7 +2,7 @@
 
 A mostly read-only Tkinter app (its only write is the user-confirmed clear of stored DTCs in the DTC modules) that reads live engine variables from the DDE (EDC16C35) of a 2007–2011 MINI R56 Cooper D through a BMW K+DCAN cable. It shows the values as gauges and graphs and logs them to human-readable CSV files.
 
-The app never writes to the ECU. It only sends read and identification services, plus one dynamic-list define (service 0x2C 0x10) that changes the ECU's RAM read list and nothing else.
+The app never writes to the ECU. It only sends read and identification services, plus one dynamic-list define (service 0x2C 0x10) that changes the ECU's RAM read list and nothing else. The one other exception is clearing stored DTCs: the exact request `14 FF FF` (service 0x14, ClearDiagnosticInformation), sent only to the DTC modules in `kwp2000.CLEAR_DTC_TARGETS` and only after the user confirms.
 
 ## Requirements
 

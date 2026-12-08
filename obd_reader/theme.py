@@ -55,6 +55,8 @@ _LISTBOX_OPTIONS = {
 
 
 _DARK_THEME = "obd_dark"
+PROGRESS_STYLE = "Green.Horizontal.TProgressbar"
+PROGRESS_COLOR = "#2e9e44"
 
 
 _SIZED_STYLES = ("TButton", "TCheckbutton", "TCombobox", "TEntry", "TLabel", "TNotebook.Tab", "TScrollbar")
@@ -82,5 +84,6 @@ def apply_ttk_theme(style: ttk.Style, dark: bool) -> None:
     if _DARK_THEME not in style.theme_names():
         style.theme_create(_DARK_THEME, parent="clam", settings=_dark_theme_settings(style))
     style.theme_use(_DARK_THEME if dark else "clam")
+    style.configure(PROGRESS_STYLE, background=PROGRESS_COLOR, troughcolor=_FIELD if dark else "#e6e6e6")
     for pattern, color in _LISTBOX_OPTIONS[dark].items():
         root.option_add(pattern, color)

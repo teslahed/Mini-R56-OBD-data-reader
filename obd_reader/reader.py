@@ -3,6 +3,7 @@
 import queue
 import threading
 import time
+from collections.abc import Callable
 from dataclasses import dataclass
 
 from .dde_link import CableError, DdeLink, NegativeResponse
@@ -28,6 +29,8 @@ class ReadEvent:
     text: str = ""
     modules: tuple[ModuleDtcs, ...] = ()
     info: tuple[InfoItem, ...] = ()
+    done: int = 0
+    total: int = 0
 
 
 def read_address(link: DdeLink, address: int) -> bytes:
@@ -97,16 +100,23 @@ class Poller(threading.Thread):
         finally:
             self._events.put(ReadEvent("closed"))
 
-    def _read_dtcs(self, link: DdeLink, addresses: tuple[int, ...]) -> None:
-        self._events.put(ReadEvent("dtcs", modules=read_dtcs(link, addresses)))
+    def _progress(self, label: str) -> Callable[[int, int, str], None]:
+        def report(done: int, total: int, name: str) -> None:
+            text = f"{label}: {name} ({done + 1} of {total})" if name else label
+            self._events.put(ReadEvent("progress", text=text, done=done, total=total))
+        return report
+
+    def _read_dtcs(self, link: DdeLink, addresses: tuple[int, ...], label: str = "Reading DTCs") -> None:
+        modules = read_dtcs(link, addresses, self._progress(label))
+        self._events.put(ReadEvent("dtcs", modules=modules))
 
     def _clear_dtcs(self, link: DdeLink, addresses: tuple[int, ...]) -> None:
-        failures = clear_dtcs(link, addresses)
+        failures = clear_dtcs(link, addresses, self._progress("Clearing DTCs"))
         if failures:
             self._events.put(ReadEvent("status", text="Clear DTCs failed: " + "; ".join(failures)))
         else:
             self._events.put(ReadEvent("status", text=f"DTCs cleared in {len(addresses)} module(s)"))
-        self._read_dtcs(link, addresses)
+        self._read_dtcs(link, addresses, "Re-reading DTCs")
 
     def _run_cycle(self, link: DdeLink, watch: tuple[int, ...]) -> None:
         started = time.monotonic()

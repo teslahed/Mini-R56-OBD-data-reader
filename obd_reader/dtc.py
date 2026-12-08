@@ -1,6 +1,7 @@
 """Stored diagnostic trouble codes: read with ReadDTCByStatus (0x18) and parse the raw codes."""
 
 import csv
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
@@ -173,13 +174,19 @@ def clear_module_dtcs(link: DdeLink, address: int) -> None:
     check_clear_reply(link.request(CLEAR_DTC_REQUEST, target=address))
 
 
-def clear_dtcs(link: DdeLink, addresses: tuple[int, ...]) -> list[str]:
+def clear_dtcs(link: DdeLink, addresses: tuple[int, ...],
+               progress: Callable[[int, int, str], None] | None = None) -> list[str]:
+    names = dict(DTC_MODULES)
     failures = []
-    for address in addresses:
+    for index, address in enumerate(addresses):
+        if progress:
+            progress(index, len(addresses), names.get(address, f"0x{address:02X}"))
         try:
             clear_module_dtcs(link, address)
         except (NegativeResponse, CableError) as exc:
             failures.append(f"0x{address:02X}: {exc}")
+    if progress:
+        progress(len(addresses), len(addresses), "")
     return failures
 
 
@@ -188,15 +195,20 @@ def order_for_display(modules: tuple[ModuleDtcs, ...]) -> tuple[ModuleDtcs, ...]
     return tuple(m for m in modules if not m.error) + tuple(m for m in modules if m.error)
 
 
-def read_dtcs(link: DdeLink, addresses: tuple[int, ...]) -> tuple[ModuleDtcs, ...]:
+def read_dtcs(link: DdeLink, addresses: tuple[int, ...],
+              progress: Callable[[int, int, str], None] | None = None) -> tuple[ModuleDtcs, ...]:
     names = dict(DTC_MODULES)
     results = []
-    for address in addresses:
+    for index, address in enumerate(addresses):
         name = names[address]
+        if progress:
+            progress(index, len(addresses), name)
         try:
             records = tuple(read_module_dtcs(link, address))
         except (CableError, ValueError) as exc:
             results.append(ModuleDtcs(name=name, address=address, error=str(exc)))
         else:
             results.append(ModuleDtcs(name=name, address=address, records=records))
+    if progress:
+        progress(len(addresses), len(addresses), "")
     return tuple(results)

@@ -11,3 +11,6 @@ settings.json
 MINI R56 OBD Reader.desktop
 MINI R56 OBD Reader.lnk
 mini-r56-obd-reader.desktop
+
+# Local reference files (ISTA/EDIABAS data, not for version control)
+reference/
