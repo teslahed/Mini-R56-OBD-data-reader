@@ -45,6 +45,10 @@ DTC_LOOKUP_URL = "https://bmwfault.codes/"
 DEFAULT_GAUGE_RANGE = (0.0, 100.0)
 
 
+def _range_cell(value: float | None) -> str:
+    return "auto" if value is None else f"{value:g}"
+
+
 def scale_range(var: Variable) -> tuple[float, float]:
     """Fixed display range for a variable's gauge and graph axis, from variables.csv."""
     lo = DEFAULT_GAUGE_RANGE[0] if var.gauge_min is None else var.gauge_min
@@ -62,8 +66,8 @@ COLUMNS = (
     ("value", "Value", 120),
     ("unit", "Unit", 80),
     ("address", "Address", 90),
-    ("length", "Bytes", 60),
-    ("verified", "Verified", 80),
+    ("gauge_min", "Min", 90),
+    ("gauge_max", "Max", 90),
 )
 DTC_COLUMNS = (
     ("module", "Module", 70),
@@ -259,9 +263,10 @@ class ReaderApp(tk.Tk):
         ttk.Button(buttons, text="Identify selected...", command=self._identify_selected).pack(side="left")
         ttk.Label(
             bar,
-            text="Double-click a row to toggle polling. Poll = yes means it is read and logged.",
+            text="Double-click a row to toggle polling, or a Min/Max cell to edit its range. Poll = yes means it is read and logged.",
         ).pack(side="right", padx=(0, 12))
-        self._tree.bind("<Double-1>", lambda _e: self._toggle_poll(self._tree))
+        ttk.Button(buttons, text="Edit range...", command=self._edit_selected_ranges).pack(side="left", padx=6)
+        self._tree.bind("<Double-1>", self._on_variable_double_click)
 
         gauge_tab = ttk.Frame(notebook, padding=6)
         notebook.add(gauge_tab, text="Gauges")
@@ -627,13 +632,11 @@ class ReaderApp(tk.Tk):
             value = var.format_value(self._latest[var.address])
         else:
             value = "-"
-        length = str(var.length) if var.length else "?"
         return ("yes" if var.poll else "no", var.display_name or "(unidentified)", var.name, value, var.unit,
-                var.address_label, length,
-                "yes" if var.verified else "no")
+                var.address_label, _range_cell(var.gauge_min), _range_cell(var.gauge_max))
 
     def _save(self) -> None:
-        save_variables(self._saved_variables())
+        save_variables(self._saved_variables(), DEFAULT_PATH)
 
     def _saved_variables(self) -> list[Variable]:
         """Variables as written to variables.csv: turbo-set polling is session-only."""
@@ -709,6 +712,22 @@ class ReaderApp(tk.Tk):
             return
         self._set_range(address, *dialog.result)
 
+    def _on_variable_double_click(self, event: tk.Event) -> None:
+        if self._tree.identify_region(event.x, event.y) == "cell" and \
+                self._tree.identify_column(event.x) in self._range_column_ids():
+            self._edit_selected_ranges()
+        else:
+            self._toggle_poll(self._tree)
+
+    def _range_column_ids(self) -> tuple[str, ...]:
+        keys = [key for key, _heading, _width in COLUMNS]
+        return tuple(f"#{keys.index(key) + 1}" for key in ("gauge_min", "gauge_max"))
+
+    def _edit_selected_ranges(self) -> None:
+        addresses = self._selected_addresses(self._tree)
+        if addresses:
+            self._edit_graph_range(addresses)
+
     def _edit_graph_range(self, addresses: list[int]) -> None:
         if len(addresses) == 1:
             self._edit_gauge_range(addresses[0])
@@ -727,6 +746,7 @@ class ReaderApp(tk.Tk):
     def _set_range(self, address: int, lo: float | None, hi: float | None) -> None:
         self._variables[address] = dataclasses.replace(self._variables[address], gauge_min=lo, gauge_max=hi)
         self._save()
+        self._render(address)
         if address in self._gauges:
             self._gauges[address].set_range(*self._gauge_range(address))
         self._graphs.set_range(address, self._graph_spec(address))

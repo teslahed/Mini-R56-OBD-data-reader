@@ -268,6 +268,18 @@ def test_clicking_variable_heading_sorts_by_column_and_cycles_back_to_default(ap
     assert tree.heading("name", "text") == "Name"
 
 
+def test_range_columns_show_and_store_edited_range(app):
+    iid = str(RPM.address)
+    assert app._tree.set(iid, "gauge_min") == "auto"
+    assert app._tree.set(iid, "gauge_max") == "auto"
+    app._set_range(RPM.address, 500.0, 6500.0)
+    assert app._tree.set(iid, "gauge_min") == "500"
+    assert app._tree.set(iid, "gauge_max") == "6500"
+    assert app._variables[RPM.address].gauge_max == 6500.0
+    app._set_range(RPM.address, None, None)
+    assert app._tree.set(iid, "gauge_min") == "auto"
+
+
 def test_refilling_dtc_table_resets_sort_to_default_order(app):
     app._show_dtcs((
         ModuleDtcs(name="DSC", address=0x29, records=(DtcRecord(code="012A", status=0x10),)),
