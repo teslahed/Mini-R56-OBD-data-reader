@@ -17,6 +17,8 @@ class Settings:
     max_log_mb: float = 10.0
     graph_groups: list[list[int]] = field(default_factory=list)
     graph_window_s: float | None = 60.0
+    gap_min: float | None = None
+    gap_max: float | None = None
     geometry: str = DEFAULT_GEOMETRY
     dark_mode: bool = False
 
@@ -27,6 +29,10 @@ def _is_number(value: object) -> bool:
 
 def _is_address(value: object) -> bool:
     return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _optional_number(value: object) -> float | None:
+    return float(value) if _is_number(value) else None
 
 
 def _load_groups(value: object) -> list[list[int]]:
@@ -64,6 +70,8 @@ def load_settings(path: Path = SETTINGS_PATH) -> Settings:
         max_log_mb=float(max_mb) if _is_number(max_mb) else defaults.max_log_mb,
         graph_groups=_load_groups(data.get("graph_groups")),
         graph_window_s=float(window) if _is_number(window) else (None if window is None else defaults.graph_window_s),
+        gap_min=_optional_number(data.get("gap_min")),
+        gap_max=_optional_number(data.get("gap_max")),
         geometry=geometry if isinstance(geometry, str) and GEOMETRY_PATTERN.fullmatch(geometry) else defaults.geometry,
         dark_mode=data.get("dark_mode") is True,
     )

@@ -25,7 +25,7 @@ from .series import Series
 from .session_notes import SessionNote, add_session_note
 from .settings import SETTINGS_PATH, load_settings, save_settings, Settings
 from .theme import DARK, LIGHT, PROGRESS_STYLE, Palette, apply_ttk_theme
-from .turbo import TURBO_ADDRESSES
+from .turbo import GAP_KEY, TURBO_ADDRESSES
 from .turbo_tab import TurboTab
 from .variables import DEFAULT_PATH, Variable, load_variables, save_variables
 
@@ -304,7 +304,7 @@ class ReaderApp(tk.Tk):
         self._graphs.pack(fill="both", expand=True)
 
         self._turbo = TurboTab(notebook, self._palette, self._toggle_turbo, self._turbo_spec,
-                              self._edit_turbo_range)
+                              self._edit_turbo_range, lambda: (self._settings.gap_min, self._settings.gap_max))
         notebook.add(self._turbo, text="Turbo")
 
         dtc_tab = ttk.Frame(notebook, padding=6)
@@ -802,9 +802,20 @@ class ReaderApp(tk.Tk):
             self._edit_graph_range(addresses)
 
     def _edit_turbo_range(self, addresses: list[int]) -> None:
+        if GAP_KEY in addresses:
+            dialog = RangeDialog(self, "Gap (target − actual) [hPa]", self._settings.gap_min, self._settings.gap_max)
+            self.wait_window(dialog)
+            if dialog.result is not None:
+                self._set_gap_range(*dialog.result)
+            return
         known = [a for a in addresses if a in self._variables]
         if known:
             self._edit_graph_range(known)
+
+    def _set_gap_range(self, lo: float | None, hi: float | None) -> None:
+        self._settings = dataclasses.replace(self._settings, gap_min=lo, gap_max=hi)
+        self._save_settings()
+        self._turbo.refresh_ranges()
 
     def _edit_graph_range(self, addresses: list[int]) -> None:
         if len(addresses) == 1:
@@ -1282,6 +1293,8 @@ class ReaderApp(tk.Tk):
             graph_window_s=self._graphs.window_s,
             geometry=self.geometry(),
             dark_mode=self._dark_mode.get(),
+            gap_min=self._settings.gap_min,
+            gap_max=self._settings.gap_max,
         )
         save_settings(self._settings, SETTINGS_PATH)
 

@@ -32,3 +32,17 @@ def test_missing_graph_groups_defaults_to_empty(tmp_path: Path):
     path = tmp_path / "settings.json"
     path.write_text(json.dumps({"port": "/dev/ttyUSB0"}))
     assert load_settings(path).graph_groups == []
+
+
+def test_gap_range_round_trip(tmp_path: Path):
+    path = tmp_path / "settings.json"
+    save_settings(Settings(gap_min=-20.0, gap_max=150.0), path)
+    loaded = load_settings(path)
+    assert (loaded.gap_min, loaded.gap_max) == (-20.0, 150.0)
+
+
+def test_gap_range_defaults_to_automatic_when_invalid(tmp_path: Path):
+    path = tmp_path / "settings.json"
+    path.write_text(json.dumps({"gap_min": "low", "gap_max": True}))
+    loaded = load_settings(path)
+    assert (loaded.gap_min, loaded.gap_max) == (None, None)

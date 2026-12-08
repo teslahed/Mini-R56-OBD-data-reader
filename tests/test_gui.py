@@ -471,3 +471,32 @@ def test_dtc_progress_bar_is_green_in_both_themes(app, dark):
     style = ttk.Style(app)
     assert str(app._dtc_progress.cget("style")) == PROGRESS_STYLE
     assert style.lookup(PROGRESS_STYLE, "background") == PROGRESS_COLOR
+
+
+def test_turbo_range_buttons_send_each_graph_its_addresses(app: gui.ReaderApp, monkeypatch: pytest.MonkeyPatch):
+    from obd_reader.turbo import ADDR_ACTUAL, ADDR_BPA_DUTY, ADDR_DUTY, ADDR_TARGET
+    for address in (ADDR_TARGET, ADDR_ACTUAL, ADDR_DUTY, ADDR_BPA_DUTY):
+        app._variables[address] = Variable(address=address, name=f"v{address:x}", unit="u", scale=1.0)
+    asked: list[list[int]] = []
+    monkeypatch.setattr(app, "_edit_graph_range", lambda addresses: asked.append(list(addresses)))
+    for graph in app._turbo._graphs[:2]:
+        graph._on_edit()
+    assert asked == [[ADDR_TARGET, ADDR_ACTUAL], [ADDR_DUTY, ADDR_BPA_DUTY]]
+
+
+def test_turbo_gap_range_dialog_saves_settings_and_updates_graph(app: gui.ReaderApp, monkeypatch: pytest.MonkeyPatch):
+    from obd_reader.settings import load_settings
+    from obd_reader.turbo import GAP_KEY
+
+    class FakeDialog:
+        def __init__(self, *_args, **_kwargs):
+            self.result = (-10.0, 120.0)
+
+    monkeypatch.setattr(gui, "RangeDialog", FakeDialog)
+    monkeypatch.setattr(app, "wait_window", lambda _dialog: None)
+    app._edit_turbo_range([GAP_KEY])
+    assert (app._settings.gap_min, app._settings.gap_max) == (-10.0, 120.0)
+    saved = load_settings(gui.SETTINGS_PATH)
+    assert (saved.gap_min, saved.gap_max) == (-10.0, 120.0)
+    gap_spec = app._turbo._graphs[2]._specs[0]
+    assert (gap_spec.y_min, gap_spec.y_max) == (-10.0, 120.0)

@@ -37,17 +37,19 @@ GAP_LEGEND = (f"Status (proposed limits, not a verified spec): Good ≤ {GAP_GOO
               f"Borderline ≤ {GAP_INVESTIGATE_HPA:.0f} hPa, Investigate above; needs ≥ {MIN_STEADY_SAMPLES} samples.")
 RECORDED_ADDRESSES = (ADDR_TARGET, ADDR_ACTUAL, ADDR_DUTY, ADDR_BPA_DUTY)
 HINT_OFF = "Turbo set is off. Enabling polls the nine turbo variables for this session; disabling restores the previous poll settings."
-HINT_ON = "Turbo set is on for this session only. variables.csv is not changed."
+HINT_ON = "Turbo set is on for this session only; its polling is not saved to variables.csv. Range changes are saved."
 
 
 class TurboTab(ttk.Frame):
     def __init__(self, parent: tk.Misc, palette: Palette, on_toggle: Callable[[], None],
-                 spec_for: Callable[[int], GraphSpec | None], edit_range: Callable[[list[int]], None]) -> None:
+                 spec_for: Callable[[int], GraphSpec | None], edit_range: Callable[[list[int]], None],
+                 gap_range: Callable[[], tuple[float | None, float | None]]) -> None:
         super().__init__(parent, padding=6)
         self._palette = palette
         self._on_toggle = on_toggle
         self._spec_for = spec_for
         self._edit_range = edit_range
+        self._gap_range = gap_range
         self._series: dict[int, Series] = {}
         self._replay: dict[int, Series] | None = None
         self._replay_end = 0.0
@@ -82,8 +84,8 @@ class TurboTab(ttk.Frame):
         self._graphs: list[TimeGraph] = []
         for number, (row, column, defs) in enumerate(self._graph_defs, start=1):
             addresses = [address for address, _title in defs]
-            on_edit = None if GAP_KEY in addresses else (lambda group=addresses: self._edit_range(group))
-            graph = TimeGraph(self._grid, number, self._specs(defs), self._zoom, self._palette, on_edit=on_edit)
+            graph = TimeGraph(self._grid, number, self._specs(defs), self._zoom, self._palette,
+                              on_edit=lambda group=addresses: self._edit_range(group))
             graph.grid(row=row, column=column, padx=4, pady=4, sticky="nsew")
             self._graphs.append(graph)
         self._build_analysis(self._grid)
@@ -93,7 +95,8 @@ class TurboTab(ttk.Frame):
 
     def _spec(self, address: int, title: str) -> GraphSpec:
         if address == GAP_KEY:
-            return GraphSpec(GAP_KEY, title, "hPa", 0, None, None)
+            low, high = self._gap_range()
+            return GraphSpec(GAP_KEY, title, "hPa", 0, low, high)
         spec = self._spec_for(address)
         if spec is None:
             return GraphSpec(address, title, "", 0, None, None)
