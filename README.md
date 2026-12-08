@@ -1,6 +1,6 @@
-# MINI R56 DDE live reader
+# MINI R56 OBD live data reader
 
-A mostly read-only Tkinter app that reads live engine variables from the DDE (Bosch EDC16C35) of a 2007–2011 MINI R56 Cooper D through a BMW K+DCAN cable. It shows values as gauges and graphs, logs them to human-readable CSV files, replays saved logs, analyses turbo behaviour from logs, reads and logs stored DTCs, and reads ECU identification. Its only ECU writes are two named exceptions (see Safety model): a dynamic-list define and a user-confirmed DTC clear.
+A mostly read-only Tkinter app that reads live engine variables from the DDE (Bosch EDC16C35) of a 2007–2010 MINI R56 Cooper D through a BMW K+DCAN cable. It shows values as gauges and graphs, logs them to human-readable CSV files, replays saved logs, analyses turbo behaviour from logs, reads and logs stored DTCs, and reads ECU identification. Its only ECU writes are two named exceptions (see Safety model): a dynamic-list define and a user-confirmed DTC clear.
 
 ## Requirements
 
