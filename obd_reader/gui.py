@@ -271,7 +271,7 @@ class ReaderApp(tk.Tk):
                                   self._settings.graph_window_s, self._palette, on_edit=self._edit_graph_range)
         self._graphs.pack(fill="both", expand=True)
 
-        self._turbo = TurboTab(notebook, self._palette, self._toggle_turbo, LOG_DIR)
+        self._turbo = TurboTab(notebook, self._palette, self._toggle_turbo)
         notebook.add(self._turbo, text="Turbo")
 
         dtc_tab = ttk.Frame(notebook, padding=6)
@@ -722,6 +722,7 @@ class ReaderApp(tk.Tk):
         self._history.clear()
         self._turbo.clear()
         self._session_start = time.monotonic()
+        self._turbo.clear_replay()
         self._poller = Poller(port, self._events)
         self._apply_watch()
         self._poller.start()
@@ -808,6 +809,7 @@ class ReaderApp(tk.Tk):
             messagebox.showerror("Open log", f"Could not open {path.name}: {exc}", parent=self)
             return
         self._playback = Playback(recording, speed=self._speed.get(), loop=self._loop_var.get())
+        self._turbo.show_replay(recording, path.name)
         self._playback_name = path.name
         self._playback_path = path
         self._notes = list(recording.notes)
@@ -827,6 +829,7 @@ class ReaderApp(tk.Tk):
 
     def _close_playback(self) -> None:
         self._playback = None
+        self._turbo.clear_replay()
         self._playback_path = None
         self._notes = []
         self._refresh_notes()
@@ -1086,7 +1089,7 @@ class ReaderApp(tk.Tk):
         else:
             end = max((s.times[-1] for s in self._history.values() if s.times), default=0.0)
             self._graphs.draw(self._history.get, end)
-        self._turbo.draw()
+        self._turbo.draw(self._playback.position if self._playback is not None else None)
         self.after(GRAPH_INTERVAL_MS, self._refresh_graphs)
 
     def _save_settings(self) -> None:

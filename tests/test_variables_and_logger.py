@@ -126,7 +126,7 @@ def test_poll_toggle_changes_only_poll_cell(tmp_path: Path):
     assert len(changed) == 1
     old_cells, new_cells = changed[0][0].split(","), changed[0][1].split(",")
     assert [i for i, (x, y) in enumerate(zip(old_cells, new_cells)) if x != y] == [10]
-    assert new_cells[10] == "no"
+    assert new_cells[10] == ("no" if old_cells[10] == "yes" else "yes")
 
 
 def test_shipped_variables_file_is_loadable():

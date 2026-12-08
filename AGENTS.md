@@ -1,6 +1,6 @@
 # OBD data reader - project notes
 
-> **READ FIRST - `file_editor` and `terminal` calls:** every call must include the `security_risk` field (`"LOW"` for reads and normal project edits, `"MEDIUM"` for running tests or project scripts). This has been missed repeatedly and each miss rejects the call. Before sending any `file_editor` or `terminal` call, check that `security_risk` is present. After a rejected edit, re-send it with the field and confirm the change with grep or `cat`. Do not assume it applied.
+> **READ FIRST - `file_editor`, `terminal` and `security_preview` calls:** every call must include the `security_risk` field (`"LOW"` for reads and normal project edits, `"MEDIUM"` for running tests or project scripts). This has been missed repeatedly and each miss rejects the call. Before sending any `file_editor` or `terminal` call, check that `security_risk` is present. After a rejected edit, re-send it with the field and confirm the change with grep or `cat`. Do not assume it applied.
 
 ## Target vehicle
 - MINI R56 Cooper D (2007-2011), engine W16D16 (PSA DV6 1.6 HDi family, 1.6 L common-rail turbo diesel)
@@ -63,14 +63,14 @@
 
 ## Verified facts
 - All 330 table entries: 2-byte unsigned, `value = raw * scale + bias`.
-- Eng_nAvrg = 0x009E, BPSCD_pOutVal = 0x0091, PCR_pDesVal = 0x00C6 (scale 0.125002, hPa). Boost candidate, not yet confirmed.
+- Eng_nAvrg = 0x009E, BPSCD_pOutVal = 0x0091 (actual boost pressure), PCR_pDesVal = 0x00C6 (wanted boost pressure), scale 0.125002, hPa. Confirmed from external sources.
 
 ## Protocol
 - Working link: BMW-FAST framing at 115200 8N1 via the K+DCAN cable (`obd_reader/dde_link.py`). StartCommunication, identification and live reads all work on the car.
 - Physical bus (K-line vs D-CAN) is not separately confirmed. The working code does not depend on it.
 
 ## Unverified / open
-- Boost (VNT, not wastegate): per the user, higher `PCR_rGvnr` duty closes the vanes and raises boost; lower duty opens them. Not yet confirmed on the car.
+- Boost (VNT, not wastegate): the user reports that lower `PCR_rGvnr` duty goes with raised boost. The source of this observation is not in the repo logs, so it is UNCONFIRMED here. In every log containing 0x189E (the five 2026-12-07 sessions) it read a constant 0.8, so the repo data does not test it. Separately, BPA duty (0x008F) fell from about 67 % at idle to about 40–50 % at 2500–3000 rpm and under load, while boost rose. BPA direction is now confirmed (see Turbo open questions, with correlations). Governor duty is still to be confirmed on the car.
 - DTC read returns one code (`43DF`, status `68`) that has not been decoded yet.
 - OBD basic info (`09 02` VIN, `09 0A`, `01 00`) returns NRC 0x22 on DDE 0x12 even with the engine running.
 
@@ -160,8 +160,14 @@ Read this first. It describes where work stopped and what is next.
 - The user is about to run the turbo tests on the car (plan: Enable/Disable turbo set, live graphs at idle, duty direction hold at about 2000 and 3000 rpm, logged steady holds at 1500/2000/2500/3000 rpm, then Analyse log, optional short cruise).
 - Results not yet received. When they come back, check the logged CSVs in `logs/` against the analysis output, and confirm the duty direction and the idle boost reading.
 - Open questions for the turbo tests:
-  - Whether `PCR_pDesVal` (`0x00C6`) is target boost and `BPSCD_pOutVal` (`0x0091`) is actual boost. Confirmed only as a candidate.
-  - Whether governor duty (`0x189E`) and BPA duty (`0x008F`) move in the expected direction. The user's understanding is that higher duty closes the VNT vanes and raises boost. Not yet confirmed.
+  - Direction of governor duty (`0x189E`). The user reports lower governor duty goes with raised boost; not in the repo logs (0x189E was constant 0.8). Confirm on the car and find the source log.
+  - Direction of BPA duty (`0x008F`): CONFIRMED. The user saw it drop as boost rises on the car. Logs agree (Pearson r of BPA duty vs boost, all samples, computed from `logs/`):
+    - `obd_session_20261202_173555`: 1025–2466 hPa, duty 24.6–75.5 %, r = −0.82
+    - `obd_session_20261207_094511`: 1022–1357 hPa, duty 48.2–76.2 %, r = −0.72
+    - `LongLog.csv`: 1019–2469 hPa, duty 28.8–76.5 %, r = −0.72
+    - `obd_session_20261207_113411`: 1022–2453 hPa, duty 29.9–75.4 %, r = −0.58
+    - Near ambient (1000–1060 hPa, little boost change), duty stays at 66–68 % and r is weak or positive.
+    - Whole-log r includes transients. Use the steady holds for the curve.
   - Whether the steady-state filter (speed within 2 km/h and rpm within 100 over 10 s) keeps enough samples.
 
 ### Safety rules (unchanged)

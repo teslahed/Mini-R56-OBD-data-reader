@@ -1,10 +1,12 @@
 """Turbo analysis on saved session logs: boost gap, steady-state filter and binned statistics."""
 
 import bisect
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
-from .playback import Recording, load_recording
+from .playback import Playback, Recording, load_recording
+from .series import Series
 
 ADDR_TARGET = 0x00C6
 ADDR_ACTUAL = 0x0091
@@ -12,6 +14,7 @@ ADDR_DUTY = 0x189E
 ADDR_RPM = 0x009E
 ADDR_TORQUE = 0x0004
 ADDR_SPEED = 0x000D
+GAP_KEY = -1
 ADDR_ACCEL_PEDAL = 0x0086
 ADDR_BPA_DUTY = 0x008F
 ADDR_ATMOS = 0x008B
@@ -49,8 +52,40 @@ class BinStat:
     mean_gap: float
 
 
+GAP_GOOD_HPA = 50.0
+GAP_INVESTIGATE_HPA = 150.0
+MIN_STEADY_SAMPLES = 10
+
+
+def gap_status(stat: BinStat) -> str:
+    if stat.count < MIN_STEADY_SAMPLES:
+        return "Few samples"
+    magnitude = abs(stat.mean_gap)
+    if magnitude <= GAP_GOOD_HPA:
+        return "Good"
+    if magnitude <= GAP_INVESTIGATE_HPA:
+        return "Borderline"
+    return "Investigate"
+
+
 def load_turbo_samples(path: Path) -> list[TurboSample]:
     return turbo_samples(load_recording(path))
+
+
+def replay_series(recording: Recording, addresses: Sequence[int]) -> dict[int, Series]:
+    """Series for the given addresses from a log, plus GAP_KEY (target minus actual) when both are logged."""
+    playback = Playback(recording)
+    series = {address: playback.series(address) for address in addresses}
+    series = {address: found for address, found in series.items() if found is not None}
+    target, actual = series.get(ADDR_TARGET), series.get(ADDR_ACTUAL)
+    if target is not None and actual is not None:
+        actual_at = dict(zip(actual.times, actual.values))
+        gap = Series(max_samples=len(recording.rows))
+        for time, value in zip(target.times, target.values):
+            if time in actual_at:
+                gap.append(time, value - actual_at[time])
+        series[GAP_KEY] = gap
+    return series
 
 
 def turbo_samples(recording: Recording) -> list[TurboSample]:
@@ -112,10 +147,10 @@ def _is_steady(window: list[dict[int, float]]) -> bool:
     return True
 
 
-def bin_gap(samples: list[TurboSample], key: str, width: float, steady_only: bool = True) -> list[BinStat]:
+def bin_gap(samples: list[TurboSample], key: str, width: float, steady: bool = True) -> list[BinStat]:
     buckets: dict[int, list[float]] = {}
     for sample in samples:
-        if steady_only and not sample.steady:
+        if sample.steady != steady:
             continue
         axis = getattr(sample, key)
         if axis is None:
@@ -127,9 +162,9 @@ def bin_gap(samples: list[TurboSample], key: str, width: float, steady_only: boo
     ]
 
 
-def gap_by_rpm(samples: list[TurboSample]) -> list[BinStat]:
-    return bin_gap(samples, "rpm", RPM_BIN)
+def gap_by_rpm(samples: list[TurboSample], steady: bool = True) -> list[BinStat]:
+    return bin_gap(samples, "rpm", RPM_BIN, steady)
 
 
-def gap_by_torque(samples: list[TurboSample]) -> list[BinStat]:
-    return bin_gap(samples, "torque", TORQUE_BIN)
+def gap_by_torque(samples: list[TurboSample], steady: bool = True) -> list[BinStat]:
+    return bin_gap(samples, "torque", TORQUE_BIN, steady)
