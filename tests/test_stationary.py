@@ -159,6 +159,33 @@ class TestStationaryDiagnostics(unittest.TestCase):
         self.assertEqual(res.status, "FAIL")
         self.assertTrue(any("EGR failed to close" in d for d in res.details))
 
+    def test_free_rev_intermittent_egr_fault_warns_when_median_passes(self):
+        def rev(egr_min):
+            return [
+                {ADDR_RPM: 800.0, ADDR_EGR_POS: 35.0, ADDR_BPA_DUTY: 65.0, ADDR_ACTUAL: 1010.0},
+                {ADDR_RPM: 2600.0, ADDR_EGR_POS: egr_min, ADDR_BPA_DUTY: 80.0, ADDR_ACTUAL: 1120.0},
+                {ADDR_RPM: 2400.0, ADDR_EGR_POS: egr_min + 2.0, ADDR_BPA_DUTY: 60.0, ADDR_ACTUAL: 1060.0},
+            ]
+        samples = rev(3.8) + rev(17.2) + rev(5.7) + [{ADDR_RPM: 800.0, ADDR_EGR_POS: 35.0}]
+        res = evaluate_free_rev_samples(samples)
+        self.assertEqual(res.status, "WARN")
+        self.assertEqual(res.metrics["revs_counted"], 3.0)
+        self.assertEqual(res.metrics["median_rev_min_egr"], 5.7)
+        self.assertEqual(res.metrics["revs_over_limit"], 1.0)
+        self.assertTrue(any("EGR intermittent" in d for d in res.details))
+
+    def test_free_rev_consistent_egr_fault_fails_across_revs(self):
+        def rev(egr_min):
+            return [
+                {ADDR_RPM: 800.0, ADDR_EGR_POS: 35.0, ADDR_BPA_DUTY: 65.0, ADDR_ACTUAL: 1010.0},
+                {ADDR_RPM: 2600.0, ADDR_EGR_POS: egr_min, ADDR_BPA_DUTY: 80.0, ADDR_ACTUAL: 1120.0},
+                {ADDR_RPM: 2400.0, ADDR_EGR_POS: egr_min + 2.0, ADDR_BPA_DUTY: 60.0, ADDR_ACTUAL: 1060.0},
+            ]
+        samples = rev(17.2) + rev(16.0) + rev(18.5) + [{ADDR_RPM: 800.0, ADDR_EGR_POS: 35.0}]
+        res = evaluate_free_rev_samples(samples)
+        self.assertEqual(res.status, "FAIL")
+        self.assertTrue(any("EGR failed to close" in d for d in res.details))
+
     def test_vacuum_system_evaluation(self):
         step2 = StepEvaluation(2, "Idle", "PASS", "Normal", metrics={"mean_bpa_duty": 65.0})
         step3 = StepEvaluation(3, "Rev", "PASS", "Normal", metrics={"bpa_duty_swing": 25.0, "boost_rise_hpa": 120.0})

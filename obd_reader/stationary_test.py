@@ -1,6 +1,7 @@
 """Evaluation routines and data structures for guided stationary and idle diagnostics."""
 
 from dataclasses import dataclass, field
+import statistics
 from typing import Sequence
 
 ADDR_COOLANT_TEMP = 0x0005  # CTSCD_tClntLin (or 0x0095 CTSCD_tClnt)
@@ -29,6 +30,7 @@ IDLE_EGR_MAX = 50.0
 IDLE_AIR_MASS_DEV_MAX = 100.0
 FREE_REV_RPM_TARGET = 2200.0
 FREE_REV_EGR_MAX = 12.0
+FREE_REV_CYCLE_RPM = 1800.0
 ACTUATOR_LAG_MAX_S = 1.5
 
 
@@ -274,6 +276,20 @@ def evaluate_warm_idle_samples(samples: Sequence[dict[int, float]]) -> StepEvalu
     )
 
 
+def _rev_cycles(samples: Sequence[dict[int, float]]) -> list[list[dict[int, float]]]:
+    cycles: list[list[dict[int, float]]] = []
+    current: list[dict[int, float]] = []
+    for sample in samples:
+        if sample.get(ADDR_RPM, 0) >= FREE_REV_CYCLE_RPM:
+            current.append(sample)
+        elif current:
+            cycles.append(current)
+            current = []
+    if current:
+        cycles.append(current)
+    return cycles
+
+
 def evaluate_free_rev_samples(samples: Sequence[dict[int, float]]) -> StepEvaluation:
     """Evaluate Test 3: Free-rev actuator & EGR response.
     Brief throttle snap to 2500-3000 RPM.
@@ -308,21 +324,30 @@ def evaluate_free_rev_samples(samples: Sequence[dict[int, float]]) -> StepEvalua
     metrics["peak_rpm"] = round(peak_rpm, 1)
     details.append(_info(f"Detected throttle rev with peak engine speed: {peak_rpm:.0f} rpm."))
 
-    # EGR during rev (samples where RPM > 1800)
-    rev_samples = [s for s in samples if s.get(ADDR_RPM, 0) >= 1800]
-    egr_rev = [s[ADDR_EGR_POS] for s in rev_samples if ADDR_EGR_POS in s]
-    if egr_rev:
-        min_egr = min(egr_rev)
-        metrics["min_egr_rev"] = round(min_egr, 1)
-        if min_egr <= FREE_REV_EGR_MAX:
-            details.append(_pass(f"EGR closed promptly on throttle application: dropped to {min_egr:.1f}% (target < {FREE_REV_EGR_MAX:.0f}%)."))
-        else:
+    egr_all = [s[ADDR_EGR_POS] for s in samples if ADDR_EGR_POS in s]
+    if egr_all:
+        metrics["min_egr_rev"] = round(min(egr_all), 1)
+
+    rev_minima = []
+    for number, cycle in enumerate(_rev_cycles(samples), start=1):
+        cycle_egr = [s[ADDR_EGR_POS] for s in cycle if ADDR_EGR_POS in s]
+        if cycle_egr:
+            rev_minima.append(min(cycle_egr))
+            details.append(_info(f"Rev {number}: EGR minimum {min(cycle_egr):.1f}%."))
+    if rev_minima:
+        median_egr = statistics.median(rev_minima)
+        metrics["median_rev_min_egr"] = round(median_egr, 1)
+        metrics["revs_counted"] = float(len(rev_minima))
+        over_limit = [m for m in rev_minima if m > FREE_REV_EGR_MAX]
+        metrics["revs_over_limit"] = float(len(over_limit))
+        if median_egr > FREE_REV_EGR_MAX:
             fails = True
-            details.append(_fail(f"EGR failed to close on rev: minimum position was {min_egr:.1f}% (> {FREE_REV_EGR_MAX:.0f}%). Potential stuck or leaking EGR."))
-    else:
-        egr_all = [s[ADDR_EGR_POS] for s in samples if ADDR_EGR_POS in s]
-        if egr_all:
-            metrics["min_egr_rev"] = round(min(egr_all), 1)
+            details.append(_fail(f"EGR failed to close on rev: median rev minimum {median_egr:.1f}% (> {FREE_REV_EGR_MAX:.0f}%) across {len(rev_minima)} rev(s). Potential stuck or leaking EGR."))
+        else:
+            details.append(_pass(f"EGR closed promptly on throttle application: median rev minimum {median_egr:.1f}% (target < {FREE_REV_EGR_MAX:.0f}%)."))
+            if over_limit:
+                warns = True
+                details.append(_warn(f"EGR intermittent: {len(over_limit)} of {len(rev_minima)} rev(s) stayed above {FREE_REV_EGR_MAX:.0f}% (worst {max(over_limit):.1f}%). Median passes, but a sticking or intermittent EGR valve or wiring fault is possible; repeat the test."))
 
     # BPA Duty swing
     bpa_duties = [s[ADDR_BPA_DUTY] for s in samples if ADDR_BPA_DUTY in s]

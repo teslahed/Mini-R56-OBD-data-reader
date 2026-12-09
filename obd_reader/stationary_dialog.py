@@ -84,12 +84,13 @@ STEP_CONFIGS = [
         "badge": "Throttle Snap",
         "instructions": (
             "1. Keep the engine idling in neutral.\n"
-            "2. Click 'Start Step 3' (a 12-second recording window will begin).\n"
-            "3. Promptly snap the throttle pedal briskly to 2500–3000 RPM and release immediately.\n\n"
+            "2. Click 'Start Step 3' (a 25-second recording window will begin).\n"
+            "3. Snap the throttle pedal briskly to 2500–3000 RPM and release immediately.\n"
+            "4. Repeat the snap 3 to 5 times, waiting for the engine to return to idle between snaps.\n\n"
             "The test verifies that the EGR valve closes immediately (<10%), that the VNT actuator "
             "duty modulates rapidly to spool the turbo, and that RPM returns smoothly."
         ),
-        "duration_s": 12,
+        "duration_s": 25,
         "addresses": (ADDR_RPM, ADDR_ACTUAL, ADDR_BPA_DUTY, ADDR_EGR_POS),
         "action_label": "Start Step 3 (Free-Rev)",
     },
