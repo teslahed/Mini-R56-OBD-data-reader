@@ -17,7 +17,6 @@ LIST_WIDTH = 34
 GRAPHED_MARK = "●"
 UNGRAPHED_MARK = "○"
 PALETTE = ["#1f5fbf", "#d03020", "#2e8b57", "#8a2be2", "#b8860b", "#008b8b"]
-TITLE_H = 14
 AXIS_ROW_H = 12
 LEGEND_ROW = 13
 WINDOW_SPANS: list[float | None] = [
@@ -27,7 +26,7 @@ WINDOW_SPANS: list[float | None] = [
 ]
 DEFAULT_WINDOW_S = 60.0
 MARGIN_LEFT, MARGIN_RIGHT = 6, 10
-MARGIN_TOP = TITLE_H + AXIS_ROW_H + 6
+MARGIN_TOP = AXIS_ROW_H + 6
 MARGIN_BOTTOM = AXIS_ROW_H + 6
 AXIS_COLUMN_W = 64
 RANGE_BOX_PAD = 4
@@ -141,10 +140,12 @@ def resolve_specs(specs: Sequence[GraphSpec], source: Callable[[int], Series | N
 
 class TimeGraph(tk.Canvas):
     def __init__(self, parent: tk.Misc, number: int, specs: list[GraphSpec], on_zoom: Callable[[int], None],
-                 palette: Palette = LIGHT, on_edit: Callable[[], None] | None = None) -> None:
+                 palette: Palette = LIGHT, on_edit: Callable[[], None] | None = None,
+                 show_title: bool = True) -> None:
         super().__init__(parent, width=GRAPH_W, height=GRAPH_H, bg=palette.canvas, highlightthickness=0)
         self._palette = palette
         self._number = number
+        self._show_title = show_title
         self._specs = specs
         self._on_edit = on_edit
         self._data: tuple[Callable[[int], Series | None], float, float | None] | None = None
@@ -207,7 +208,8 @@ class TimeGraph(tk.Canvas):
         right = width - MARGIN_RIGHT
         top, bottom = self._top(), height - MARGIN_BOTTOM
         traces = self._traces()
-        self._draw_title(width)
+        if self._show_title:
+            self._draw_title(width, top)
         self.create_rectangle(left, top, right, bottom, outline=self._palette.border)
         self._draw_range_box(left, top)
         values = [v for _, _, _, vs in traces for v in vs]
@@ -252,8 +254,9 @@ class TimeGraph(tk.Canvas):
             self.create_text(x, top - AXIS_ROW_H - 2, text=f"{high:.{decimals}f}", anchor="nw", font=axis, fill=fill)
             self.create_text(x, bottom + 2, text=f"{low:.{decimals}f}", anchor="nw", font=axis, fill=fill)
 
-    def _draw_title(self, width: int) -> None:
-        self.create_text(width / 2, 2, text=f"Graph {self._number}", anchor="n",
+    def _draw_title(self, width: int, top: float) -> None:
+        """Centred on the top Y-scale row, so it takes no extra vertical space."""
+        self.create_text(width / 2, top - AXIS_ROW_H - 2, text=f"Graph {self._number}", anchor="n",
                          font=("TkDefaultFont", 8, "bold"), fill=self._palette.muted)
 
     def _draw_legend(self, left: float, top: float, right: float,

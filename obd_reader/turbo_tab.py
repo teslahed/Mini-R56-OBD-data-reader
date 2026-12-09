@@ -86,7 +86,7 @@ class TurboTab(ttk.Frame):
         for number, (row, column, defs) in enumerate(self._graph_defs, start=1):
             addresses = [address for address, _title in defs]
             graph = TimeGraph(self._grid, number, self._specs(defs), self._zoom, self._palette,
-                              on_edit=lambda group=addresses: self._edit_range(group))
+                              on_edit=lambda group=addresses: self._edit_range(group), show_title=False)
             graph.grid(row=row, column=column, padx=4, pady=4, sticky="nsew")
             self._graphs.append(graph)
         self._build_analysis(self._grid)
