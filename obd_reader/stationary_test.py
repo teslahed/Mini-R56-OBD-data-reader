@@ -276,6 +276,38 @@ def evaluate_warm_idle_samples(samples: Sequence[dict[int, float]]) -> StepEvalu
     )
 
 
+SENSOR_LABELS: dict[int, str] = {
+    ADDR_COOLANT_TEMP: "Coolant temperature",
+    ADDR_INTAKE_TEMP: "Intake air temperature",
+    ADDR_ATMOS: "Atmospheric pressure",
+    ADDR_BPA_DUTY: "BPA duty cycle",
+    ADDR_ACTUAL: "Actual boost pressure",
+    ADDR_EGR_POS: "EGR position",
+    ADDR_RPM: "Engine speed",
+    ADDR_CHARGE_TEMP: "Charge air temperature",
+    ADDR_TARGET: "Target boost pressure",
+    ADDR_AIR_MASS_DEV: "Air-mass deviation",
+}
+
+
+def missing_sensor_evaluation(step_num: int, name: str, samples: Sequence[dict[int, float]],
+                              required: Sequence[int]) -> StepEvaluation | None:
+    """Return a FAIL when a required sensor produced no value in any sample, else None."""
+    if not samples:
+        return None
+    missing = [a for a in required if not any(a in s for s in samples)]
+    if not missing:
+        return None
+    details = [_fail(f"{SENSOR_LABELS.get(a, 'Sensor')} (0x{a:04X}) returned no data during the test.") for a in missing]
+    return StepEvaluation(
+        step_num=step_num,
+        name=name,
+        status="FAIL",
+        summary="Required sensor data missing during test.",
+        details=details,
+    )
+
+
 def _rev_cycles(samples: Sequence[dict[int, float]]) -> list[list[dict[int, float]]]:
     cycles: list[list[dict[int, float]]] = []
     current: list[dict[int, float]] = []
@@ -380,7 +412,7 @@ def evaluate_free_rev_samples(samples: Sequence[dict[int, float]]) -> StepEvalua
     )
 
 
-def evaluate_vacuum_system(step2: StepEvaluation, step3: StepEvaluation, user_visual_checked: bool = True) -> StepEvaluation:
+def evaluate_vacuum_system(step2: StepEvaluation, step3: StepEvaluation, inspection_passed: bool | None) -> StepEvaluation:
     """Evaluate Test 4: Vacuum supply and leak check.
     Synthesizes findings from idle baseline & free-rev response with physical inspection guidance.
     """
@@ -403,11 +435,14 @@ def evaluate_vacuum_system(step2: StepEvaluation, step3: StepEvaluation, user_vi
     elif rev_swing >= 15.0:
         details.append(_pass("Actuator duty modulation is operational. Vacuum supply appears sufficient to actuate vanes."))
 
-    if not user_visual_checked:
+    if inspection_passed is None:
         warns = True
-        details.append(_warn("Physical vacuum line inspection recommended (rubber elbows, vacuum reservoir, solenoid valve)."))
+        details.append(_warn("Physical vacuum line inspection was not recorded."))
+    elif inspection_passed:
+        details.append(_pass("Physical inspection passed: rubber elbow lines, reservoir, and BPA solenoid valve checked by user."))
     else:
-        details.append(_info("Checklist: vacuum pump mechanical output (≥650–800 mbar), rubber elbow lines, reservoir, and BPA solenoid valve."))
+        fails = True
+        details.append(_fail("Physical inspection failed: user reported a vacuum line, reservoir, or solenoid fault."))
 
     status = "FAIL" if fails else ("WARN" if warns else "PASS")
     summary = "Vacuum supply integrity appears intact." if status == "PASS" else ("Vacuum check alert / inspection required." if status == "WARN" else "Probable vacuum supply deficiency.")

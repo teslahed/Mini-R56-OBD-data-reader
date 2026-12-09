@@ -32,6 +32,7 @@ from .stationary_test import (
     evaluate_koeo_samples,
     evaluate_vacuum_system,
     evaluate_warm_idle_samples,
+    missing_sensor_evaluation,
 )
 
 LIVE_COLUMNS = 2
@@ -84,13 +85,13 @@ STEP_CONFIGS = [
         "badge": "Throttle Snap",
         "instructions": (
             "1. Keep the engine idling in neutral.\n"
-            "2. Click 'Start Step 3' (a 25-second recording window will begin).\n"
+            "2. Click 'Start Step 3' (a 30-second recording window will begin).\n"
             "3. Snap the throttle pedal briskly to 2500–3000 RPM and release immediately.\n"
             "4. Repeat the snap 3 to 5 times, waiting for the engine to return to idle between snaps.\n\n"
             "The test verifies that the EGR valve closes immediately (<10%), that the VNT actuator "
             "duty modulates rapidly to spool the turbo, and that RPM returns smoothly."
         ),
-        "duration_s": 25,
+        "duration_s": 30,
         "addresses": (ADDR_RPM, ADDR_ACTUAL, ADDR_BPA_DUTY, ADDR_EGR_POS),
         "action_label": "Start Step 3 (Free-Rev)",
     },
@@ -103,7 +104,8 @@ STEP_CONFIGS = [
             "• Engine vacuum pump must supply ≥ 650–800 mbar vacuum.\n"
             "• Inspect rubber vacuum hose elbows to the VNT actuator and diverter valve.\n"
             "• Inspect the vacuum reservoir and brake booster check valve for leaks or cracks.\n"
-            "• Inspect the BPA solenoid valve filter and harness connector."
+            "• Inspect the BPA solenoid valve filter and harness connector.\n\n"
+            "After inspecting, choose 'Inspection OK (Pass)' or 'Vacuum Fault (Fail)'."
         ),
         "duration_s": 0,
         "addresses": (),
@@ -137,6 +139,7 @@ class GuidedStationaryDialog(tk.Toplevel):
         super().__init__(parent)
         self.title("Guided Stationary & Idle Diagnostic Wizard")
         self.transient(parent)
+        self.protocol("WM_DELETE_WINDOW", self._on_close)
         self.geometry("800x700")
         self.minsize(780, 680)
 
@@ -226,6 +229,9 @@ class GuidedStationaryDialog(tk.Toplevel):
         self._action_btn = ttk.Button(self._btn_frame, text="Start Test", command=self._on_action_click)
         self._action_btn.pack(side="left")
 
+        self._pass_btn = ttk.Button(self._btn_frame, text="Inspection OK (Pass)", command=lambda: self._on_inspection(True))
+        self._fail_btn = ttk.Button(self._btn_frame, text="Vacuum Fault (Fail)", command=lambda: self._on_inspection(False))
+
         self._skip_btn = ttk.Button(self._btn_frame, text="Skip Step", command=self._on_skip)
         self._skip_btn.pack(side="left", padx=(8, 0))
 
@@ -307,10 +313,15 @@ class GuidedStationaryDialog(tk.Toplevel):
         self._header_title.configure(text=cfg["title"])
         self._header_badge.configure(text=cfg["badge"])
         self._instruct_label.configure(text=cfg["instructions"])
+        inspecting = step_num == 4 and step_num not in self._step_results
+        self._set_inspection_mode(inspecting, recording_step=step_num != 4)
         self._action_btn.configure(text=cfg["action_label"], state="normal")
 
         self._prev_btn.configure(state="normal" if self._current_step_idx > 0 else "disabled")
-        self._next_btn.configure(text="Next Step ▶" if self._current_step_idx < len(STEP_CONFIGS) - 1 else "View Summary")
+        self._next_btn.configure(
+            text="Next Step ▶" if self._current_step_idx < len(STEP_CONFIGS) - 1 else "View Summary",
+            state="disabled" if inspecting else "normal",
+        )
 
         self._progress_bar["value"] = 0
         self._timer_label.configure(text="Ready")
@@ -327,12 +338,6 @@ class GuidedStationaryDialog(tk.Toplevel):
     def _on_action_click(self) -> None:
         cfg = STEP_CONFIGS[self._current_step_idx]
         step_num = cfg["step_num"]
-
-        if step_num == 4:
-            # Physical inspection completion step
-            self._evaluate_step_4()
-            self._show_summary_view()
-            return
 
         if self._is_recording:
             return
@@ -400,15 +405,10 @@ class GuidedStationaryDialog(tk.Toplevel):
         step_num = cfg["step_num"]
         samples = self._step_samples[step_num]
 
-        eval_res: StepEvaluation
-        if step_num == 1:
-            eval_res = evaluate_koeo_samples(samples)
-        elif step_num == 2:
-            eval_res = evaluate_warm_idle_samples(samples)
-        elif step_num == 3:
-            eval_res = evaluate_free_rev_samples(samples)
-        else:
+        evaluators = {1: evaluate_koeo_samples, 2: evaluate_warm_idle_samples, 3: evaluate_free_rev_samples}
+        if step_num not in evaluators:
             return
+        eval_res = missing_sensor_evaluation(step_num, cfg["title"], samples, cfg["addresses"]) or evaluators[step_num](samples)
 
         self._step_results[step_num] = eval_res
         self._add_note(format_step_note(eval_res))
@@ -417,12 +417,25 @@ class GuidedStationaryDialog(tk.Toplevel):
         self._display_step_evaluation(eval_res)
         self._result_text.configure(state="disabled")
 
-    def _evaluate_step_4(self) -> None:
+    def _evaluate_step_4(self, inspection_passed: bool | None) -> None:
         step2 = self._step_results.get(2, StepEvaluation(2, "Idle", "SKIPPED", "Skipped"))
         step3 = self._step_results.get(3, StepEvaluation(3, "Rev", "SKIPPED", "Skipped"))
-        eval_res = evaluate_vacuum_system(step2, step3, user_visual_checked=True)
+        eval_res = evaluate_vacuum_system(step2, step3, inspection_passed=inspection_passed)
         self._step_results[4] = eval_res
         self._add_note(format_step_note(eval_res))
+
+    def _on_inspection(self, passed: bool) -> None:
+        self._evaluate_step_4(inspection_passed=passed)
+        self._update_step_view()
+
+    def _set_inspection_mode(self, inspecting: bool, recording_step: bool) -> None:
+        for btn in (self._action_btn, self._pass_btn, self._fail_btn):
+            btn.pack_forget()
+        if inspecting:
+            self._pass_btn.pack(side="left", before=self._skip_btn)
+            self._fail_btn.pack(side="left", padx=(8, 0), before=self._skip_btn)
+        elif recording_step:
+            self._action_btn.pack(side="left", before=self._skip_btn)
 
     def _display_step_evaluation(self, eval_res: StepEvaluation) -> None:
         self._insert_verdict(eval_res.status, f"Status: [{eval_res.status}] - {eval_res.summary}\n\n")
@@ -474,6 +487,7 @@ class GuidedStationaryDialog(tk.Toplevel):
         self._suite_result = compile_diagnostic_suite(all_steps)
         self._add_note(format_suite_note(self._suite_result))
 
+        self._set_inspection_mode(False, recording_step=True)
         self._action_btn.configure(text="Restart Wizard", command=self._restart_wizard)
         self._skip_btn.configure(state="disabled")
         self._next_btn.configure(state="disabled")
@@ -515,7 +529,6 @@ class GuidedStationaryDialog(tk.Toplevel):
             self._current_step_idx += 1
             self._update_step_view()
         else:
-            self._evaluate_step_4()
             self._show_summary_view()
 
     def _on_prev(self) -> None:
@@ -566,8 +579,8 @@ class GuidedStationaryDialog(tk.Toplevel):
     def _on_close(self) -> None:
         self._is_recording = False
         self._set_watch(None)
-        self._finish_log()
-        self._set_wizard_logging(False)
         if self._telemetry_id is not None:
             self.after_cancel(self._telemetry_id)
         self.destroy()
+        self._finish_log()
+        self._set_wizard_logging(False)

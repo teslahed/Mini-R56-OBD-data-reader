@@ -137,7 +137,6 @@ class ReaderApp(tk.Tk):
         self._poller: Poller | None = None
         self._watch_override: tuple[int, ...] | None = None
         self._logger: CsvLogger | None = None
-        self._wizard_owns_log = False
         self._gauges: dict[int, Gauge] = {}
         self._search = tk.StringVar(master=self)
         self._polled_only = tk.BooleanVar(master=self, value=False)
@@ -885,7 +884,6 @@ class ReaderApp(tk.Tk):
         except ValueError:
             max_bytes = MAX_FILE_BYTES
         path = self._begin_log(max_bytes, extra_addresses=wizard_addresses())
-        self._wizard_owns_log = path is not None
         return path
 
     def _add_wizard_note(self, text: str) -> None:
@@ -1014,9 +1012,8 @@ class ReaderApp(tk.Tk):
         self._log_btn.configure(text="Start logging")
         self._max_mb_entry.configure(state="normal")
         self._log_elapsed.set("")
-        if path is not None and not self._wizard_owns_log:
+        if path is not None:
             self._offer_session_notes(path)
-        self._wizard_owns_log = False
 
     def _open_log(self) -> None:
         if self._poller is not None:

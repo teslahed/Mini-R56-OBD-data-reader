@@ -20,6 +20,7 @@ from obd_reader.stationary_test import (
     evaluate_koeo_samples,
     evaluate_vacuum_system,
     evaluate_warm_idle_samples,
+    missing_sensor_evaluation,
 )
 
 
@@ -189,9 +190,21 @@ class TestStationaryDiagnostics(unittest.TestCase):
     def test_vacuum_system_evaluation(self):
         step2 = StepEvaluation(2, "Idle", "PASS", "Normal", metrics={"mean_bpa_duty": 65.0})
         step3 = StepEvaluation(3, "Rev", "PASS", "Normal", metrics={"bpa_duty_swing": 25.0, "boost_rise_hpa": 120.0})
-        res = evaluate_vacuum_system(step2, step3, user_visual_checked=True)
+        res = evaluate_vacuum_system(step2, step3, inspection_passed=True)
         self.assertEqual(res.status, "PASS")
         self.assertIn("Vacuum supply integrity appears intact", res.summary)
+
+    def test_vacuum_inspection_not_recorded_warns(self):
+        step2 = StepEvaluation(2, "Idle", "PASS", "Normal", metrics={"mean_bpa_duty": 65.0})
+        step3 = StepEvaluation(3, "Rev", "PASS", "Normal", metrics={"bpa_duty_swing": 25.0, "boost_rise_hpa": 120.0})
+        res = evaluate_vacuum_system(step2, step3, inspection_passed=None)
+        self.assertEqual(res.status, "WARN")
+
+    def test_vacuum_inspection_failed_fails(self):
+        step2 = StepEvaluation(2, "Idle", "PASS", "Normal", metrics={"mean_bpa_duty": 65.0})
+        step3 = StepEvaluation(3, "Rev", "PASS", "Normal", metrics={"bpa_duty_swing": 25.0, "boost_rise_hpa": 120.0})
+        res = evaluate_vacuum_system(step2, step3, inspection_passed=False)
+        self.assertEqual(res.status, "FAIL")
 
     def test_compile_diagnostic_suite(self):
         step1 = StepEvaluation(1, "KOEO", "PASS", "Normal")
@@ -209,6 +222,20 @@ class TestStationaryDiagnostics(unittest.TestCase):
         self.assertEqual(suite_fail.overall_status, "FAIL")
         self.assertGreater(len(suite_fail.recommendations), 0)
         self.assertIn("MAP sensor", suite_fail.recommendations[0])
+
+    def test_missing_sensor_fails_step(self):
+        samples = [{ADDR_RPM: 800.0, ADDR_ACTUAL: 1012.0}, {ADDR_RPM: 805.0, ADDR_ACTUAL: 1011.0}]
+        res = missing_sensor_evaluation(2, "Warm Idle", samples, (ADDR_RPM, ADDR_ACTUAL, ADDR_EGR_POS))
+        self.assertEqual(res.status, "FAIL")
+        self.assertEqual(len(res.details), 1)
+        self.assertIn("EGR position", res.details[0])
+
+    def test_all_sensors_present_no_override(self):
+        samples = [{ADDR_RPM: 800.0, ADDR_EGR_POS: 30.0}]
+        self.assertIsNone(missing_sensor_evaluation(2, "Warm Idle", samples, (ADDR_RPM, ADDR_EGR_POS)))
+
+    def test_no_samples_defers_to_evaluator(self):
+        self.assertIsNone(missing_sensor_evaluation(2, "Warm Idle", [], (ADDR_RPM,)))
 
 
 if __name__ == "__main__":
