@@ -5,6 +5,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import IO, Sequence
 
+from .session_notes import SessionNote, read_session_notes, write_session_notes
 from .variables import Variable
 
 TIME_HEADERS = ["Time", "Elapsed [s]"]
@@ -29,6 +30,7 @@ class CsvLogger:
         self._stamp = ""
         self._part = 1
         self._header: list[str] = []
+        self._pending_notes: list[SessionNote] = []
 
     def start(self, when: datetime | None = None) -> Path:
         if self._fh is not None:
@@ -72,9 +74,17 @@ class CsvLogger:
         if self.path.stat().st_size >= self.max_bytes:
             self._rotate()
 
+    def add_note(self, text: str, when: datetime) -> None:
+        if self._started_at is None:
+            raise RuntimeError("logger not started")
+        self._pending_notes.append(SessionNote(when.isoformat(timespec="seconds"), text))
+
     def stop(self) -> None:
         if self._fh is not None:
             self._fh.close()
         self._fh = None
         self._writer = None
         self._started_at = None
+        if self._pending_notes and self.path is not None:
+            write_session_notes(self.path, read_session_notes(self.path) + self._pending_notes)
+        self._pending_notes = []

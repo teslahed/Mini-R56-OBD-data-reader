@@ -18,11 +18,12 @@ from .dtc import CLEAR_MODULES, ModuleDtcs, describe_code, describe_status, load
 from .ecu_info import InfoItem
 from .gauges import Gauge, best_columns, fill_grid
 from .graphs import GraphPanel, GraphSpec, resolve_specs
-from .logger import CsvLogger, format_elapsed
+from .logger import MAX_FILE_BYTES, CsvLogger, format_elapsed
 from .playback import Playback, load_recording
 from .reader import Poller, ReadEvent
 from .series import Series
 from .session_notes import SessionNote, add_session_note
+from .stationary_dialog import wizard_addresses
 from .settings import SETTINGS_PATH, load_settings, save_settings, Settings
 from .theme import DARK, LIGHT, PROGRESS_STYLE, Palette, apply_ttk_theme
 from .turbo import GAP_KEY, TURBO_ADDRESSES
@@ -134,7 +135,9 @@ class ReaderApp(tk.Tk):
         self._refused: dict[int, str] = {}
         self._events: "queue.Queue[ReadEvent]" = queue.Queue()
         self._poller: Poller | None = None
+        self._watch_override: tuple[int, ...] | None = None
         self._logger: CsvLogger | None = None
+        self._wizard_owns_log = False
         self._gauges: dict[int, Gauge] = {}
         self._search = tk.StringVar(master=self)
         self._polled_only = tk.BooleanVar(master=self, value=False)
@@ -303,8 +306,23 @@ class ReaderApp(tk.Tk):
                                   self._settings.graph_window_s, self._palette, on_edit=self._edit_graph_range)
         self._graphs.pack(fill="both", expand=True)
 
-        self._turbo = TurboTab(notebook, self._palette, self._toggle_turbo, self._turbo_spec,
-                              self._edit_turbo_range, lambda: (self._settings.gap_min, self._settings.gap_max))
+        self._turbo = TurboTab(
+            notebook,
+            self._palette,
+            self._toggle_turbo,
+            self._turbo_spec,
+            self._edit_turbo_range,
+            lambda: (self._settings.gap_min, self._settings.gap_max),
+            latest_provider=self._get_latest_decoded,
+            is_connected=lambda: self._poller is not None,
+            reconnect=self._reconnect_link,
+            set_watch=self._set_wizard_watch,
+            set_wizard_logging=self._set_wizard_logging,
+            variables=self._variables,
+            start_log=self._start_wizard_log,
+            add_note=self._add_wizard_note,
+            finish_log=self._finish_wizard_log,
+        )
         notebook.add(self._turbo, text="Turbo")
 
         dtc_tab = ttk.Frame(notebook, padding=6)
@@ -844,7 +862,39 @@ class ReaderApp(tk.Tk):
     def _apply_watch(self) -> None:
         self._refresh_gauges()
         if self._poller is not None:
-            self._poller.set_watch([a for a, v in sorted(self._variables.items()) if v.poll])
+            self._poller.set_watch(self._effective_watch())
+
+    def _effective_watch(self) -> list[int]:
+        if self._watch_override is not None:
+            return list(self._watch_override)
+        return [a for a, v in sorted(self._variables.items()) if v.poll]
+
+    def _set_wizard_watch(self, addresses: tuple[int, ...] | None) -> None:
+        self._watch_override = addresses
+        self._apply_watch()
+
+    def _set_wizard_logging(self, locked: bool) -> bool:
+        self._log_btn.configure(state="disabled" if locked else "normal")
+        return True
+
+    def _start_wizard_log(self) -> Path | None:
+        if self._logger is not None:
+            return self._logger.path
+        try:
+            max_bytes = parse_log_size_mb(self._max_mb.get())
+        except ValueError:
+            max_bytes = MAX_FILE_BYTES
+        path = self._begin_log(max_bytes, extra_addresses=wizard_addresses())
+        self._wizard_owns_log = path is not None
+        return path
+
+    def _add_wizard_note(self, text: str) -> None:
+        if self._logger is not None:
+            self._logger.add_note(text, datetime.now())
+
+    def _finish_wizard_log(self) -> None:
+        if self._logger is not None:
+            self._stop_logging()
 
     def _refresh_ports(self) -> None:
         ports = [p.device for p in list_ports.comports()]
@@ -868,6 +918,16 @@ class ReaderApp(tk.Tk):
         self._turbo.clear()
         self._session_start = time.monotonic()
         self._turbo.clear_replay()
+        self._start_poller(port)
+
+    def _reconnect_link(self) -> None:
+        if self._poller is not None or self._playback is not None:
+            return
+        port = self._port.get()
+        if port:
+            self._start_poller(port, label="Reconnecting")
+
+    def _start_poller(self, port: str, label: str = "Connecting") -> None:
         self._poller = Poller(port, self._events)
         self._apply_watch()
         self._poller.start()
@@ -875,7 +935,7 @@ class ReaderApp(tk.Tk):
         self._dtc_btn.configure(state="normal")
         self._clear_dtc_btn.configure(state="normal")
         self._info_btn.configure(state="normal")
-        self._status.set(f"Connecting to {port}...")
+        self._status.set(f"{label} to {port}...")
 
     def _set_dtc_busy(self, busy: bool, text: str = "") -> None:
         state = "disabled" if busy else "normal"
@@ -923,21 +983,27 @@ class ReaderApp(tk.Tk):
         if self._poller is None:
             messagebox.showinfo("Logging", "Connect to the DDE before starting a log.", parent=self)
             return
-        columns = [v for _a, v in sorted(self._variables.items()) if v.poll]
-        if not columns:
-            messagebox.showinfo("Logging", "No variables are set to poll.", parent=self)
-            return
         try:
             max_bytes = parse_log_size_mb(self._max_mb.get())
         except ValueError as exc:
             messagebox.showerror("Logging", str(exc), parent=self)
             return
+        if self._begin_log(max_bytes) is None:
+            messagebox.showinfo("Logging", "No variables are set to poll.", parent=self)
+
+    def _begin_log(self, max_bytes: int, extra_addresses: tuple[int, ...] = ()) -> Path | None:
+        addresses = {a for a, v in self._variables.items() if v.poll}
+        addresses.update(a for a in extra_addresses if a in self._variables)
+        columns = [self._variables[a] for a in sorted(addresses)]
+        if not columns:
+            return None
         self._logger = CsvLogger(LOG_DIR, columns, max_bytes=max_bytes)
         path = self._logger.start()
         self._log_btn.configure(text="Stop logging")
         self._max_mb_entry.configure(state="disabled")
         self._log_elapsed.set(format_elapsed(0))
         self._status.set(f"Logging {len(columns)} variables to {path.name}")
+        return path
 
     def _stop_logging(self) -> None:
         path = None
@@ -948,8 +1014,9 @@ class ReaderApp(tk.Tk):
         self._log_btn.configure(text="Start logging")
         self._max_mb_entry.configure(state="normal")
         self._log_elapsed.set("")
-        if path is not None:
+        if path is not None and not self._wizard_owns_log:
             self._offer_session_notes(path)
+        self._wizard_owns_log = False
 
     def _open_log(self) -> None:
         if self._poller is not None:
@@ -1272,6 +1339,13 @@ class ReaderApp(tk.Tk):
             decoded[address] = value
         self._turbo.record(elapsed, decoded)
 
+    def _get_latest_decoded(self) -> dict[int, float]:
+        decoded: dict[int, float] = {}
+        for address, raw in self._latest.items():
+            if address in self._variables:
+                decoded[address] = self._variables[address].decode(raw)
+        return decoded
+
     def _refresh_graphs(self) -> None:
         if self._playback is not None:
             self._graphs.draw(self._playback.series, self._playback.position)
@@ -1300,7 +1374,8 @@ class ReaderApp(tk.Tk):
 
     def _on_closed(self) -> None:
         self._poller = None
-        self._stop_logging()
+        if self._logger is not None:
+            self._status.set(f"Link lost - log {self._logger.path.name} paused, waiting to reconnect")
         self._connect_btn.configure(text="Connect")
         self._set_dtc_busy(False)
         self._info_btn.configure(state="disabled")

@@ -1,8 +1,12 @@
+import csv
+from itertools import takewhile
 from datetime import datetime
 from pathlib import Path
 
+from obd_reader.logger import CsvLogger
 from obd_reader.playback import load_recording
 from obd_reader.session_notes import add_session_note, read_session_notes
+from obd_reader.variables import Variable
 
 HEADER = "Time,Elapsed [s],Eng speed [rpm] (0x009E)"
 
@@ -23,6 +27,26 @@ def test_note_round_trip_keeps_commas_quotes_and_newlines(tmp_path: Path):
     assert len(notes) == 1
     assert notes[0].saved_at == "2026-12-03T09:30:15"
     assert notes[0].text == text
+
+
+def test_wizard_style_log_keeps_cycles_and_step_notes_after_stop(tmp_path: Path):
+    var = Variable(address=0x009E, name="Eng_nAvrg", unit="rpm", scale=0.25, decimals=1, poll=True)
+    logger = CsvLogger(tmp_path, [var])
+    path = logger.start(datetime(2026, 12, 3, 9, 0, 0))
+    logger.write_cycle({0x009E: bytes([0x0D, 0x40])}, datetime(2026, 12, 3, 9, 0, 1))
+    logger.add_note("Stationary step 1 (KOEO): PASS - ok", datetime(2026, 12, 3, 9, 0, 2))
+    logger.write_cycle({0x009E: bytes([0x0D, 0x40])}, datetime(2026, 12, 3, 9, 0, 3))
+    logger.stop()
+
+    notes = read_session_notes(path)
+    assert [n.text for n in notes] == ["Stationary step 1 (KOEO): PASS - ok"]
+    assert len(load_recording_rows(path)) == 2
+
+
+def load_recording_rows(path: Path) -> list[list[str]]:
+    with path.open(encoding="utf-8", newline="") as fh:
+        rows = list(csv.reader(fh))[1:]
+    return [row for row in takewhile(bool, rows)]
 
 
 def test_adding_notes_keeps_data_rows_and_appends_in_order(tmp_path: Path):

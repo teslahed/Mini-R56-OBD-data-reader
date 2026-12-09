@@ -2,7 +2,17 @@ import tkinter as tk
 
 import pytest
 
-from obd_reader.turbo import GAP_GOOD_HPA, GAP_INVESTIGATE_HPA, MIN_STEADY_SAMPLES
+from obd_reader.turbo import (
+    ACTUATOR_LAG_GOOD_S,
+    ACTUATOR_LAG_INVESTIGATE_S,
+    AIR_MASS_DEV_GOOD,
+    AIR_MASS_DEV_INVESTIGATE,
+    GAP_GOOD_HPA,
+    GAP_INVESTIGATE_HPA,
+    INTERCOOLER_DROP_GOOD_C,
+    INTERCOOLER_DROP_LOW_C,
+    MIN_STEADY_SAMPLES,
+)
 from obd_reader.turbo_guide import GUIDE_SECTIONS, TurboGuideDialog
 
 
@@ -22,6 +32,12 @@ def test_guide_text_uses_turbo_constants():
     assert f"at least {MIN_STEADY_SAMPLES} steady samples" in text
     assert f"Good ≤ {GAP_GOOD_HPA:.0f} hPa" in text
     assert f"Investigate above {GAP_INVESTIGATE_HPA:.0f} hPa" in text
+    assert f"at least {INTERCOOLER_DROP_GOOD_C:.0f}°C" in text
+    assert f"Below {INTERCOOLER_DROP_LOW_C:.0f}°C" in text
+    assert f"Good ≤ {AIR_MASS_DEV_GOOD:.0f} mg/Hub" in text
+    assert f"Borderline ≤ {AIR_MASS_DEV_INVESTIGATE:.0f} mg/Hub" in text
+    assert f"within about {ACTUATOR_LAG_GOOD_S:.1f} s" in text
+    assert f"above {ACTUATOR_LAG_INVESTIGATE_S:.1f} s" in text
 
 
 def test_guide_dialog_shows_every_section(root):
