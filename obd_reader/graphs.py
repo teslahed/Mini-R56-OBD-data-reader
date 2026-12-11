@@ -60,9 +60,18 @@ def window_label(span: float | None) -> str:
 
 
 def time_bounds(end: float, span: float | None) -> tuple[float, float]:
-    """Visible time window (low, high) in seconds for a graph ending at `end`."""
-    low = 0.0 if span is None else end - span
-    return low, end if end > low else low + 1.0
+    """Visible time window (low, high) in seconds, centred on `end` ("now").
+
+    Past lies to the left and future to the right. "All" shows everything up to `end` on the left.
+    """
+    half = max(end if span is None else span / 2, 1.0)
+    return end - half, end + half
+
+
+def time_at(x: float, left: float, right: float, end: float, span: float | None) -> float:
+    """Inverse of the graph's x mapping: the time (seconds) under pixel `x`."""
+    low, high = time_bounds(end, span)
+    return low + (x - left) / (right - left) * (high - low)
 
 
 def zoom_span(span: float | None, steps: int) -> float | None:
@@ -141,15 +150,17 @@ def resolve_specs(specs: Sequence[GraphSpec], source: Callable[[int], Series | N
 class TimeGraph(tk.Canvas):
     def __init__(self, parent: tk.Misc, number: int, specs: list[GraphSpec], on_zoom: Callable[[int], None],
                  palette: Palette = LIGHT, on_edit: Callable[[], None] | None = None,
-                 show_title: bool = True) -> None:
+                 show_title: bool = True, on_seek: Callable[[float], None] | None = None) -> None:
         super().__init__(parent, width=GRAPH_W, height=GRAPH_H, bg=palette.canvas, highlightthickness=0)
         self._palette = palette
         self._number = number
         self._show_title = show_title
         self._specs = specs
         self._on_edit = on_edit
+        self._on_seek = on_seek
         self._data: tuple[Callable[[int], Series | None], float, float | None] | None = None
         self.bind("<Configure>", lambda _event: self._redraw())
+        self.bind("<Button-1>", self._on_click)
         self.bind("<MouseWheel>", lambda event: on_zoom(-1 if event.delta > 0 else 1))
         self.bind("<Button-4>", lambda _event: on_zoom(-1))
         self.bind("<Button-5>", lambda _event: on_zoom(1))
@@ -169,6 +180,16 @@ class TimeGraph(tk.Canvas):
     def _top(self) -> float:
         return MARGIN_TOP
 
+    def _on_click(self, event: tk.Event) -> None:
+        if self._on_seek is None or self._data is None or "rangebox" in self.gettags("current"):
+            return
+        left, right = MARGIN_LEFT, self.winfo_width() - MARGIN_RIGHT
+        top, bottom = self._top(), self.winfo_height() - MARGIN_BOTTOM
+        if not (left <= event.x <= right and top <= event.y <= bottom):
+            return
+        _, end, span = self._data
+        self._on_seek(time_at(event.x, left, right, end, span))
+
     def _traces(self) -> list[tuple[GraphSpec, str, list[float], list[float]]]:
         traces = []
         for index, spec in enumerate(self._specs):
@@ -178,7 +199,7 @@ class TimeGraph(tk.Canvas):
                 source, end, span = self._data
                 series = source(spec.address)
                 if series is not None:
-                    times, values = series.window(end, span)
+                    times, values = series.window(*time_bounds(end, span))
             traces.append((spec, PALETTE[index % len(PALETTE)], times, values))
         return traces
 
@@ -225,6 +246,8 @@ class TimeGraph(tk.Canvas):
         def to_x(time: float) -> float:
             return left + (time - x_low) / (x_high - x_low) * (right - left)
 
+        now_x = to_x(end)
+        self.create_line(now_x, top, now_x, bottom, fill=self._palette.faint, width=3)
         for spec, color, times, trace_values in traces:
             if not trace_values:
                 continue
@@ -281,11 +304,13 @@ class TimeGraph(tk.Canvas):
 class GraphPanel(ttk.Frame):
     def __init__(self, parent: tk.Misc, on_change: Callable[[], None], groups: Groups,
                  window_s: float | None, palette: Palette = LIGHT,
-                 on_edit: Callable[[Sequence[int]], None] | None = None) -> None:
+                 on_edit: Callable[[Sequence[int]], None] | None = None,
+                 on_seek: Callable[[float], None] | None = None) -> None:
         super().__init__(parent)
         self._palette = palette
         self._on_change = on_change
         self._on_edit = on_edit
+        self._on_seek = on_seek
         self._groups: Groups = [list(group) for group in groups]
         self._window_s = window_s
         self._specs: dict[int, GraphSpec] = {}
@@ -456,6 +481,7 @@ class GraphPanel(ttk.Frame):
         for index, specs in enumerate(shown):
             addresses = [spec.address for spec in specs]
             on_edit = (lambda group=addresses: self._on_edit(group)) if self._on_edit is not None else None
-            graph = TimeGraph(self._grid, index + 1, specs, self._zoom, self._palette, on_edit=on_edit)
+            graph = TimeGraph(self._grid, index + 1, specs, self._zoom, self._palette, on_edit=on_edit,
+                              on_seek=self._on_seek)
             graph.grid(row=index // GRAPH_COLUMNS, column=index % GRAPH_COLUMNS, padx=4, pady=4, sticky="nsew")
             self._graphs.append(graph)

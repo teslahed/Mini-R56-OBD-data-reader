@@ -302,7 +302,8 @@ class ReaderApp(tk.Tk):
         graph_tab = ttk.Frame(notebook, padding=6)
         notebook.add(graph_tab, text="Graphs")
         self._graphs = GraphPanel(graph_tab, self._save_settings, self._settings.graph_groups,
-                                  self._settings.graph_window_s, self._palette, on_edit=self._edit_graph_range)
+                                  self._settings.graph_window_s, self._palette, on_edit=self._edit_graph_range,
+                                  on_seek=self._seek_from_graph)
         self._graphs.pack(fill="both", expand=True)
 
         self._turbo = TurboTab(
@@ -1064,9 +1065,16 @@ class ReaderApp(tk.Tk):
         self._update_playback_controls()
 
     def _on_seek(self, value: str) -> None:
+        self._seek_to(float(value))
+
+    def _seek_from_graph(self, position: float) -> None:
+        if self._playback is not None:
+            self._seek_to(position)
+
+    def _seek_to(self, position: float) -> None:
         if self._playback is None:
             return
-        self._playback.seek(float(value))
+        self._playback.seek(position)
         self._show_playback_row()
         self._update_playback_controls()
 

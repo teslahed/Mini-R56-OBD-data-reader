@@ -74,10 +74,10 @@ def test_zoom_uses_5s_steps_up_to_1_min_then_30s_steps():
 
 
 def test_time_bounds_is_the_visible_window_and_handles_short_history():
-    assert graphs.time_bounds(100.0, 60.0) == (40.0, 100.0)
-    assert graphs.time_bounds(100.0, None) == (0.0, 100.0)
-    assert graphs.time_bounds(0.0, 60.0) == (-60.0, 0.0)
-    assert graphs.time_bounds(0.0, None) == (0.0, 1.0)
+    assert graphs.time_bounds(100.0, 60.0) == (70.0, 130.0)
+    assert graphs.time_bounds(100.0, None) == (0.0, 200.0)
+    assert graphs.time_bounds(0.0, 60.0) == (-30.0, 30.0)
+    assert graphs.time_bounds(0.0, None) == (-1.0, 1.0)
 
 
 def test_window_labels_read_naturally():
@@ -318,3 +318,11 @@ def test_panel_combine_like_gives_each_unit_its_own_graph():
         assert len(panel._graphs) == 3
     finally:
         root.destroy()
+
+
+def test_time_at_inverts_window_mapping():
+    left, right = 40.0, 440.0
+    assert graphs.time_at(left, left, right, 100.0, 30.0) == 85.0
+    assert graphs.time_at(right, left, right, 100.0, 30.0) == 115.0
+    assert graphs.time_at(240.0, left, right, 100.0, 30.0) == 100.0
+    assert graphs.time_at(240.0, left, right, 100.0, None) == 100.0

@@ -22,7 +22,7 @@ class Series:
             del self.times[:drop]
             del self.values[:drop]
 
-    def window(self, end: float, span: float | None) -> tuple[list[float], list[float]]:
-        low = 0 if span is None else bisect.bisect_left(self.times, end - span)
-        high = bisect.bisect_right(self.times, end)
-        return self.times[low:high], self.values[low:high]
+    def window(self, low: float, high: float) -> tuple[list[float], list[float]]:
+        start = bisect.bisect_left(self.times, low)
+        stop = bisect.bisect_right(self.times, high)
+        return self.times[start:stop], self.values[start:stop]
